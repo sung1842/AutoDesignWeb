@@ -81,3 +81,45 @@ export const GenerationViewSchema = z
   })
   .strict();
 export type GenerationView = z.infer<typeof GenerationViewSchema>;
+
+/** 6.4.3 GET /api/projects/:id의 jobs[] 항목(최근 10, ASM-123). */
+export const JobSummarySchema = z
+  .object({
+    jobId: z.string().uuid(),
+    kind: z.enum(["initial", "regenerate"]),
+    status: z.enum(JOB_STATUSES),
+    phase: z.enum(JOB_PHASES),
+    queuedAt: z.string(),
+    finishedAt: z.string().nullable(),
+    nReal: z.number().int().min(0),
+  })
+  .strict();
+export type JobSummary = z.infer<typeof JobSummarySchema>;
+/** 6.4.3 GET /api/projects의 items[] 항목. 01장 1.10 진행 중 작업 영역(브랜드명·단계·경과)을 채운다(ASM-123). */
+export const ProjectSummarySchema = z
+  .object({
+    projectId: z.string().uuid(),
+    title: z.string(),
+    purpose: z.enum(PURPOSES),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    activeJobId: z.string().uuid().nullable(),
+    activeJobPhase: z.enum(JOB_PHASES).nullable(),
+    activeJobQueuedAt: z.string().nullable(),
+  })
+  .strict();
+export type ProjectSummary = z.infer<typeof ProjectSummarySchema>;
+export const ProjectListViewSchema = z
+  .object({ items: z.array(ProjectSummarySchema), nextCursor: z.string().nullable() })
+  .strict();
+export const ProjectDetailViewSchema = z
+  .object({
+    project: ProjectSummarySchema.extend({
+      useSampleContent: z.boolean(),
+      resultId: z.string().uuid().nullable(),
+    }).strict(),
+    activeJobId: z.string().uuid().nullable(),
+    jobs: z.array(JobSummarySchema).max(10),
+  })
+  .strict();
+export type ProjectDetailView = z.infer<typeof ProjectDetailViewSchema>;

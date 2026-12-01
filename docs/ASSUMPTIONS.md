@@ -864,3 +864,10 @@
 - 선택: M5에서 최소 경로를 먼저 만든다 — POST /api/share(결과: anon·user 소유·기본 공개, 시안: user 소유·버전 gate_status = passed만, 아니면 409 VERSION_GATE_NOT_PASSED, 기존이면 200), POST /api/share/:shareId/report(202, 본문 낱말 필터 없음, 증거 스냅샷 {targetType, versionId, ownerHash, objectPaths:[]}·ip_hmac), POST /api/rights-requests(201 {requestId, dueAt}, 기한 7d/10d/24h, privacy_request는 awaiting_verification + 토큰 해시·24h 만료, 메일 발송은 M7). TURNSTILE local = 비어 있지 않은 토큰. 공개 보기(GET /api/share/:id)·신고 자동 비공개·abuse_holds는 M6·M7. 레지스트리 milestone 값은 그대로 두고 req·res 스키마만 채운다
 - 영향 범위: apps/web/src/server/share.ts·api.ts, apps/web/src/app/api/{share,rights-requests}, packages/api-contract/src/share.ts·errors.ts·routes.ts
 - 되돌리기 비용: 낮음
+
+## ASM-123 · M5 · gap · 2026-12-01T18:20Z
+- 질문: 06장 6.4.3 표가 `GET /api/projects`의 `ProjectSummary`, `GET /api/projects/:id`의 `project`·`JobSummary` 필드를 정하지 않았다
+- 근거 탐색: 06장 6.4.3 표·6.2 진행 상태 전달(activeJobId 탭 복원), 01장 1.10 S12 "진행 중 작업"(브랜드명·단계·경과), 0004_generation DDL
+- 선택: ProjectSummary = {projectId, title, purpose, createdAt, updatedAt, activeJobId, activeJobPhase, activeJobQueuedAt}(활성 = queued·running 최신 1건), 상세 project에 useSampleContent·resultId 추가, JobSummary = {jobId, kind, status, phase, queuedAt, finishedAt, nReal}(최근 10). 목록 커서 = base64url("created_at|id"), 쪽 크기 20, 잘못된 커서 400 VALIDATION_FAILED. 남의 것·없는 것·형식 오류 404
+- 영향 범위: packages/api-contract/src/generation.ts, apps/web/src/server/projects.ts·api.ts, apps/web/src/app/api/projects/(route.ts·[id]/route.ts), tests/web/projects.test.ts
+- 되돌리기 비용: 낮음

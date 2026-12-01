@@ -1,10 +1,15 @@
 // 06장 6.4.3 POST /api/projects(consent): 6.4.5 ①~⑦, 임시본 제출(consumed_at), 레퍼런스명 일치 증빙(08장 8.9.2, ASM-108 ⑤).
 import { createHash } from "node:crypto";
-import { ProjectCreateReqSchema } from "@tastefit/api-contract";
+import {
+  ProjectCreateReqSchema,
+  type JobSummary,
+  type ProjectDetailView,
+  type ProjectSummary,
+} from "@tastefit/api-contract";
 import { normalizeAbuse } from "@tastefit/compliance";
 import { q, type Tx } from "@tastefit/db";
 import type { Deps } from "./api";
-import { requireConsent } from "./auth";
+import { requireConsent, requireUser } from "./auth";
 import { processBrand } from "./brief";
 import { ApiError, parsed, type Ctx } from "./http";
 
@@ -121,4 +126,99 @@ export async function createProject(
   });
   if ("blocked" in out) throw out.blocked;
   return out.view;
+}
+
+const ACTIVE_STATUSES = "('queued','running')";
+const isoOf = (v: unknown): string => new Date(String(v)).toISOString();
+const isoOrNull = (v: unknown): string | null => (v ? isoOf(v) : null);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** GET /api/projects 한 쪽 크기(ASM-123). PROJECT_LIMIT 10이라 보통 한 쪽이다. */
+export const PROJECT_PAGE_SIZE = 20;
+
+type Row = Record<string, unknown>;
+const summaryOf = (r: Row): ProjectSummary => ({
+  projectId: String(r.id),
+  title: String(r.title),
+  purpose: String(r.purpose) as ProjectSummary["purpose"],
+  createdAt: isoOf(r.created_at),
+  updatedAt: isoOf(r.updated_at),
+  activeJobId: (r.active_job_id as string | null) ?? null,
+  activeJobPhase: (r.active_job_phase as ProjectSummary["activeJobPhase"]) ?? null,
+  activeJobQueuedAt: isoOrNull(r.active_job_queued_at),
+});
+const SUMMARY_SQL = `select p.id, p.title, p.purpose, p.created_at, p.updated_at, p.use_sample_content, p.result_id,
+       a.id as active_job_id, a.phase as active_job_phase, a.queued_at as active_job_queued_at
+  from projects p
+  left join lateral (select j.id, j.phase, j.queued_at from generation_jobs j
+                      where j.project_id = p.id and j.status in ${ACTIVE_STATUSES}
+                      order by j.queued_at desc limit 1) a on true`;
+
+/** 커서 = base64url("<created_at ISO>|<id>"), (created_at desc, id desc) 순. */
+function decodeCursor(s: string | null): { at: string; id: string } | null {
+  if (!s) return null;
+  const [at = "", id = ""] = Buffer.from(s, "base64url").toString("utf8").split("|");
+  if (!UUID.test(id) || Number.isNaN(Date.parse(at)))
+    throw new ApiError("VALIDATION_FAILED", "bad cursor");
+  return { at, id };
+}
+const encodeCursor = (r: Row): string =>
+  Buffer.from(`${isoOf(r.created_at)}|${String(r.id)}`, "utf8").toString("base64url");
+
+/** 6.4.3 GET /api/projects(user, cursor). */
+export async function listProjects(
+  c: Ctx,
+  d: Deps,
+): Promise<{ items: ProjectSummary[]; nextCursor: string | null }> {
+  const u = await requireUser(c, d);
+  const cur = decodeCursor(c.url.searchParams.get("cursor"));
+  return d.db.withService(async (tx) => {
+    const r = await q(
+      tx,
+      `${SUMMARY_SQL}
+        where p.owner_id = $1 and ($2::timestamptz is null or (p.created_at, p.id) < ($2::timestamptz, $3::uuid))
+        order by p.created_at desc, p.id desc limit $4`,
+      [u.id, cur?.at ?? null, cur?.id ?? null, PROJECT_PAGE_SIZE + 1],
+    );
+    const rows = r.rows.slice(0, PROJECT_PAGE_SIZE);
+    const last = rows[rows.length - 1];
+    return {
+      items: rows.map(summaryOf),
+      nextCursor: r.rows.length > PROJECT_PAGE_SIZE && last ? encodeCursor(last) : null,
+    };
+  });
+}
+
+/** 6.4.3 GET /api/projects/:id(user 소유, 남의 것·없는 것 404). 탭 복원용 activeJobId(6.2). */
+export async function getProject(c: Ctx, d: Deps, projectId: string): Promise<ProjectDetailView> {
+  const u = await requireUser(c, d);
+  if (!UUID.test(projectId)) throw new ApiError("NOT_FOUND", "no project");
+  return d.db.withService(async (tx) => {
+    const p = (await q(tx, `${SUMMARY_SQL} where p.id = $1 and p.owner_id = $2`, [projectId, u.id]))
+      .rows[0];
+    if (!p) throw new ApiError("NOT_FOUND", "no project");
+    const jobs = await q(
+      tx,
+      `select id, kind, status, phase, queued_at, finished_at, n_real from generation_jobs
+        where project_id = $1 order by queued_at desc, id desc limit 10`,
+      [projectId],
+    );
+    const s = summaryOf(p);
+    return {
+      project: {
+        ...s,
+        useSampleContent: p.use_sample_content === true,
+        resultId: (p.result_id as string | null) ?? null,
+      },
+      activeJobId: s.activeJobId,
+      jobs: jobs.rows.map((j): JobSummary => ({
+        jobId: String(j.id),
+        kind: String(j.kind) as JobSummary["kind"],
+        status: String(j.status) as JobSummary["status"],
+        phase: String(j.phase) as JobSummary["phase"],
+        queuedAt: isoOf(j.queued_at),
+        finishedAt: isoOrNull(j.finished_at),
+        nReal: Number(j.n_real ?? 0),
+      })),
+    };
+  });
 }
