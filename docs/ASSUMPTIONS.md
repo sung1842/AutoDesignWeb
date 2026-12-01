@@ -878,3 +878,10 @@
 - 선택: M5는 행 삭제만 한다(소유 확인·사용자 잠금, cascade, 204). 진행 중(queued·running) 잡이 있으면 409 JOB_IN_PROGRESS(워커가 지워진 행에 쓰지 않게). 렌더·내보내기 객체 삭제(신고 증거 이동 포함)는 M7 보관·account-delete 잡과 함께 worker deleteOwnedRenders로 만들고, 그 전까지 참조 0 객체는 renders_orphan 대상으로 남는다. M7 주의: 행 삭제 뒤에는 versionId가 사라지므로 증거 대상 판정은 reports.evidence.versionId·objectPaths로 한다
 - 영향 범위: apps/web/src/server/projects.ts·api.ts, apps/web/src/app/api/projects/[id]/route.ts, tests/web/projects.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-125 · M5 · gap · 2026-12-01T19:00Z
+- 질문: 6.9.3 프롬프트 프런트매터·prompts.lock.json 형식과 promptSha256 계산 대상이 정해지지 않았다(prompt.ts는 본문, web 스냅샷은 파일 전체를 해시해 서로 달랐다). v1 파일은 프런트매터 없이 main에 있었다
+- 근거 탐색: 06장 6.9.2 검사 표·6.9.3, 04장 4.7.2, 07장 7.1 계약 계층
+- 선택: 첫 잠금 전이므로 v1 4개 파일에 YAML 프런트매터({id, version, role, output_schema, variables, changelog, approved_report:null})를 붙이고 이번에 처음 잠근다(이후 수정 = 새 @vN). promptSha256 = 파일 바이트 전체 SHA-256(lock·llm_calls 동일). 선언 variables ≠ 본문 {{var}}면 오류, renderPrompt는 미정의·미사용 변수 오류, escapeData는 <·>·&를 <·>·&으로. `pnpm prompts:lock`(새 파일만 추가, 잠긴 파일 변경·삭제 시 1), `--check`, llm:check에 파일 존재·version·lock 대조 추가. output_schema 이름(CopyDeck·LayoutTreeRaw·JudgeVisionResult·VlmTags)은 참조 표기일 뿐 검증하지 않는다
+- 영향 범위: packages/llm/prompts/*.md, packages/llm/prompts.lock.json, packages/llm/src/prompt-file.ts·prompts-lock.ts·prompt.ts·check.ts·index.ts, package.json
+- 되돌리기 비용: 낮음

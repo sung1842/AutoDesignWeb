@@ -1,10 +1,8 @@
 // 04장 4.7.2 프롬프트 조립(gen_layout·gen_copy). 레퍼런스 유래 텍스트는 어떤 블록에도 넣지 않는다(08장 G5, AC-08-15, ASM-081 ④).
 // 입력에 references가 와도 화이트리스트 필드만 골라 쓰므로 출력에 섞이지 않는다.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { normalizeJson, promptVersionId, type LlmRole } from "./gateway.js";
+import { loadPrompt, renderPrompt } from "./prompt-file.js";
 
 type Obj = { [k: string]: unknown };
 const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -12,11 +10,6 @@ const str = (x: unknown): string => (typeof x === "string" ? x : "");
 const strs = (x: unknown): string[] =>
   Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : [];
 
-function pkgRoot(): string {
-  let d = dirname(fileURLToPath(import.meta.url));
-  while (!existsSync(join(d, "package.json"))) d = dirname(d);
-  return d;
-}
 const PROMPT_VERSION = 1;
 
 export interface PromptInput {
@@ -88,7 +81,8 @@ export function assemblePrompt(
   input: PromptInput,
 ): AssembledPrompt {
   const promptId = promptVersionId(role, PROMPT_VERSION);
-  const system = readFileSync(join(pkgRoot(), "prompts", `${promptId}.md`), "utf8");
+  const file = loadPrompt(role, PROMPT_VERSION);
+  const system = renderPrompt(file, {});
   const bd = brandData(role, input.brand, input.purpose);
   const id =
     input.boundaryId ??
@@ -104,7 +98,7 @@ export function assemblePrompt(
   return {
     role,
     promptId,
-    promptSha256: createHash("sha256").update(system).digest("hex"),
+    promptSha256: file.sha256,
     blocks,
     messages: [
       { role: "system", content: system },

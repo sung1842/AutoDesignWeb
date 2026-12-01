@@ -17,6 +17,21 @@ export {
 } from "./gateway.js";
 export { assemblePrompt, type AssembledPrompt, type PromptInput } from "./prompt.js";
 export {
+  PromptMetaSchema,
+  computePromptsLock,
+  diffPromptsLock,
+  escapeData,
+  loadPrompt,
+  parsePromptFile,
+  readPromptsLock,
+  renderPrompt,
+  templateVars,
+  type LockProblem,
+  type PromptFile,
+  type PromptMeta,
+  type PromptsLock,
+} from "./prompt-file.js";
+export {
   ModelsSchema,
   UnapprovedProcessorError,
   assertLiveReady,

@@ -20,7 +20,8 @@ export type LlmErrorCode =
   | "E_LLM_ROLE"
   | "E_LLM_MODE"
   | "E_MOCK_SCENARIO"
-  | "E_MODELS_INVALID";
+  | "E_MODELS_INVALID"
+  | "E_PROMPT";
 
 export class LlmError extends Error {
   constructor(
