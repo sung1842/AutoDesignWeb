@@ -222,3 +222,29 @@ export async function getProject(c: Ctx, d: Deps, projectId: string): Promise<Pr
     };
   });
 }
+
+/**
+ * 6.4.3 DELETE /api/projects/:id(user 소유, 204·404). 행은 cascade로 지운다(잡·후보·시안·버전·내보내기).
+ * 렌더·내보내기 객체 삭제는 worker의 deleteOwnedRenders(U-04) 몫이고 M7 보관 잡과 함께 만든다 — 그 전까지는
+ * 참조 행이 0이 된 객체가 renders_orphan 대상으로 남는다(ASM-124). 진행 중 잡이 있으면 409 JOB_IN_PROGRESS.
+ */
+export async function deleteProject(c: Ctx, d: Deps, projectId: string): Promise<void> {
+  const u = await requireUser(c, d);
+  if (!UUID.test(projectId)) throw new ApiError("NOT_FOUND", "no project");
+  await d.db.withService(async (tx) => {
+    await q(tx, "select pg_advisory_xact_lock(hashtext($1))", [u.id]);
+    const p = await q(tx, "select id from projects where id = $1 and owner_id = $2 for update", [
+      projectId,
+      u.id,
+    ]);
+    if (!p.rows[0]) throw new ApiError("NOT_FOUND", "no project");
+    const act = await q(
+      tx,
+      `select id from generation_jobs where project_id = $1 and status in ${ACTIVE_STATUSES} limit 1`,
+      [projectId],
+    );
+    if (act.rows[0])
+      throw new ApiError("JOB_IN_PROGRESS", "job in progress", { jobId: String(act.rows[0].id) });
+    await q(tx, "delete from projects where id = $1", [projectId]);
+  });
+}

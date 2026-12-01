@@ -871,3 +871,10 @@
 - 선택: ProjectSummary = {projectId, title, purpose, createdAt, updatedAt, activeJobId, activeJobPhase, activeJobQueuedAt}(활성 = queued·running 최신 1건), 상세 project에 useSampleContent·resultId 추가, JobSummary = {jobId, kind, status, phase, queuedAt, finishedAt, nReal}(최근 10). 목록 커서 = base64url("created_at|id"), 쪽 크기 20, 잘못된 커서 400 VALIDATION_FAILED. 남의 것·없는 것·형식 오류 404
 - 영향 범위: packages/api-contract/src/generation.ts, apps/web/src/server/projects.ts·api.ts, apps/web/src/app/api/projects/(route.ts·[id]/route.ts), tests/web/projects.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-124 · M5 · gap · 2026-12-01T18:40Z
+- 질문: 6.4.3 `DELETE /api/projects/:id`의 "즉시 잡"(deleteOwnedRenders, U-04)을 투입할 큐가 6.2.5 표에 없고, web은 pg-boss 생산자를 아직 두지 않았다(allowlist: pg-boss는 worker·db). 진행 중 잡이 있는 프로젝트 삭제 동작도 정해지지 않았다
+- 근거 탐색: 06장 6.2.5 큐 표·대체안(행 INSERT + reconcile), 6.2.5 deleteOwnedRenders, 6.6 renders_orphan 규칙, 0004 DDL(cascade, mockups.candidate_id restrict)
+- 선택: M5는 행 삭제만 한다(소유 확인·사용자 잠금, cascade, 204). 진행 중(queued·running) 잡이 있으면 409 JOB_IN_PROGRESS(워커가 지워진 행에 쓰지 않게). 렌더·내보내기 객체 삭제(신고 증거 이동 포함)는 M7 보관·account-delete 잡과 함께 worker deleteOwnedRenders로 만들고, 그 전까지 참조 0 객체는 renders_orphan 대상으로 남는다. M7 주의: 행 삭제 뒤에는 versionId가 사라지므로 증거 대상 판정은 reports.evidence.versionId·objectPaths로 한다
+- 영향 범위: apps/web/src/server/projects.ts·api.ts, apps/web/src/app/api/projects/[id]/route.ts, tests/web/projects.test.ts
+- 되돌리기 비용: 낮음

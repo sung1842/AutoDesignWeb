@@ -160,4 +160,56 @@ describe("GET /api/projects·/api/projects/:id", () => {
     expect((await call(a.jar, "GET", "/api/projects/nope")).status).toBe(404);
     expect((await call(a.jar, "GET", "/api/projects?cursor=xx")).status).toBe(400);
   });
+  it("DELETE: 진행 중 잡 409 JOB_IN_PROGRESS, 끝난 잡·후보·시안은 cascade 삭제 204, 남의 것 404", async () => {
+    const a = await readyUser();
+    const b = await readyUser();
+    const pid = await newProject(a.jar, a.resultId, "삭제 베이커리");
+    const owner = (
+      await db.withService((tx) => q(tx, "select owner_id from projects where id = $1", [pid]))
+    ).rows[0]?.owner_id;
+    const job = (
+      await db.withService((tx) =>
+        q(
+          tx,
+          `insert into generation_jobs (project_id, owner_id, kind, job_seed, status, phase, idempotency_key, request_id, config_snapshot)
+           values ($1, $2, 'initial', 7, 'queued', 'queued', $3, 'req-test', '{}') returning id`,
+          [pid, owner, `k_${randomUUID()}`],
+        ),
+      )
+    ).rows[0]?.id as string;
+    const busy = await call(a.jar, "DELETE", `/api/projects/${pid}`);
+    expect(busy.status).toBe(409);
+    expect((busy.body.error as { code?: string }).code).toBe("JOB_IN_PROGRESS");
+    await db.withService(async (tx) => {
+      await q(tx, "update generation_jobs set status = 'succeeded', phase = 'done' where id = $1", [
+        job,
+      ]);
+      const cand = await q(
+        tx,
+        `insert into candidates (job_id, owner_id, variant, slot, origin, tokens, schema_valid)
+         values ($1, $2, 'v_true', 0, 'fallback', '{}', true) returning id`,
+        [job, owner],
+      );
+      await q(
+        tx,
+        `insert into mockups (job_id, project_id, owner_id, candidate_id, variant, is_fallback)
+         values ($1, $2, $3, $4, 'v_true', true)`,
+        [job, pid, owner, cand.rows[0]?.id],
+      );
+    });
+    expect((await call(b.jar, "DELETE", `/api/projects/${pid}`)).status).toBe(404);
+    expect((await call(a.jar, "DELETE", `/api/projects/${pid}`)).status).toBe(204);
+    const left = await db.withService((tx) =>
+      q(
+        tx,
+        `select (select count(*)::int from projects where id = $1) as p,
+                (select count(*)::int from generation_jobs where id = $2) as j,
+                (select count(*)::int from candidates where job_id = $2) as c,
+                (select count(*)::int from mockups where job_id = $2) as m`,
+        [pid, job],
+      ),
+    );
+    expect(left.rows[0]).toEqual({ p: 0, j: 0, c: 0, m: 0 });
+    expect((await call(a.jar, "DELETE", `/api/projects/${pid}`)).status).toBe(404);
+  });
 });

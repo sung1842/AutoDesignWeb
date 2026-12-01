@@ -14,7 +14,7 @@ import { callback, me, saveConsents } from "./auth";
 import { createBriefDraft, getBriefDraft } from "./brief";
 import { cancelGeneration, createGeneration, getGeneration } from "./generations";
 import { redeemInvite } from "./invites";
-import { createProject, getProject, listProjects } from "./projects";
+import { createProject, deleteProject, getProject, listProjects } from "./projects";
 import { clientEvents } from "./events";
 import {
   ApiError,
@@ -83,6 +83,14 @@ const R: [string, RegExp, Route][] = [
     "GET",
     /^\/api\/projects\/([^/]+)$/,
     async (c, d, m) => json(c, 200, await getProject(c, d, m[1] ?? "")),
+  ],
+  [
+    "DELETE",
+    /^\/api\/projects\/([^/]+)$/,
+    async (c, d, m) => {
+      await deleteProject(c, d, m[1] ?? "");
+      return noContent(c);
+    },
   ],
   [
     "POST",
