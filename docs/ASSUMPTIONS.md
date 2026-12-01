@@ -865,35 +865,35 @@
 - 영향 범위: apps/web/src/server/share.ts·api.ts, apps/web/src/app/api/{share,rights-requests}, packages/api-contract/src/share.ts·errors.ts·routes.ts
 - 되돌리기 비용: 낮음
 
-## ASM-123 · M5 · gap · 2026-12-01T18:20Z
+## ASM-123 · M5 · gap · 2026-12-01T18:18Z
 - 질문: 06장 6.4.3 표가 `GET /api/projects`의 `ProjectSummary`, `GET /api/projects/:id`의 `project`·`JobSummary` 필드를 정하지 않았다
 - 근거 탐색: 06장 6.4.3 표·6.2 진행 상태 전달(activeJobId 탭 복원), 01장 1.10 S12 "진행 중 작업"(브랜드명·단계·경과), 0004_generation DDL
 - 선택: ProjectSummary = {projectId, title, purpose, createdAt, updatedAt, activeJobId, activeJobPhase, activeJobQueuedAt}(활성 = queued·running 최신 1건), 상세 project에 useSampleContent·resultId 추가, JobSummary = {jobId, kind, status, phase, queuedAt, finishedAt, nReal}(최근 10). 목록 커서 = base64url("created_at|id"), 쪽 크기 20, 잘못된 커서 400 VALIDATION_FAILED. 남의 것·없는 것·형식 오류 404
 - 영향 범위: packages/api-contract/src/generation.ts, apps/web/src/server/projects.ts·api.ts, apps/web/src/app/api/projects/(route.ts·[id]/route.ts), tests/web/projects.test.ts
 - 되돌리기 비용: 낮음
 
-## ASM-124 · M5 · gap · 2026-12-01T18:40Z
+## ASM-124 · M5 · gap · 2026-12-01T18:21Z
 - 질문: 6.4.3 `DELETE /api/projects/:id`의 "즉시 잡"(deleteOwnedRenders, U-04)을 투입할 큐가 6.2.5 표에 없고, web은 pg-boss 생산자를 아직 두지 않았다(allowlist: pg-boss는 worker·db). 진행 중 잡이 있는 프로젝트 삭제 동작도 정해지지 않았다
 - 근거 탐색: 06장 6.2.5 큐 표·대체안(행 INSERT + reconcile), 6.2.5 deleteOwnedRenders, 6.6 renders_orphan 규칙, 0004 DDL(cascade, mockups.candidate_id restrict)
 - 선택: M5는 행 삭제만 한다(소유 확인·사용자 잠금, cascade, 204). 진행 중(queued·running) 잡이 있으면 409 JOB_IN_PROGRESS(워커가 지워진 행에 쓰지 않게). 렌더·내보내기 객체 삭제(신고 증거 이동 포함)는 M7 보관·account-delete 잡과 함께 worker deleteOwnedRenders로 만들고, 그 전까지 참조 0 객체는 renders_orphan 대상으로 남는다. M7 주의: 행 삭제 뒤에는 versionId가 사라지므로 증거 대상 판정은 reports.evidence.versionId·objectPaths로 한다
 - 영향 범위: apps/web/src/server/projects.ts·api.ts, apps/web/src/app/api/projects/[id]/route.ts, tests/web/projects.test.ts
 - 되돌리기 비용: 낮음
 
-## ASM-125 · M5 · gap · 2026-12-01T19:00Z
+## ASM-125 · M5 · gap · 2026-12-01T18:24Z
 - 질문: 6.9.3 프롬프트 프런트매터·prompts.lock.json 형식과 promptSha256 계산 대상이 정해지지 않았다(prompt.ts는 본문, web 스냅샷은 파일 전체를 해시해 서로 달랐다). v1 파일은 프런트매터 없이 main에 있었다
 - 근거 탐색: 06장 6.9.2 검사 표·6.9.3, 04장 4.7.2, 07장 7.1 계약 계층
 - 선택: 첫 잠금 전이므로 v1 4개 파일에 YAML 프런트매터({id, version, role, output_schema, variables, changelog, approved_report:null})를 붙이고 이번에 처음 잠근다(이후 수정 = 새 @vN). promptSha256 = 파일 바이트 전체 SHA-256(lock·llm_calls 동일). 선언 variables ≠ 본문 {{var}}면 오류, renderPrompt는 미정의·미사용 변수 오류, escapeData는 <·>·&를 <·>·&으로. `pnpm prompts:lock`(새 파일만 추가, 잠긴 파일 변경·삭제 시 1), `--check`, llm:check에 파일 존재·version·lock 대조 추가. output_schema 이름(CopyDeck·LayoutTreeRaw·JudgeVisionResult·VlmTags)은 참조 표기일 뿐 검증하지 않는다
 - 영향 범위: packages/llm/prompts/*.md, packages/llm/prompts.lock.json, packages/llm/src/prompt-file.ts·prompts-lock.ts·prompt.ts·check.ts·index.ts, package.json
 - 되돌리기 비용: 낮음
 
-## ASM-126 · M5 · gap · 2026-12-01T19:20Z
+## ASM-126 · M5 · gap · 2026-12-01T18:27Z
 - 질문: 6.2.3 워커 취소 신호와 6.2.4 t_kill(180s)의 구현 수단·검사 지점이 정해지지 않았다(pg NOTIFY 또는 폴링 ≤ 1s)
 - 근거 탐색: 06장 6.2.3 취소 처리 규칙, 6.2.4 시간 경계 규칙, thresholds generation.killAtSec
 - 선택: 폴링 1s(`status='canceled'` 감지)와 killAtSec 타이머가 잡 stop 신호를 끊고, stop은 SLO 신호도 끊어 진행 중 호출 aborted·새 호출 미출발. 취소면 단계 경계(S2 뒤·S5 앞·S7 앞·S8 앞·시안 INSERT 앞)에서 시안 없이 반환하고 finish를 부르지 않는다(상태·환불은 cancel API가 이미 처리). kill이면 남은 LLM 단계는 건너뛰고 S8 폴백 경로로 가며 노출 0이면 error_code GEN_TIMEOUT. setJob은 queued·running 잡만 갱신. 렌더·브라우저 단계는 신호를 받지 않으므로 협력적 중단이다(렌더가 멈추면 reconcile WORKER_LOST가 처리, M7)
 - 영향 범위: apps/worker/src/jobs/generation.ts, tests/worker/cancel.test.ts
 - 되돌리기 비용: 낮음
 
-## ASM-127 · M5 · gap · 2026-12-01T19:45Z
+## ASM-127 · M5 · gap · 2026-12-01T18:31Z
 - 질문: 6.2.5 전역 실효 상한(살아 있는 워커 × WORKER_GEN_CONCURRENCY)·하트비트를 DB 폴링 소비자(ASM-112)에서 어떻게 셀지
 - 근거 탐색: 06장 6.2.5(살아 있는 워커 = last_beat_at > now−60s, 잡 10s·프로세스 30s 하트비트), 6.13.2 WORKER_GEN_CONCURRENCY, 0006 worker_heartbeats
 - 선택: claimNext 상한 = min(GEN_MAX_CONCURRENT_JOBS, (자신 + 다른 살아 있는 워커 수) × perWorker). 자신은 하트비트 전이라도 1로 센다. worker main은 머신당 perWorker(env 1~8, 기본 2)개까지 동시에 실행하고 30s마다 worker_heartbeats upsert(version = GIT_SHA 또는 local), 잡 하트비트는 취소 폴링 10번째마다 heartbeat_at 갱신. 자리 없음은 다음 1s 폴링에서 재시도(startAfter 5s 대신)

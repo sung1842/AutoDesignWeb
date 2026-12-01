@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS
 - phase: P4
-- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T19:46Z}
+- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T18:32Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-02 08:07  # 이 세션 시작(03:07 KST)+5h 추정
-- 마지막 갱신: 2026-12-02 03:21 KST (M5-06c 슬롯·하트비트)
+- 마지막 갱신: 2026-12-02 03:32 KST (M5-06c 슬롯·하트비트)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -174,11 +174,12 @@
 - [ ] release:check 요약
 
 ## 로그
-- 2026-12-02 04:46 | M5-06c 전역 슬롯(워커 수×WORKER_GEN_CONCURRENCY)·하트비트·머신당 동시 2(ASM-127)
-- 2026-12-02 04:21 | M5-07c 워커 취소 신호(폴링 1s)·killAtSec 강제 종료·GEN_TIMEOUT(ASM-126)
-- 2026-12-02 04:01 | M5-05 프롬프트 프런트매터·renderPrompt·prompts.lock·llm:check 대조(ASM-125). verify:m4 2차 백그라운드
-- 2026-12-02 03:41 | M5-08b DELETE /api/projects/:id(cascade·진행 중 409, 객체 삭제 M7 이월, ASM-124)
-- 2026-12-02 03:21 | M5-08b GET /api/projects·/:id(ProjectSummary·JobSummary·커서, ASM-123). 새 컨테이너 복원
+- 2026-12-02 03:32 | 이번 세션 로그·ASM-123~127 시각 오기 정정(추정 → 실제 커밋 시각)
+- 2026-12-02 03:31 | M5-06c 전역 슬롯(워커 수×WORKER_GEN_CONCURRENCY)·하트비트·머신당 동시 2(ASM-127)
+- 2026-12-02 03:27 | M5-07c 워커 취소 신호(폴링 1s)·killAtSec 강제 종료·GEN_TIMEOUT(ASM-126)
+- 2026-12-02 03:24 | M5-05 프롬프트 프런트매터·renderPrompt·prompts.lock·llm:check 대조(ASM-125). verify:m4 2차 백그라운드
+- 2026-12-02 03:21 | M5-08b DELETE /api/projects/:id(cascade·진행 중 409, 객체 삭제 M7 이월, ASM-124)
+- 2026-12-02 03:18 | M5-08b GET /api/projects·/:id(ProjectSummary·JobSummary·커서, ASM-123). 새 컨테이너 복원
 - 2026-12-02 03:08 | 잠금 회수(이전 2026-11-27T04:20Z, 4일+). 로그 15줄 정리
 - 2026-11-27 13:20 | 공유 생성·신고·권리 요청 최소 경로(AC-08-41d 2/2 녹색, ASM-122). m2 render 재확인 진행 중
 - 2026-11-27 13:17 | 4.9.4 이미지: 톤 규칙·업종 매칭 0 색면 대체(substituted)·portfolio placeholder, photoSubstituted 뷰·S08 문구(스텁 확인)
