@@ -1,7 +1,7 @@
 // 04장 4.1 생성 잡 S1~S9(Mock·live 공통 오케스트레이션, ASM-109). M5-06a 범위:
 //   S1 명세 ×3 → S2 카피 1 + 레이아웃 6(스키마 수리 1회) → S3 확정 트리 → S4 컴파일 → S5 평가(evaluateCandidate)
 //   → S7 비전 채점(기록 전용) → S8 선택·폴백 → S9 저장, R-15 종료 상태.
-// 미구현(M5-06b): 다양성 재호출(diversity)·수정 루프(repair_quality)·전 후보 재생성, SLO 타이머(120/180s), 예산 예약(6.9.4).
+// 미구현(M5-06b): 카피 패치(repair_quality)·효과표. 취소 신호·180s 강제 종료는 runJob(ASM-126).
 import { createHash } from "node:crypto";
 import {
   compileSpecs,
@@ -106,6 +106,8 @@ interface Ctx {
   overrunAlerted: boolean;
   /** R-25 SLO: started_at + fallbackAtSec에 abort("slo") — 진행 중 호출은 aborted, 이후 호출은 출발하지 않는다(6.10, AC-06-40). */
   slo: AbortSignal;
+  /** 취소("cancel", 6.2.3 T-20)·강제 종료("kill", 6.2.4 t_kill) 신호. 발생 시 slo도 함께 끊는다. */
+  stop: AbortSignal;
 }
 
 type CallSpec = {
@@ -194,6 +196,8 @@ async function recordCall(
 /** 호출 1회(예약 → 호출 → 정산) + llm_calls 1행. */
 /** U-01 두 번째 물결 출발 상한(t0 + 3s, 06장 6.9.4 ③·V-01. 사양 상수). */
 const WAVE2_DELAY_MS = 3000;
+/** 6.2.3 취소 신호 폴링 간격(≤ 1s). */
+const CANCEL_POLL_MS = 1000;
 
 /** models.yaml 역할별 호출 타임아웃(ms, 6.9.2). 폴백 호출은 첫 폴백 항목 값. */
 function callTimeoutMs(o: CallSpec): number {
@@ -373,7 +377,8 @@ const setJob = (db: DbPort, id: unknown, fields: Obj): Promise<unknown> => {
   return db.withService((tx) =>
     q(
       tx,
-      `update generation_jobs set ${keys.map((k, i) => `${k} = $${i + 2}`).join(", ")} where id = $1`,
+      // 취소·종료된 잡의 phase 등을 덮어쓰지 않는다(6.2.3)
+      `update generation_jobs set ${keys.map((k, i) => `${k} = $${i + 2}`).join(", ")} where id = $1 and status in ('queued', 'running')`,
       [id, ...keys.map((k) => fields[k])],
     ),
   );
@@ -604,401 +609,442 @@ async function runJob(
     thresholdNumber("generation.fallbackAtSec") * 1000,
   );
   sloTimer.unref();
-  const x: Ctx = {
-    d,
-    job,
-    project,
-    provider,
-    snapshot,
-    budget: createJobBudget({ jobCapUsd: Number(jobCap) }),
-    costCapped: false,
-    overrunAlerted: false,
-    slo: slo.signal,
-  };
-  const D = data();
-  const purpose = String(project.purpose) as DeckPurpose;
-  const brand = (project.brand ?? {}) as Obj;
-  const taste = project.taste_snapshot as Obj;
-  await setJob(d.db, jobId, {
-    status: "running",
-    phase: "compiling",
-    started_at: now(),
-    progress_pct: 5,
-  });
-
-  // S1
-  const specs = compileSpecs(
-    {
-      taste: taste as never,
-      purpose,
-      brand: brand.brandColor ? ({ brand_color: brand.brandColor } as never) : null,
-      jobSeed: String(job.job_seed),
-      industryTags: industryTags(brand, D.imageTagKeywords),
-    },
-    D,
+  // 6.2.4 t_kill: 남은 작업 전부 중단(새 호출 없음, 진행 중 호출 aborted), 노출 0이면 폴백 동기 생성 → 실패 시 GEN_TIMEOUT
+  const stop = new AbortController();
+  stop.signal.addEventListener("abort", () => slo.abort("slo"), { once: true });
+  const killTimer = setTimeout(
+    () => stop.abort("kill"),
+    thresholdNumber("generation.killAtSec") * 1000,
   );
-  const snap2 = {
-    ...snapshot,
-    taxonomyVersion: D.taxonomyVersion,
-    normalizerVersion: String((taste.taxonomy_version as string | undefined) ?? D.taxonomyVersion),
-    rendererVersion: "1",
-    compilerVersion: "1",
-    originalityVersion: String(snapshot.originalitySha256 ?? ""),
-  };
-  x.snapshot = snap2;
-  await setJob(d.db, jobId, {
-    design_spec: JSON.stringify(specs),
-    config_snapshot: JSON.stringify(snap2),
-    phase: "generating",
-    progress_pct: 15,
-  });
-
-  // S2 레이아웃 6 + 스키마 수리
-  const cands: Cand[] = [];
-  const raws: (RawTree | null)[] = [];
-  const layoutCall = async (
-    i: number,
-    c: Cand,
-    callKind: CallKind,
-    extra: Obj = {},
-    firstState?: CacheState,
-    onResponse?: (ok: boolean) => void,
-  ): Promise<RawTree | null> => {
-    const base = { spec: c.spec, purpose, brand, ...extra };
-    for (const kind of [callKind, "repair_schema"] as const) {
-      // 수리 호출은 확정 덱(범위·키)을 함께 준다
-      const deckNow = kind === "repair_schema" ? await deckP : null;
-      if (kind === "repair_schema" && !deckNow) return null;
-      const r = await callLlm(x, {
-        role: "gen_layout",
-        callKind: kind,
-        candidateIndex: i,
-        candidateId: c.id,
-        input: deckNow ? { ...base, deck: deckNow } : base,
-        ...(kind === callKind && onResponse ? { onResponse } : {}),
-        cacheState:
-          kind === callKind && firstState
-            ? firstState
-            : i === 0 && callKind === "initial"
-              ? "cache_write"
-              : "cached",
-      });
-      if (r.kind !== "ok") return null;
-      const p = LayoutTreeRawSchema.safeParse(parseJson(r.text));
-      if (!p.success) continue;
-      const deck = await deckP;
-      if (!deck) return null;
-      if (deckRefsOk(p.data, deck)) return p.data as unknown as RawTree;
-    }
-    return null;
-  };
-  for (let i = 0; i < VARIANTS.length * 2; i++) {
-    const variant = VARIANTS[Math.floor(i / 2)] ?? "v_true";
-    const spec = specs[variant];
-    const id = await insertCandidate(x, { slot: i, variant, spec, origin: "llm", round: 0 });
-    cands.push({ id, slot: i, variant, spec, valid: false, tree: null, html: "", cols: null });
-  }
-  // U-01 두 물결(6.9.4 ③, V-01): 후보 0이 t0에 출발하고, 후보 1~5는 t1 = min(후보 0 사건 t1, t0 + 3s)에 함께 출발한다.
-  // 후보 0이 t1 전에 실패했으면 1~5의 추정 cacheState는 cache_write, 아니면(진행 중·완료) cached.
-  // 예약은 출발 순서(후보 1 → 5)대로 동기 호출되므로 거부 집합이 결정론이다(AC-06-61).
-  // S2 카피 ∥ 후보 0(U-01 t0 동시 출발). 레이아웃 첫 호출은 덱 참조만 쓰므로 카피를 기다리지 않는다.
-  // 사건 t1 = 후보 0 응답(Mock·비스트리밍). 그 정산 → 후보 1~5 예약·출발을 다른 정산보다 먼저 대기열에 넣는다(6.9.4 ③).
-  const c0 = cands[0] as Cand;
-  const t0 = Date.now();
-  let onT1: (ok: boolean) => void = () => undefined;
-  const t1 = new Promise<boolean>((res) => {
-    onT1 = res;
-  });
-  const p0 = layoutCall(0, c0, "initial", {}, undefined, (ok) => onT1(ok));
-  const copyP = copyDeck(x, brand, purpose, maxCharsJob(specs, D));
-  const deckP = copyP.then((cp) => (cp === "refused" ? null : cp.deck));
-  // 후보 0이 응답 없이 끝나면(예약 거부·SLO) t1은 오지 않으므로 p0 종료도 실패로 본다
-  void p0.then(() => onT1(false));
-  let wave: ReturnType<typeof setTimeout> | undefined;
-  const at1 = await Promise.race([
-    t1,
-    new Promise<"timeout">((ok) => {
-      wave = setTimeout(() => ok("timeout"), WAVE2_DELAY_MS);
-      wave.unref();
-    }),
-  ]);
-  clearTimeout(wave);
-  const failedEarly = at1 === false;
-  // 후보 0이 t1 전에 실패했으면 1~5는 t0 + 3s에 그대로 출발한다
-  const left = t0 + WAVE2_DELAY_MS - Date.now();
-  if (failedEarly && left > 0) await new Promise((ok) => setTimeout(ok, left).unref());
-  const rest = cands
-    .slice(1)
-    .map((c, k) => layoutCall(k + 1, c, "initial", {}, failedEarly ? "cache_write" : "cached"));
-  raws.push(await p0, ...(await Promise.all(rest)));
-  // S2 카피 결과(레이아웃 6이 모두 끝난 뒤 판정해 남은 호출이 잡 종료 뒤에 기록되지 않게 한다)
-  const copy = await copyP;
-  if (copy === "refused") {
-    await setJob(d.db, jobId, { error_message: "content_policy: 공급자 안전 거부" });
-    await finishGenerationJob(d.db, jobId, {
-      now: d.now?.() ?? new Date(),
-      errorCode: "BLOCKED_BRAND",
+  killTimer.unref();
+  // 6.2.3 취소 신호: status='canceled' 감지(폴링 ≤ 1s) → abort. 진행 중 callLlm은 aborted로 기록된다
+  const cancelPoll = setInterval(() => {
+    void d.db
+      .withService((tx) => q(tx, "select status from generation_jobs where id = $1", [jobId]))
+      .then((r) => {
+        if (r.rows[0]?.status === "canceled") stop.abort("cancel");
+      })
+      .catch(() => undefined);
+  }, CANCEL_POLL_MS);
+  cancelPoll.unref();
+  const canceled = (): boolean => stop.signal.aborted && stop.signal.reason === "cancel";
+  try {
+    const x: Ctx = {
+      d,
+      job,
+      project,
+      provider,
+      snapshot,
+      budget: createJobBudget({ jobCapUsd: Number(jobCap) }),
+      costCapped: false,
+      overrunAlerted: false,
+      slo: slo.signal,
+      stop: stop.signal,
+    };
+    const D = data();
+    const purpose = String(project.purpose) as DeckPurpose;
+    const brand = (project.brand ?? {}) as Obj;
+    const taste = project.taste_snapshot as Obj;
+    await setJob(d.db, jobId, {
+      status: "running",
+      phase: "compiling",
+      started_at: now(),
+      progress_pct: 5,
     });
-    return { status: "failed" };
-  }
-  await setJob(d.db, jobId, {
-    copy_deck: JSON.stringify(copy.deck),
-    copy_source: copy.source,
-    progress_pct: 30,
-  });
-  if (copy.source === "template")
-    await d.db.withService((tx) =>
+
+    // S1
+    const specs = compileSpecs(
+      {
+        taste: taste as never,
+        purpose,
+        brand: brand.brandColor ? ({ brand_color: brand.brandColor } as never) : null,
+        jobSeed: String(job.job_seed),
+        industryTags: industryTags(brand, D.imageTagKeywords),
+      },
+      D,
+    );
+    const snap2 = {
+      ...snapshot,
+      taxonomyVersion: D.taxonomyVersion,
+      normalizerVersion: String(
+        (taste.taxonomy_version as string | undefined) ?? D.taxonomyVersion,
+      ),
+      rendererVersion: "1",
+      compilerVersion: "1",
+      originalityVersion: String(snapshot.originalitySha256 ?? ""),
+    };
+    x.snapshot = snap2;
+    await setJob(d.db, jobId, {
+      design_spec: JSON.stringify(specs),
+      config_snapshot: JSON.stringify(snap2),
+      phase: "generating",
+      progress_pct: 15,
+    });
+
+    // S2 레이아웃 6 + 스키마 수리
+    const cands: Cand[] = [];
+    const raws: (RawTree | null)[] = [];
+    const layoutCall = async (
+      i: number,
+      c: Cand,
+      callKind: CallKind,
+      extra: Obj = {},
+      firstState?: CacheState,
+      onResponse?: (ok: boolean) => void,
+    ): Promise<RawTree | null> => {
+      const base = { spec: c.spec, purpose, brand, ...extra };
+      for (const kind of [callKind, "repair_schema"] as const) {
+        // 수리 호출은 확정 덱(범위·키)을 함께 준다
+        const deckNow = kind === "repair_schema" ? await deckP : null;
+        if (kind === "repair_schema" && !deckNow) return null;
+        const r = await callLlm(x, {
+          role: "gen_layout",
+          callKind: kind,
+          candidateIndex: i,
+          candidateId: c.id,
+          input: deckNow ? { ...base, deck: deckNow } : base,
+          ...(kind === callKind && onResponse ? { onResponse } : {}),
+          cacheState:
+            kind === callKind && firstState
+              ? firstState
+              : i === 0 && callKind === "initial"
+                ? "cache_write"
+                : "cached",
+        });
+        if (r.kind !== "ok") return null;
+        const p = LayoutTreeRawSchema.safeParse(parseJson(r.text));
+        if (!p.success) continue;
+        const deck = await deckP;
+        if (!deck) return null;
+        if (deckRefsOk(p.data, deck)) return p.data as unknown as RawTree;
+      }
+      return null;
+    };
+    for (let i = 0; i < VARIANTS.length * 2; i++) {
+      const variant = VARIANTS[Math.floor(i / 2)] ?? "v_true";
+      const spec = specs[variant];
+      const id = await insertCandidate(x, { slot: i, variant, spec, origin: "llm", round: 0 });
+      cands.push({ id, slot: i, variant, spec, valid: false, tree: null, html: "", cols: null });
+    }
+    // U-01 두 물결(6.9.4 ③, V-01): 후보 0이 t0에 출발하고, 후보 1~5는 t1 = min(후보 0 사건 t1, t0 + 3s)에 함께 출발한다.
+    // 후보 0이 t1 전에 실패했으면 1~5의 추정 cacheState는 cache_write, 아니면(진행 중·완료) cached.
+    // 예약은 출발 순서(후보 1 → 5)대로 동기 호출되므로 거부 집합이 결정론이다(AC-06-61).
+    // S2 카피 ∥ 후보 0(U-01 t0 동시 출발). 레이아웃 첫 호출은 덱 참조만 쓰므로 카피를 기다리지 않는다.
+    // 사건 t1 = 후보 0 응답(Mock·비스트리밍). 그 정산 → 후보 1~5 예약·출발을 다른 정산보다 먼저 대기열에 넣는다(6.9.4 ③).
+    const c0 = cands[0] as Cand;
+    const t0 = Date.now();
+    let onT1: (ok: boolean) => void = () => undefined;
+    const t1 = new Promise<boolean>((res) => {
+      onT1 = res;
+    });
+    const p0 = layoutCall(0, c0, "initial", {}, undefined, (ok) => onT1(ok));
+    const copyP = copyDeck(x, brand, purpose, maxCharsJob(specs, D));
+    const deckP = copyP.then((cp) => (cp === "refused" ? null : cp.deck));
+    // 후보 0이 응답 없이 끝나면(예약 거부·SLO) t1은 오지 않으므로 p0 종료도 실패로 본다
+    void p0.then(() => onT1(false));
+    let wave: ReturnType<typeof setTimeout> | undefined;
+    const at1 = await Promise.race([
+      t1,
+      new Promise<"timeout">((ok) => {
+        wave = setTimeout(() => ok("timeout"), WAVE2_DELAY_MS);
+        wave.unref();
+      }),
+    ]);
+    clearTimeout(wave);
+    const failedEarly = at1 === false;
+    // 후보 0이 t1 전에 실패했으면 1~5는 t0 + 3s에 그대로 출발한다
+    const left = t0 + WAVE2_DELAY_MS - Date.now();
+    if (failedEarly && left > 0) await new Promise((ok) => setTimeout(ok, left).unref());
+    const rest = cands
+      .slice(1)
+      .map((c, k) => layoutCall(k + 1, c, "initial", {}, failedEarly ? "cache_write" : "cached"));
+    raws.push(await p0, ...(await Promise.all(rest)));
+    // S2 카피 결과(레이아웃 6이 모두 끝난 뒤 판정해 남은 호출이 잡 종료 뒤에 기록되지 않게 한다)
+    const copy = await copyP;
+    if (canceled()) return { status: "canceled" };
+    if (copy === "refused") {
+      await setJob(d.db, jobId, { error_message: "content_policy: 공급자 안전 거부" });
+      await finishGenerationJob(d.db, jobId, {
+        now: d.now?.() ?? new Date(),
+        errorCode: "BLOCKED_BRAND",
+      });
+      return { status: "failed" };
+    }
+    await setJob(d.db, jobId, {
+      copy_deck: JSON.stringify(copy.deck),
+      copy_source: copy.source,
+      progress_pct: 30,
+    });
+    if (copy.source === "template")
+      await d.db.withService((tx) =>
+        q(
+          tx,
+          "update generation_jobs set warnings = array_append(warnings, 'COPY_FALLBACK') where id = $1 and not ('COPY_FALLBACK' = any(warnings))",
+          [jobId],
+        ),
+      );
+
+    // 4.8 다양성: 위반 후보만 재호출 1회(origin diversity, round 1). 재호출도 위반이면 eligible=false(DIVERSITY)
+    const info = (i: number, r: RawTree | null): SeqInfo | null =>
+      r
+        ? {
+            index: i,
+            hero: r.sections.find((s) => s.block === "hero")?.variant ?? "",
+            blocks: r.sections.map((s) => s.block),
+          }
+        : null;
+    const heroAllowed = new Set(VARIANTS.flatMap((v) => specs[v].layout_constraints.hero_variants))
+      .size;
+    const divFail = new Set<number>();
+    const first = diversityViolations(
+      raws.map((r, i) => info(i, r)),
+      heroAllowed,
+    );
+    for (const [i, violations] of [...first].sort((a, b) => a[0] - b[0])) {
+      const old = cands[i];
+      if (!old) continue;
+      await x.d.db.withService((tx) =>
+        q(tx, "update candidates set schema_valid = true where id = $1", [old.id]),
+      );
+      const id = await insertCandidate(x, {
+        slot: i,
+        variant: old.variant,
+        spec: old.spec,
+        origin: "diversity",
+        round: 1,
+      });
+      const c: Cand = { ...old, id, valid: false, tree: null, html: "", cols: null };
+      cands[i] = c;
+      raws[i] = await layoutCall(i, c, "diversity", { violations, keep: ["footer"] });
+      const again = diversityViolations(
+        raws.map((r, k) => info(k, r)),
+        heroAllowed,
+      );
+      if (again.has(i)) divFail.add(i);
+    }
+    for (const [i, c] of cands.entries()) {
+      const raw = raws[i] ?? null;
+      if (!raw) continue;
+      await evaluate(x, c, raw, copy.deck, brand);
+      if (divFail.has(i) && c.cols) {
+        c.cols = {
+          ...c.cols,
+          eligible: false,
+          rank_score: null,
+          quality_report: { ...c.cols.quality_report, hide_reason: "DIVERSITY", visible: false },
+        };
+        await x.d.db.withService((tx) =>
+          q(
+            tx,
+            "update candidates set eligible = false, rank_score = null, quality_report = $2 where id = $1",
+            [c.id, JSON.stringify(c.cols?.quality_report)],
+          ),
+        );
+      }
+    }
+    if (canceled()) return { status: "canceled" };
+    await setJob(d.db, jobId, { phase: "scoring", progress_pct: 70 });
+
+    // 4.11.2 수정 루프: 후보당 최대 1회(round 1, origin repair), 잡당 repair_quality ≤ 3.
+    // 대상 = 노출 불가 후보 중 수정 가능한 사유. 우선순위: eligible 0개 변형 → 1개 변형, 같은 순위는 H+TM 큰 순
+    const REPAIRABLE_GATES = new Set([
+      "G-01",
+      "G-04",
+      "G-05",
+      "G-06",
+      "G-08",
+      "G-09",
+      "G-10",
+      "G-11",
+    ]);
+    const eligibleIn = (v: Variant): number =>
+      cands.filter((c) => c.variant === v && c.cols?.eligible).length;
+    const targets = cands
+      .map((c, i) => ({ c, i }))
+      .filter(({ c, i }) => {
+        const r = c.cols?.quality_report;
+        if (!c.valid || !r || c.cols?.eligible || divFail.has(i)) return false;
+        const gateFail = r.hard.filter((g) => g.status === "fail").map((g) => g.id);
+        if (gateFail.some((g) => !REPAIRABLE_GATES.has(g))) return false;
+        return true;
+      })
+      .sort(
+        (a, b) =>
+          eligibleIn(a.c.variant) - eligibleIn(b.c.variant) ||
+          (b.c.cols?.harmony_score ?? 0) +
+            (b.c.cols?.taste_score ?? 0) -
+            ((a.c.cols?.harmony_score ?? 0) + (a.c.cols?.taste_score ?? 0)) ||
+          a.i - b.i,
+      )
+      .slice(0, REPAIR.maxCallsPerJob);
+    if (targets.length) await setJob(d.db, jobId, { phase: "repairing", repair_rounds: 1 });
+    for (const { c: old, i } of targets) {
+      const r = old.cols?.quality_report;
+      if (!r) continue;
+      const violations = [
+        ...r.hard
+          .filter((g) => g.status === "fail")
+          .map((g) => ({
+            rule: g.id,
+            where: "sections[*]",
+            message: JSON.stringify(g.measured).slice(0, 200),
+            fix_hint: "",
+          })),
+        ...[...r.lint.error, ...r.lint.warn].map((rule) => ({
+          rule,
+          where: "sections[*]",
+          message: rule,
+          fix_hint: "",
+        })),
+      ];
+      const id = await insertCandidate(x, {
+        slot: i,
+        variant: old.variant,
+        spec: old.spec,
+        origin: "repair",
+        round: 1,
+      });
+      const c: Cand = { ...old, id, valid: false, tree: null, html: "", cols: null };
+      const rr = await callLlm(x, {
+        role: "gen_layout",
+        callKind: "repair_quality",
+        candidateIndex: i,
+        candidateId: id,
+        input: {
+          spec: c.spec,
+          purpose,
+          brand,
+          deck: copy.deck,
+          violations,
+          axis_gaps: [],
+          keep: ["footer"],
+        },
+        cacheState: "cached",
+      });
+      const p = rr.kind === "ok" ? LayoutTreeRawSchema.safeParse(parseJson(rr.text)) : null;
+      if (!p?.success) continue;
+      await evaluate(x, c, p.data as unknown as RawTree, copy.deck, brand);
+      // 수리 결과가 더 낫거나 노출 가능하면 그 후보로 바꾼다
+      if (c.cols?.eligible || (c.cols?.rank_score ?? -1) > (old.cols?.rank_score ?? -1))
+        cands[i] = c;
+    }
+
+    if (canceled()) return { status: "canceled" };
+    // S7 비전 채점(기록 전용, 변형 내 쌍 × 위치 교환 2회)
+    for (const v of VARIANTS) {
+      const pair = cands.filter((c) => c.variant === v && c.valid);
+      if (pair.length < 2) continue;
+      const [a, b] = [pair[0], pair[1]];
+      if (!a || !b) continue;
+      for (const [p1, p2] of [
+        [a, b],
+        [b, a],
+      ] as const)
+        await callLlm(x, {
+          role: "judge_vision",
+          candidateIndex: p1.slot,
+          candidateId: p1.id,
+          callKind: "initial",
+          input: { candidates: [{ id: p1.id }, { id: p2.id }] },
+        });
+    }
+
+    // S8 선택·폴백
+    if (canceled()) return { status: "canceled" };
+    await setJob(d.db, jobId, { phase: "selecting", progress_pct: 85 });
+    const scores: CandidateScore[] = cands
+      .filter((c) => c.valid && c.cols)
+      .map((c) => ({
+        id: c.id,
+        variant: c.variant,
+        patternSlot: c.slot % 2,
+        tm: c.cols?.quality_report.tasteMatch ?? 0,
+        harmony: c.cols?.quality_report.harmony ?? 0,
+        eligible: c.cols?.eligible === true,
+      }));
+    const pick = selectVisible(scores);
+    let nReal = 0;
+    let nFallback = 0;
+    for (const v of VARIANTS) {
+      let candId = pick[v];
+      let isFallback = false;
+      if (!candId) {
+        await setJob(d.db, jobId, { phase: "fallback" });
+        const fb = buildFallback(
+          {
+            typeId: String(taste.anchor_override_type_id ?? taste.type_id),
+            purpose,
+            variant: v,
+            spec: specs[v],
+            brand,
+          },
+          D,
+        );
+        const id = await insertCandidate(x, {
+          slot: VARIANTS.indexOf(v) * 2,
+          variant: v,
+          spec: fb.spec,
+          origin: "fallback",
+          round: 0,
+        });
+        const c: Cand = {
+          id,
+          slot: VARIANTS.indexOf(v) * 2,
+          variant: v,
+          spec: fb.spec,
+          valid: false,
+          tree: fb.tree,
+          html: "",
+          cols: null,
+        };
+        await evaluate(x, c, null, copy.deck, brand, true);
+        if (c.cols?.eligible) {
+          candId = id;
+          isFallback = true;
+        }
+      }
+      if (!candId) continue;
+      if (canceled()) return { status: "canceled" };
+      await d.db.withService((tx: Tx) =>
+        q(
+          tx,
+          `insert into mockups (job_id, project_id, owner_id, candidate_id, variant, is_fallback) values ($1, $2, $3, $4, $5, $6)`,
+          [jobId, job.project_id, job.owner_id, candId, v, isFallback],
+        ),
+      );
+      if (isFallback) nFallback++;
+      else nReal++;
+    }
+    const cost = await d.db.withService((tx) =>
       q(
         tx,
-        "update generation_jobs set warnings = array_append(warnings, 'COPY_FALLBACK') where id = $1 and not ('COPY_FALLBACK' = any(warnings))",
+        "select coalesce(sum(cost_usd), 0)::float8 as c, coalesce(sum(tokens_in),0)::int as i, coalesce(sum(tokens_out),0)::int as o from llm_calls where job_id = $1",
         [jobId],
       ),
     );
-
-  // 4.8 다양성: 위반 후보만 재호출 1회(origin diversity, round 1). 재호출도 위반이면 eligible=false(DIVERSITY)
-  const info = (i: number, r: RawTree | null): SeqInfo | null =>
-    r
-      ? {
-          index: i,
-          hero: r.sections.find((s) => s.block === "hero")?.variant ?? "",
-          blocks: r.sections.map((s) => s.block),
-        }
-      : null;
-  const heroAllowed = new Set(VARIANTS.flatMap((v) => specs[v].layout_constraints.hero_variants))
-    .size;
-  const divFail = new Set<number>();
-  const first = diversityViolations(
-    raws.map((r, i) => info(i, r)),
-    heroAllowed,
-  );
-  for (const [i, violations] of [...first].sort((a, b) => a[0] - b[0])) {
-    const old = cands[i];
-    if (!old) continue;
-    await x.d.db.withService((tx) =>
-      q(tx, "update candidates set schema_valid = true where id = $1", [old.id]),
-    );
-    const id = await insertCandidate(x, {
-      slot: i,
-      variant: old.variant,
-      spec: old.spec,
-      origin: "diversity",
-      round: 1,
+    await setJob(d.db, jobId, {
+      n_real: nReal,
+      n_fallback: nFallback,
+      cost_usd: Number(cost.rows[0]?.c ?? 0),
+      tokens_in: Number(cost.rows[0]?.i ?? 0),
+      tokens_out: Number(cost.rows[0]?.o ?? 0),
     });
-    const c: Cand = { ...old, id, valid: false, tree: null, html: "", cols: null };
-    cands[i] = c;
-    raws[i] = await layoutCall(i, c, "diversity", { violations, keep: ["footer"] });
-    const again = diversityViolations(
-      raws.map((r, k) => info(k, r)),
-      heroAllowed,
-    );
-    if (again.has(i)) divFail.add(i);
-  }
-  for (const [i, c] of cands.entries()) {
-    const raw = raws[i] ?? null;
-    if (!raw) continue;
-    await evaluate(x, c, raw, copy.deck, brand);
-    if (divFail.has(i) && c.cols) {
-      c.cols = {
-        ...c.cols,
-        eligible: false,
-        rank_score: null,
-        quality_report: { ...c.cols.quality_report, hide_reason: "DIVERSITY", visible: false },
-      };
-      await x.d.db.withService((tx) =>
-        q(
-          tx,
-          "update candidates set eligible = false, rank_score = null, quality_report = $2 where id = $1",
-          [c.id, JSON.stringify(c.cols?.quality_report)],
-        ),
-      );
-    }
-  }
-  await setJob(d.db, jobId, { phase: "scoring", progress_pct: 70 });
-
-  // 4.11.2 수정 루프: 후보당 최대 1회(round 1, origin repair), 잡당 repair_quality ≤ 3.
-  // 대상 = 노출 불가 후보 중 수정 가능한 사유. 우선순위: eligible 0개 변형 → 1개 변형, 같은 순위는 H+TM 큰 순
-  const REPAIRABLE_GATES = new Set([
-    "G-01",
-    "G-04",
-    "G-05",
-    "G-06",
-    "G-08",
-    "G-09",
-    "G-10",
-    "G-11",
-  ]);
-  const eligibleIn = (v: Variant): number =>
-    cands.filter((c) => c.variant === v && c.cols?.eligible).length;
-  const targets = cands
-    .map((c, i) => ({ c, i }))
-    .filter(({ c, i }) => {
-      const r = c.cols?.quality_report;
-      if (!c.valid || !r || c.cols?.eligible || divFail.has(i)) return false;
-      const gateFail = r.hard.filter((g) => g.status === "fail").map((g) => g.id);
-      if (gateFail.some((g) => !REPAIRABLE_GATES.has(g))) return false;
-      return true;
-    })
-    .sort(
-      (a, b) =>
-        eligibleIn(a.c.variant) - eligibleIn(b.c.variant) ||
-        (b.c.cols?.harmony_score ?? 0) +
-          (b.c.cols?.taste_score ?? 0) -
-          ((a.c.cols?.harmony_score ?? 0) + (a.c.cols?.taste_score ?? 0)) ||
-        a.i - b.i,
-    )
-    .slice(0, REPAIR.maxCallsPerJob);
-  if (targets.length) await setJob(d.db, jobId, { phase: "repairing", repair_rounds: 1 });
-  for (const { c: old, i } of targets) {
-    const r = old.cols?.quality_report;
-    if (!r) continue;
-    const violations = [
-      ...r.hard
-        .filter((g) => g.status === "fail")
-        .map((g) => ({
-          rule: g.id,
-          where: "sections[*]",
-          message: JSON.stringify(g.measured).slice(0, 200),
-          fix_hint: "",
-        })),
-      ...[...r.lint.error, ...r.lint.warn].map((rule) => ({
-        rule,
-        where: "sections[*]",
-        message: rule,
-        fix_hint: "",
-      })),
-    ];
-    const id = await insertCandidate(x, {
-      slot: i,
-      variant: old.variant,
-      spec: old.spec,
-      origin: "repair",
-      round: 1,
+    // R-15 판정 + 환불(fallback·failed)은 finish 한 곳에서(6.3.4 finish_generation_job)
+    const { status } = await finishGenerationJob(d.db, jobId, {
+      now: d.now?.() ?? new Date(),
+      errorCode:
+        nReal + nFallback === 0
+          ? stop.signal.reason === "kill"
+            ? "GEN_TIMEOUT"
+            : "NO_ELIGIBLE"
+          : x.costCapped
+            ? "COST_CAP"
+            : null,
     });
-    const c: Cand = { ...old, id, valid: false, tree: null, html: "", cols: null };
-    const rr = await callLlm(x, {
-      role: "gen_layout",
-      callKind: "repair_quality",
-      candidateIndex: i,
-      candidateId: id,
-      input: {
-        spec: c.spec,
-        purpose,
-        brand,
-        deck: copy.deck,
-        violations,
-        axis_gaps: [],
-        keep: ["footer"],
-      },
-      cacheState: "cached",
-    });
-    const p = rr.kind === "ok" ? LayoutTreeRawSchema.safeParse(parseJson(rr.text)) : null;
-    if (!p?.success) continue;
-    await evaluate(x, c, p.data as unknown as RawTree, copy.deck, brand);
-    // 수리 결과가 더 낫거나 노출 가능하면 그 후보로 바꾼다
-    if (c.cols?.eligible || (c.cols?.rank_score ?? -1) > (old.cols?.rank_score ?? -1)) cands[i] = c;
+    return { status };
+  } finally {
+    clearTimeout(sloTimer);
+    clearTimeout(killTimer);
+    clearInterval(cancelPoll);
   }
-
-  // S7 비전 채점(기록 전용, 변형 내 쌍 × 위치 교환 2회)
-  for (const v of VARIANTS) {
-    const pair = cands.filter((c) => c.variant === v && c.valid);
-    if (pair.length < 2) continue;
-    const [a, b] = [pair[0], pair[1]];
-    if (!a || !b) continue;
-    for (const [p1, p2] of [
-      [a, b],
-      [b, a],
-    ] as const)
-      await callLlm(x, {
-        role: "judge_vision",
-        candidateIndex: p1.slot,
-        candidateId: p1.id,
-        callKind: "initial",
-        input: { candidates: [{ id: p1.id }, { id: p2.id }] },
-      });
-  }
-
-  // S8 선택·폴백
-  await setJob(d.db, jobId, { phase: "selecting", progress_pct: 85 });
-  const scores: CandidateScore[] = cands
-    .filter((c) => c.valid && c.cols)
-    .map((c) => ({
-      id: c.id,
-      variant: c.variant,
-      patternSlot: c.slot % 2,
-      tm: c.cols?.quality_report.tasteMatch ?? 0,
-      harmony: c.cols?.quality_report.harmony ?? 0,
-      eligible: c.cols?.eligible === true,
-    }));
-  const pick = selectVisible(scores);
-  let nReal = 0;
-  let nFallback = 0;
-  for (const v of VARIANTS) {
-    let candId = pick[v];
-    let isFallback = false;
-    if (!candId) {
-      await setJob(d.db, jobId, { phase: "fallback" });
-      const fb = buildFallback(
-        {
-          typeId: String(taste.anchor_override_type_id ?? taste.type_id),
-          purpose,
-          variant: v,
-          spec: specs[v],
-          brand,
-        },
-        D,
-      );
-      const id = await insertCandidate(x, {
-        slot: VARIANTS.indexOf(v) * 2,
-        variant: v,
-        spec: fb.spec,
-        origin: "fallback",
-        round: 0,
-      });
-      const c: Cand = {
-        id,
-        slot: VARIANTS.indexOf(v) * 2,
-        variant: v,
-        spec: fb.spec,
-        valid: false,
-        tree: fb.tree,
-        html: "",
-        cols: null,
-      };
-      await evaluate(x, c, null, copy.deck, brand, true);
-      if (c.cols?.eligible) {
-        candId = id;
-        isFallback = true;
-      }
-    }
-    if (!candId) continue;
-    await d.db.withService((tx: Tx) =>
-      q(
-        tx,
-        `insert into mockups (job_id, project_id, owner_id, candidate_id, variant, is_fallback) values ($1, $2, $3, $4, $5, $6)`,
-        [jobId, job.project_id, job.owner_id, candId, v, isFallback],
-      ),
-    );
-    if (isFallback) nFallback++;
-    else nReal++;
-  }
-  const cost = await d.db.withService((tx) =>
-    q(
-      tx,
-      "select coalesce(sum(cost_usd), 0)::float8 as c, coalesce(sum(tokens_in),0)::int as i, coalesce(sum(tokens_out),0)::int as o from llm_calls where job_id = $1",
-      [jobId],
-    ),
-  );
-  await setJob(d.db, jobId, {
-    n_real: nReal,
-    n_fallback: nFallback,
-    cost_usd: Number(cost.rows[0]?.c ?? 0),
-    tokens_in: Number(cost.rows[0]?.i ?? 0),
-    tokens_out: Number(cost.rows[0]?.o ?? 0),
-  });
-  // R-15 판정 + 환불(fallback·failed)은 finish 한 곳에서(6.3.4 finish_generation_job)
-  const { status } = await finishGenerationJob(d.db, jobId, {
-    now: d.now?.() ?? new Date(),
-    errorCode: nReal + nFallback === 0 ? "NO_ELIGIBLE" : x.costCapped ? "COST_CAP" : null,
-  });
-  return { status };
 }

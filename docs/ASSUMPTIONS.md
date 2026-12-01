@@ -885,3 +885,10 @@
 - 선택: 첫 잠금 전이므로 v1 4개 파일에 YAML 프런트매터({id, version, role, output_schema, variables, changelog, approved_report:null})를 붙이고 이번에 처음 잠근다(이후 수정 = 새 @vN). promptSha256 = 파일 바이트 전체 SHA-256(lock·llm_calls 동일). 선언 variables ≠ 본문 {{var}}면 오류, renderPrompt는 미정의·미사용 변수 오류, escapeData는 <·>·&를 <·>·&으로. `pnpm prompts:lock`(새 파일만 추가, 잠긴 파일 변경·삭제 시 1), `--check`, llm:check에 파일 존재·version·lock 대조 추가. output_schema 이름(CopyDeck·LayoutTreeRaw·JudgeVisionResult·VlmTags)은 참조 표기일 뿐 검증하지 않는다
 - 영향 범위: packages/llm/prompts/*.md, packages/llm/prompts.lock.json, packages/llm/src/prompt-file.ts·prompts-lock.ts·prompt.ts·check.ts·index.ts, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-126 · M5 · gap · 2026-12-01T19:20Z
+- 질문: 6.2.3 워커 취소 신호와 6.2.4 t_kill(180s)의 구현 수단·검사 지점이 정해지지 않았다(pg NOTIFY 또는 폴링 ≤ 1s)
+- 근거 탐색: 06장 6.2.3 취소 처리 규칙, 6.2.4 시간 경계 규칙, thresholds generation.killAtSec
+- 선택: 폴링 1s(`status='canceled'` 감지)와 killAtSec 타이머가 잡 stop 신호를 끊고, stop은 SLO 신호도 끊어 진행 중 호출 aborted·새 호출 미출발. 취소면 단계 경계(S2 뒤·S5 앞·S7 앞·S8 앞·시안 INSERT 앞)에서 시안 없이 반환하고 finish를 부르지 않는다(상태·환불은 cancel API가 이미 처리). kill이면 남은 LLM 단계는 건너뛰고 S8 폴백 경로로 가며 노출 0이면 error_code GEN_TIMEOUT. setJob은 queued·running 잡만 갱신. 렌더·브라우저 단계는 신호를 받지 않으므로 협력적 중단이다(렌더가 멈추면 reconcile WORKER_LOST가 처리, M7)
+- 영향 범위: apps/worker/src/jobs/generation.ts, tests/worker/cancel.test.ts
+- 되돌리기 비용: 낮음
