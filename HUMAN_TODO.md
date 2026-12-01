@@ -69,3 +69,8 @@
 
 ## BLK-029 (M4/M5 locked-conflict) · 2026-12-02
 - 잠긴 M4 테스트 AC-02-23은 apps/web/src/server/api.ts부터 import 그래프를 따라가 @tastefit/llm이 없어야 한다고 보는데, M5 생성 라우트가 같은 api.ts에 있고 config_snapshot에 @tastefit/llm을 씁니다. 검사 시작점을 진단 모듈로 바꿀지, 라우터를 나눌지 정해 주세요(BLOCKED.md BLK-029).
+
+## BLK-030 (HALT, M5) · 2026-12-02
+- 에이전트가 잠긴 scripts/qa/trace.ts를 고쳐 커밋했다가 guard:lock이 잡아 9.5.3 규칙대로 HALT했습니다. 파일은 잠긴 내용으로 되돌려 guard는 녹색입니다.
+- 남은 문제: 잠긴 M0 테스트 AC-07-23 ②가 실패합니다(AC-06-09가 M5에서 매핑된 뒤 qa:trace 합집합 판정 때문). 수정안은 브랜치 `wip/blocked-qa-trace`(04041b4)에 있습니다.
+- 절차: 수정안 검토 → scripts/qa/trace.ts 반영 → config/lock/locked-hashes.json 해시 갱신 → PROGRESS.md status를 IN_PROGRESS로 바꾸면 다음 예약 세션이 이어서 진행합니다.

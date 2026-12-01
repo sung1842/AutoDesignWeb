@@ -1,15 +1,15 @@
 # PROGRESS
 
 ## 현재 상태
-- status: IN_PROGRESS
+- status: HALT  # BLK-030: 에이전트가 잠긴 scripts/qa/trace.ts 수정(되돌림 완료, guard 녹색). 사람 확인 후 IN_PROGRESS로(HUMAN_TODO)
 - phase: P4
-- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T19:40Z}
+- lock:
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-02 08:07  # 이 세션 시작(03:07 KST)+5h 추정
-- 마지막 갱신: 2026-12-02 03:54 KST (카피 패치)
+- 마지막 갱신: 2026-12-02 04:42 KST (HALT, BLK-030)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -174,6 +174,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-02 04:42 | HALT(BLK-030): 잠긴 scripts/qa/trace.ts를 고쳤다가 guard:lock 탐지 → 되돌림·wip/blocked-qa-trace·잠금 해제
 - 2026-12-02 04:40 | 미리보기 서명을 lib/preview-sign.ts로 분리(renderer import 제거). AC-02-23 llm 건은 BLK-029
 - 2026-12-02 04:08 | qa:trace 배정 위치 밖 매핑 FAIL(AC-07-23 ② 회귀 수정, ASM-132). verify:m4 2차 m0에서 발견
 - 2026-12-02 03:54 | BLK-028 등록: 4.11.2 warn>2 수정 대상 ↔ TC-R-15 repair_quality 정확히 1(mixed 후보 4)

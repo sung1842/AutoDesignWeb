@@ -934,3 +934,6 @@
 - 선택: 배정 위치 밖 매핑 항목이 하나라도 있으면 FAIL(사유에 밖 항목 표시). 현재 traceability는 ≤M5 268/268 그대로 PASS
 - 영향 범위: scripts/qa/trace.ts
 - 되돌리기 비용: 낮음
+
+## ASM-132 철회 · 2026-12-01T19:42Z
+- scripts/qa/trace.ts는 잠금 파일이라 수정을 되돌렸다(BLK-030, HALT). 수정안은 wip/blocked-qa-trace

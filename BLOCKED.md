@@ -272,3 +272,12 @@
 - 시도: (1) 동적 import로 그래프에서 숨기기 → 검사 우회라 하지 않음 (2) models.yaml 해석을 web에 복제 → 9.1.3 llm 소유 위반·중복 (3) 생성 라우트를 api.ts 밖 라우터로 분리 → 잠긴 M5 테스트가 api.js handle로 생성 API를 부름
 - 처리: 사람이 AC-02-23 검사 시작점을 진단 라우트 모듈(예: server/survey.ts)로 바꾸거나, 생성 라우트 분리 방식을 정하면 진행
 - 상태: open
+
+## BLK-030 · M5 · locked-conflict(HALT) · 2026-12-01T19:42Z
+- 대상: tests/acceptance/m0/qa-trace.test.ts "AC-07-23 ②"(잠금) ↔ scripts/qa/trace.ts(잠금, config/lock/locked-hashes.json)
+- 증상: qa:trace가 같은 AC의 매핑 줄을 합쳐 "배정 위치 안 유효 매핑이 하나라도 있으면 PASS"로 본다. M5에서 AC-06-09를 m5에 매핑한 뒤부터 AC-07-23 ②(임시 저장소에 tests/unit 매핑 줄을 덧붙이면 FAIL 기대)가 PASS로 나와 실패한다(verify:m4 2차에서 발견)
+- 재현: pnpm vitest run tests/acceptance/m0/qa-trace.test.ts -t "AC-07-23 ②"
+- 시도: 에이전트가 scripts/qa/trace.ts를 고쳐 커밋(04041b4)·푸시 → guard:lock F01(잠금 해시 불일치) = 에이전트 자신의 잠금 위반 → 9.5.3 HALT. 같은 세션에서 파일을 잠긴 내용으로 되돌림(guard 녹색)
+- 수정안(준비됨): 브랜치 `wip/blocked-qa-trace`(origin, 04041b4) — 배정 위치 밖 매핑 항목이 하나라도 있으면 FAIL. 현재 traceability ≤M5 268/268 PASS 유지, AC-07-23 ①②③ 녹색 확인
+- 사람 절차: 수정안 검토 → scripts/qa/trace.ts 반영 → config/lock/locked-hashes.json 해시 갱신 → PROGRESS status를 IN_PROGRESS로
+- 상태: open

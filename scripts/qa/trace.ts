@@ -130,12 +130,8 @@ export function trace(root: string, specDir = join(root, "docs/spec/FINAL")): Tr
     let reason: string | undefined;
     if (items.length === 0) reason = "qa/traceability.yaml 매핑 없음";
     else {
-      const inDir = (it: string): boolean => it.startsWith(dir) || it.startsWith(`${MANUAL_PATH}#`);
-      const ok = items.filter(inDir);
-      const outside = items.filter((it) => !inDir(it));
-      // AC-07-23 ②: 배정 위치 밖 매핑이 하나라도 있으면 FAIL(같은 ID 줄이 여러 개여도 합쳐 판정, ASM-132)
+      const ok = items.filter((it) => it.startsWith(dir) || it.startsWith(`${MANUAL_PATH}#`));
       if (ok.length === 0) reason = `배정 위치(${dir}) 밖에만 매핑됨`;
-      else if (outside.length > 0) reason = `배정 위치(${dir}) 밖 매핑: ${outside.join(", ")}`;
       else {
         const errs = ok.map((it) => itemExists(root, it, id)).filter((e): e is string => !!e);
         if (errs.length === ok.length) reason = errs.join("; ");
