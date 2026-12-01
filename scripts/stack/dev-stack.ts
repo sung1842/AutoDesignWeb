@@ -4,6 +4,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { parseDotenv } from "@tastefit/config";
 import { up } from "./native-pg.js";
+import { startPreviewProxy } from "./preview-proxy.js";
 
 function pickProfile(): "supabase" | "native" {
   const forced = process.env.STACK_PROFILE;
@@ -37,16 +38,24 @@ function main(): void {
     });
     kids.push(p);
   }
+  // preview 호스트(ASM-129): PREVIEW_ORIGIN 포트 → web(Host 유지)
+  const stopProxy = startPreviewProxy(
+    env.PREVIEW_ORIGIN ?? "http://127.0.0.1:3001",
+    env.WEB_ORIGIN ?? "http://localhost:3000",
+  );
   let stopping = false;
   function stop(code: number): void {
     if (stopping) return;
     stopping = true;
+    stopProxy();
     for (const k of kids) if (k.exitCode === null) k.kill("SIGTERM");
     setTimeout(() => process.exit(code), 500);
   }
   process.on("SIGTERM", () => stop(0));
   process.on("SIGINT", () => stop(0));
-  process.stdout.write("dev:stack: native 기동(PG :54322, web :3000, worker health :8081)\n");
+  process.stdout.write(
+    "dev:stack: native 기동(PG :54322, web :3000, preview :3001, worker health :8081)\n",
+  );
 }
 
 main();

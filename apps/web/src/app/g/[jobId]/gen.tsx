@@ -1,6 +1,7 @@
 "use client";
 // S07(01장 1.6): GenerationView 폴링(pollAfterMs, ETag), 단계 4단(서버 progressPct만), 경과 시간, 취소 시트.
-// S08(1.7): 노출 시안 카드(변형 라벨·설명·AI 생성 배지·기본 구성 배지), 부분 성공·폴백·템플릿 문구 안내.
+// S08(1.7): 노출 시안 카드(변형 라벨·설명·AI 생성 배지·기본 구성 배지), 부분 성공·폴백·템플릿 문구 안내,
+//   큰 미리보기 = 선택 변형 previewUrl iframe(sandbox="", 다른 등록 도메인, 1280·375 축소 표시, ASM-129).
 import { useEffect, useRef, useState } from "react";
 import type { GenerationView } from "@tastefit/api-contract";
 import { KO, t, type CopyKey } from "../../../copy/ko";
@@ -34,6 +35,8 @@ export function Gen({ jobId }: { jobId: string }) {
   const [err, setErr] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [sheet, setSheet] = useState<string | null>(null);
+  const [sel, setSel] = useState<(typeof VARIANTS)[number] | null>(null);
+  const [vp, setVp] = useState<1280 | 375>(1280);
   const etag = useRef<string | null>(null);
   useEffect(() => {
     let stop = false;
@@ -68,6 +71,11 @@ export function Gen({ jobId }: { jobId: string }) {
   const elapsed = (now - Date.parse(v.queuedAt)) / 1000;
   const started = v.startedAt ? (now - Date.parse(v.startedAt)) / 1000 : 0;
   const real = v.mockups.filter((m) => !m.isFallback).length;
+  const shown =
+    v.mockups.find((m) => m.variant === sel && m.previewUrl) ?? v.mockups.find((m) => m.previewUrl);
+  // 축소 표시: 미리보기 영역 폭(최대 840px)에 맞춰 transform: scale(1.7.1)
+  const boxW = vp === 1280 ? 840 : 375;
+  const scale = boxW / vp;
   const cancel = async () => {
     const me = (await (await fetch("/api/me")).json()) as {
       quota?: { refundableCancelsLeft: number };
@@ -174,6 +182,48 @@ export function Gen({ jobId }: { jobId: string }) {
         <p role="note">{KO["drafts.partial"]}</p>
       ) : null}
       {done && v.copySource === "template" ? <p role="note">{KO["drafts.templateCopy"]}</p> : null}
+      {shown ? (
+        <section data-testid="preview" aria-label={KO["preview.title"]}>
+          <div role="group">
+            <button
+              className="svc-btn svc-btn--text"
+              type="button"
+              aria-pressed={vp === 1280}
+              onClick={() => setVp(1280)}
+            >
+              {KO["preview.desktop"]}
+            </button>
+            <button
+              className="svc-btn svc-btn--text"
+              type="button"
+              aria-pressed={vp === 375}
+              onClick={() => setVp(375)}
+            >
+              {KO["preview.mobile"]}
+            </button>
+            <a
+              className="svc-btn svc-btn--text"
+              href={shown.previewUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {KO["preview.fullscreen"]}
+            </a>
+          </div>
+          <div style={{ width: boxW, height: 800 * scale, overflow: "hidden" }}>
+            <iframe
+              key={`${shown.mockupId}-${vp}`}
+              src={shown.previewUrl}
+              sandbox=""
+              referrerPolicy="no-referrer"
+              title={KO["preview.title"]}
+              width={vp}
+              height={800}
+              style={{ border: 0, transform: `scale(${scale})`, transformOrigin: "0 0" }}
+            />
+          </div>
+        </section>
+      ) : null}
       <section className="svc-grid" data-testid="cards">
         {VARIANTS.map((variant) => {
           const m = v.mockups.find((x) => x.variant === variant);
@@ -202,6 +252,16 @@ export function Gen({ jobId }: { jobId: string }) {
                   ) : null}
                   {m.screenshotUrl ? (
                     <img src={m.screenshotUrl} alt={KO[`variant.${variant}.label`]} />
+                  ) : null}
+                  {m.previewUrl ? (
+                    <button
+                      className="svc-btn svc-btn--text"
+                      type="button"
+                      aria-pressed={shown?.mockupId === m.mockupId}
+                      onClick={() => setSel(variant)}
+                    >
+                      {KO["preview.show"]}
+                    </button>
                   ) : null}
                 </>
               ) : (

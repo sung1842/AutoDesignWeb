@@ -141,6 +141,11 @@ export const KO = {
   "drafts.mobile.copied":
     "링크를 복사했어요. PC나 태블릿에서 이 링크를 열면 이어서 다듬을 수 있어요",
   "drafts.mobile.share": "공유 링크 만들기",
+  "preview.desktop": "데스크톱",
+  "preview.mobile": "모바일",
+  "preview.fullscreen": "전체 화면으로 보기",
+  "preview.title": "시안 미리보기",
+  "preview.show": "크게 보기",
   "variant.v_true.label": "취향 그대로",
   "variant.v_true.desc": "진단한 취향에 가장 가깝게 만들었어요",
   "variant.v_fit.label": "용도 최적",
