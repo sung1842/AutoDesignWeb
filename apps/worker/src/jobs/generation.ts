@@ -20,6 +20,7 @@ import { findRepoRoot, thresholdNumber } from "@tastefit/config";
 import { maskText } from "@tastefit/compliance";
 import { flagValue, q, type DbPort, type Row, type Tx } from "@tastefit/db";
 import { CopyDeckSchema, LayoutTreeRawSchema, type DeckPurpose } from "@tastefit/layout-schema";
+import { lintAll } from "@tastefit/linter";
 import {
   createMockProvider,
   loadModels,
@@ -384,6 +385,69 @@ const setJob = (db: DbPort, id: unknown, fields: Obj): Promise<unknown> => {
     ),
   );
 };
+
+/** 4.11.2 카피 원인 규칙(덱 패치 대상). */
+const COPY_RULES = new Set(["AIL-13", "AIL-14", "AIL-19", "AIL-21", "AIL-23"]);
+/** 문장 단위 규칙(옵션 하나로 판정 가능). */
+const PER_TEXT_RULES = new Set(["AIL-13", "AIL-21", "AIL-23"]);
+const PROPOSE_END = /해\s?보세요[.!?…~]*$/u;
+const optionTexts = (v: unknown): string[] =>
+  typeof v === "string"
+    ? [v]
+    : isObj(v)
+      ? Object.values(v).flatMap(optionTexts)
+      : Array.isArray(v)
+        ? v.flatMap(optionTexts)
+        : [];
+/** 옵션 하나가 카피 원인 규칙에 걸리는지(페이지 단위 규칙은 근사: AIL-19 = 권유형 종결, AIL-14 = hero 키 전체). */
+function optionBad(key: string, opt: unknown, brand: Obj, hit: Set<string>): boolean {
+  const texts = optionTexts(opt);
+  const per = lintAll(
+    { copy: texts.map((t) => ({ role: key, text: t })), brand },
+    { stages: ["C"] },
+  )
+    .filter((f) => f.severity === "error" || f.severity === "warn")
+    .some((f) => PER_TEXT_RULES.has(f.rule) && hit.has(f.rule));
+  if (per) return true;
+  if (hit.has("AIL-19") && texts.some((t) => PROPOSE_END.test(t.trim()))) return true;
+  return hit.has("AIL-14") && (key === "hero.headline" || key === "hero.sub");
+}
+/** 덱 키 → 위반 옵션 index 집합. */
+function badDeckOptions(deck: Obj, brand: Obj, hit: Set<string>): Map<string, Set<number>> {
+  const out = new Map<string, Set<number>>();
+  for (const [k, v] of Object.entries(deck)) {
+    if (!Array.isArray(v)) continue;
+    const bad = new Set<number>();
+    v.forEach((opt, i) => {
+      if (optionBad(k, opt, brand, hit)) bad.add(i);
+    });
+    if (bad.size > 0) out.set(k, bad);
+  }
+  return out;
+}
+/** 위반 옵션만 패치 덱 값으로 → 여전히 위반이면 같은 키의 깨끗한 다른 index → 없으면 템플릿 문구. */
+function patchDeck(
+  deck: Obj,
+  bad: Map<string, Set<number>>,
+  patched: Obj | null,
+  tpl: Obj,
+  brand: Obj,
+  hit: Set<string>,
+): Obj {
+  const next: Obj = { ...deck };
+  for (const [k, idx] of bad) {
+    const cur = [...(deck[k] as unknown[])];
+    const from = Array.isArray(patched?.[k]) ? (patched?.[k] as unknown[]) : [];
+    for (const i of idx) if (from[i] !== undefined) cur[i] = from[i];
+    const ok = (o: unknown): boolean => !optionBad(k, o, brand, hit);
+    const clean = cur.filter(ok);
+    const t = Array.isArray(tpl[k]) ? (tpl[k] as unknown[]) : [];
+    for (const i of idx)
+      if (!ok(cur[i])) cur[i] = clean.find((o) => o !== cur[i]) ?? t[i] ?? t[0] ?? cur[i];
+    next[k] = cur;
+  }
+  return next;
+}
 
 /** LLM 카피 출력 정리: URL 제거·PII 마스킹(08장 8.7.5 LLM 출력 슬롯, TC-S-11). */
 function sanitizeDeck(v: unknown): unknown {
@@ -836,24 +900,68 @@ async function runJob(
       );
       if (again.has(i)) divFail.add(i);
     }
-    for (const [i, c] of cands.entries()) {
-      const raw = raws[i] ?? null;
-      if (!raw) continue;
-      await evaluate(x, c, raw, copy.deck, brand);
-      if (divFail.has(i) && c.cols) {
-        c.cols = {
-          ...c.cols,
-          eligible: false,
-          rank_score: null,
-          quality_report: { ...c.cols.quality_report, hide_reason: "DIVERSITY", visible: false },
-        };
-        await x.d.db.withService((tx) =>
-          q(
-            tx,
-            "update candidates set eligible = false, rank_score = null, quality_report = $2 where id = $1",
-            [c.id, JSON.stringify(c.cols?.quality_report)],
-          ),
-        );
+    const evalAll = async (): Promise<void> => {
+      for (const [i, c] of cands.entries()) {
+        const raw = raws[i] ?? null;
+        if (!raw) continue;
+        await evaluate(x, c, raw, copy.deck, brand);
+        if (divFail.has(i) && c.cols) {
+          c.cols = {
+            ...c.cols,
+            eligible: false,
+            rank_score: null,
+            quality_report: { ...c.cols.quality_report, hide_reason: "DIVERSITY", visible: false },
+          };
+          await x.d.db.withService((tx) =>
+            q(
+              tx,
+              "update candidates set eligible = false, rank_score = null, quality_report = $2 where id = $1",
+              [c.id, JSON.stringify(c.cols?.quality_report)],
+            ),
+          );
+        }
+      }
+    };
+    await evalAll();
+    // 4.11.2 카피 패치(ASM-131): 노출 불가 후보에 카피 원인 위반(AIL-13·14·19·21·23)이 있으면 gen_copy repair_quality 1회,
+    // 위반 덱 키만 바꾸고(남으면 같은 키의 다른 index → 템플릿 문구) 모든 후보를 재병합·재검사한다
+    const copyHit = cands.some(
+      (c) =>
+        c.cols &&
+        !c.cols.eligible &&
+        [...c.cols.quality_report.lint.error, ...c.cols.quality_report.lint.warn].some((r) =>
+          COPY_RULES.has(r),
+        ),
+    );
+    if (copyHit && copy.source === "llm" && !x.slo.aborted && !canceled()) {
+      const hitRules = new Set(
+        cands.flatMap((c) =>
+          c.cols ? [...c.cols.quality_report.lint.error, ...c.cols.quality_report.lint.warn] : [],
+        ),
+      );
+      const bad = badDeckOptions(copy.deck, brand, hitRules);
+      if (bad.size > 0) {
+        const r = await callLlm(x, {
+          role: "gen_copy",
+          callKind: "repair_quality",
+          candidateIndex: null,
+          input: {
+            brand,
+            purpose,
+            maxCharsJob: maxCharsJob(specs, D),
+            deck: copy.deck,
+            violations: [...bad.keys()].map((k) => ({ rule: "copy", where: `deck:${k}` })),
+          },
+        });
+        const p = r.kind === "ok" ? CopyDeckSchema(purpose).safeParse(parseJson(r.text)) : null;
+        const patched = p?.success ? (sanitizeDeck(p.data) as Obj) : null;
+        const tpl = templateDeck(purpose, D.root, {
+          name: String(brand.name ?? ""),
+          description: String(brand.description ?? ""),
+          key_points: Array.isArray(brand.keyPoints) ? (brand.keyPoints as string[]) : [],
+        }) as unknown as Obj;
+        copy.deck = patchDeck(copy.deck, bad, patched, tpl, brand, hitRules);
+        await evalAll();
       }
     }
     if (canceled()) return { status: "canceled" };

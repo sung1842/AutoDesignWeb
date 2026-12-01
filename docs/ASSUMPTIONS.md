@@ -920,3 +920,10 @@
 - 선택: 파일 대신 결정론 변형으로 만든다 — gen_layout 출력의 hero를 hero.centered로, eyebrow를 덱 hero.eyebrow#0으로 두고 gen_copy는 eyebrow[0] = "신규 오픈 소식" → CF-12 상충으로 H ≤ 79. low_score는 Mock 안에서 재호출에도 유지(sticky 취급). 72조합 검사는 tests/worker/low-score.test.ts(buildFallback 명세 × 변형 트리)로 둔다. 제품 결정 아님(Mock 동작)
 - 영향 범위: packages/llm/src/mock.ts, tests/worker/low-score.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-131 · M5 · gap · 2026-12-01T18:54Z
+- 질문: 4.11.2 카피 패치의 발동 조건·패치 범위(덱 전체 vs 위반 키)·위반 키 판정 방법이 정해지지 않았다. 덱 전체를 바꾸면 lint_error의 eyebrow "✨ New"(AIL-10)까지 지워져 07 TC-R-06(폴백 기대)과 어긋난다
+- 근거 탐색: 04장 4.11.2 마지막 항목, AC-04-23(카피 패치 잡당 ≤ 1), 07장 TC-R-06, linter AIL-13·14·19·21·23
+- 선택: S5 뒤 노출 불가 후보 중 카피 원인 규칙(AIL-13·14·19·21·23) 위반이 있고 덱 출처가 llm이면 gen_copy repair_quality 1회. 위반 덱 옵션 = 옵션 텍스트를 단계 C로 린트해 13·21·23에 걸리는 것 + (19 위반 시) 권유형 종결 옵션 + (14 위반 시) hero.headline·hero.sub. 그 옵션만 패치 값으로 바꾸고, 여전히 위반이면 같은 키의 깨끗한 다른 옵션 → 없으면 템플릿 덱(copy_templates) 값. 그 뒤 모든 후보 재병합·재검사(행 갱신). SLO 이후·템플릿 덱이면 생략
+- 영향 범위: apps/worker/src/jobs/generation.ts, tests/worker/copy-patch.test.ts
+- 되돌리기 비용: 낮음
