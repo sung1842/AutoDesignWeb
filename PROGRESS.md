@@ -3,12 +3,12 @@
 ## 현재 상태
 - status: IN_PROGRESS
 - phase: P4
-- lock: {owner: 2026-11-27T03:07Z, since: 2026-11-27T04:20Z}
+- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T18:08Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
-- limit.next_reset_kst: 2026-11-27 17:07  # 이 세션 시작(12:07 KST)+5h 추정
+- limit.next_reset_kst: 2026-12-02 08:07  # 이 세션 시작(03:07 KST)+5h 추정
 - 마지막 갱신: 2026-11-27 12:55 KST (M5-01 수용 테스트 완료·자체 잠금, 구현 재개)
 
 ## 실행 환경 사실(2026-11-18 점검)
@@ -173,6 +173,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-02 03:08 | 잠금 회수(이전 2026-11-27T04:20Z, 4일+). 로그 15줄 정리
 - 2026-11-27 13:20 | 공유 생성·신고·권리 요청 최소 경로(AC-08-41d 2/2 녹색, ASM-122). m2 render 재확인 진행 중
 - 2026-11-27 13:17 | 4.9.4 이미지: 톤 규칙·업종 매칭 0 색면 대체(substituted)·portfolio placeholder, photoSubstituted 뷰·S08 문구(스텁 확인)
 - 2026-11-27 13:12 | M5-05 callLlm 재시도·폴백 모델 전환(스텁: rate_limit 2회·server_error 4회/후보, ok 13호출 유지)
@@ -187,16 +188,3 @@
 - 2026-11-27 12:23 | M5-01h2 화면 E2E(screens.spec·ui 브리지, 11 AC)·ko.ts 누락 키 4. audit 리터럴 0
 - 2026-11-27 12:17 | M5-01h1 scenarios.test(9.6.2 전 시나리오·비용·시간 10 AC)·pipe 헬퍼. 현재 BLK-008로 잡 failed
 - 2026-11-27 12:08 | 잠금 회수(이전 23:52Z, 3h+). 새 컨테이너 복원(unshallow·태그·install·PG·seed·survey:build)
-- 2026-11-27 08:52 | M5-01g e2e/m5 흐름(로그인·동의·자동 제출·/g 통과, 카드는 BLK-008). mail 템플릿 경로 수정
-- 2026-11-27 08:50 | verify:m4 1차 fail: 비BLK 3건 모두 환경(간헐 env·폰트 캐시·빈 저장소). M5-09 화면 S04~S08 1차·next build 통과
-- 2026-11-27 08:39 | M5-07b 워커 예산 예약·정산(ok 원가 = C_base), A11은 alerts 테이블 부재로 warnings(ASM-111)
-- 2026-11-27 08:35 | M5-07a 한도·취소·킬 스위치·예산·레이트리밋·초대(quota.test 12/12)
-- 2026-11-27 08:27 | M5-06b 다양성·수정 루프(스텁: ok 13호출 유지, mixed 후보1 diversity·후보3 repair_schema). AC-06-32 verify 안에서 재발(단독 통과)
-- 2026-11-27 08:15 | M5-06a 파이프라인 1차(잡 ~12s). 실제 실행은 BLK-008(G-08 axe)로 전부 failed — 스텁으로만 확인
-- 2026-11-27 08:04 | M5-01e pipeline.test WIP(14건). 주의: BLK-008(axe 없음) 때문에 G-08 실패 → 노출 0 예상
-- 2026-11-27 07:59 | M5-08a 프로젝트·생성 API(generation-api.test 9/9). verify:m4는 /home/claude/tf-verify-m4 워크트리(592aa1f)에서 실행
-- 2026-11-27 07:51 | M5-05 MockProvider·models.yaml·CopyDeck(llm.test 19/20, AC-08-39 = BLK-027 사람)
-- 2026-11-27 07:43 | M5-01d llm.test WIP(시나리오 파서·models.yaml·Mock 역할·장애). 타임스탬프 오기 정정
-- 2026-11-27 07:32 | M5-04 brief-drafts·정규화·마스킹·고위험 판정(brief.test 8/8, AC-08-41)
-- 2026-11-27 07:25 | M5-01b brief.test WIP·fixtures/brands. verify:m4 백그라운드 진행 중
-- 2026-11-27 07:16 | M5-02 AuthPort local·mail local·콜백·me·consents(auth.test 7/7). BLK-026 재현

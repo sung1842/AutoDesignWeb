@@ -287,3 +287,16 @@
 - 2026-11-27 04:24 | M4-01h e2e/m4 quiz 11/11(+survey 4/4), 빌드 캐시로 재실행 5s
 - 2026-11-27 04:19 | M4-07 S01 1.5.1 구성 보강(고지 문구 08장 원문)
 - 2026-11-27 04:18 | M4-01h presets.test 3/3(조화 100·중심 분리·렌더 6속성 ≥3), traceability 48/71
+- 2026-11-27 08:52 | M5-01g e2e/m5 흐름(로그인·동의·자동 제출·/g 통과, 카드는 BLK-008). mail 템플릿 경로 수정
+- 2026-11-27 08:50 | verify:m4 1차 fail: 비BLK 3건 모두 환경(간헐 env·폰트 캐시·빈 저장소). M5-09 화면 S04~S08 1차·next build 통과
+- 2026-11-27 08:39 | M5-07b 워커 예산 예약·정산(ok 원가 = C_base), A11은 alerts 테이블 부재로 warnings(ASM-111)
+- 2026-11-27 08:35 | M5-07a 한도·취소·킬 스위치·예산·레이트리밋·초대(quota.test 12/12)
+- 2026-11-27 08:27 | M5-06b 다양성·수정 루프(스텁: ok 13호출 유지, mixed 후보1 diversity·후보3 repair_schema). AC-06-32 verify 안에서 재발(단독 통과)
+- 2026-11-27 08:15 | M5-06a 파이프라인 1차(잡 ~12s). 실제 실행은 BLK-008(G-08 axe)로 전부 failed — 스텁으로만 확인
+- 2026-11-27 08:04 | M5-01e pipeline.test WIP(14건). 주의: BLK-008(axe 없음) 때문에 G-08 실패 → 노출 0 예상
+- 2026-11-27 07:59 | M5-08a 프로젝트·생성 API(generation-api.test 9/9). verify:m4는 /home/claude/tf-verify-m4 워크트리(592aa1f)에서 실행
+- 2026-11-27 07:51 | M5-05 MockProvider·models.yaml·CopyDeck(llm.test 19/20, AC-08-39 = BLK-027 사람)
+- 2026-11-27 07:43 | M5-01d llm.test WIP(시나리오 파서·models.yaml·Mock 역할·장애). 타임스탬프 오기 정정
+- 2026-11-27 07:32 | M5-04 brief-drafts·정규화·마스킹·고위험 판정(brief.test 8/8, AC-08-41)
+- 2026-11-27 07:25 | M5-01b brief.test WIP·fixtures/brands. verify:m4 백그라운드 진행 중
+- 2026-11-27 07:16 | M5-02 AuthPort local·mail local·콜백·me·consents(auth.test 7/7). BLK-026 재현
