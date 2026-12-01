@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS
 - phase: P4
-- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T18:32Z}
+- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T18:35Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-02 08:07  # 이 세션 시작(03:07 KST)+5h 추정
-- 마지막 갱신: 2026-12-02 03:32 KST (M5-06c 슬롯·하트비트)
+- 마지막 갱신: 2026-12-02 03:35 KST (M5-09 점진 노출)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -158,13 +158,13 @@
 - M5 계획(9.4.7, AC: 00-14~17, 01-01·02·22~34·51·58, 04-01·02·14~16·22~25·37·38·44·46·47, 06-07b·09·10·13·15~18·20~23·38~40·45·47·52·55·56·59~63, 07-02·13, 08-24~26·38~42, 09-07·13·18. 읽을 장은 CLAUDE.md 구현 규칙 3절):
   - [x] 01 M5 수용 테스트(tests/acceptance/m5, AD-031): [x] a 인증·귀속(AuthPort local·매직링크·dev_mail_outbox·attach_anon, auth.test WIP, ASM-103) [x] b 브랜드 입력·BrandInput 검증·인젝션 방어(brief.test WIP, fixtures/brands 3파일, ASM-105) [x] c 생성 API·Idempotency·진행 잡 1개·폴링(generation-api.test 9/9, ASM-108) [x] d llm gateway·models.yaml·MockProvider 시나리오(llm.test WIP 20건, ASM-107) [x] e pipeline 3변형→후보 6→검증·수리→렌더→게이트→점수→노출·재생성·폴백(pipeline.test WIP 14건, ASM-109. 시간·비용 시나리오는 f) [x] f 비용·quota_ledger·킬 스위치·초대·환불(quota.test 12/12, ASM-110. 비용 시나리오 AC-06-21·61·07b는 워커 예산 배선 후 pipeline 테스트에 추가) [x] g S04~S08 화면 E2E(e2e/m5/flow.spec: /g 도달까지 통과, 카드 3은 BLK-008) [ ] h traceability M5·qa:trace --audit·단일 test(acc)·자체 잠금: [x] h1 시나리오·비용·시간(scenarios.test, 10 AC, ASM-114) [x] h2 화면 E2E(screens.spec 9 + flow, ui.test 브리지·문구 대조, ASM-115) [x] h3 나머지(golden·fallback·abuse·access·deck, ASM-116~120) [x] h4 audit 리터럴 0·test(acc) 5a742c9·자체 잠금 18파일
   - [x] 02 AuthPort local·세션 쿠키·매직링크·attach_anon·/api/me·/api/consents(auth.test 7/7, ASM-104. MeView quota 등은 07·08)
-  - [~] 03 동의(S05)·초대 코드: [x] API(consents·invites/redeem·inviteOk) [ ] S05 화면(09)
+  - [x] 03 동의(S05)·초대 코드: [x] API(consents·invites/redeem·inviteOk) [x] S05 화면(09에서 완료)
   - [x] 04 BrandInput zod·정규화·maskPII·judgeBrief(편집 거리 (c))·brief-drafts POST/GET(brief.test 8/8, ASM-106). 레퍼런스명 attestation(⑥)은 projects(08)
   - [~] 05 packages/llm: [x] models.yaml(temp)·승인 검사·llm:check·시나리오 파서·MockProvider(ok·장애·usage)·CopyDeck(llm.test 19/20, BLK-027) [x] callLlm 재시도(429 Retry-After·5xx backoff·연속 2회 → 폴백 모델, models.yaml retry) [ ] 효과표·mixed 2·4·low_score 트리·수리 규칙 [x] 프롬프트 프런트매터·prompts.lock(ASM-125)
   - [~] 06 pipeline: [x] a apps/worker/src/jobs/generation.ts S1~S9 1차(카피 폴백 체인·레이아웃 6·스키마 수리·평가·비전 기록·선택·폴백·R-15·예외 격리. axe 스텁 로컬 확인: ok·copy_schema_fail·copy_refusal·invalid_json@0·schema_violation@2·injection_echo·lint_error 기대대로) [~] b [x] 다양성 조건·재호출(packages/pipeline)·Mock 다양화·수리 규칙 [x] 수정 루프(≤3)·S3 덱 범위(→ repair_schema) [ ] 효과표(mock:effects)·mixed 2·4·low_score 트리·카피 패치(gen_copy repair_quality) [x] c SLO 120/180s·예산 예약(6.9.4)·DB 폴링 소비자·머신당 동시 2·하트비트(ASM-127)
   - [~] 07 worker: [x] a quota_ledger reserve/refund·finishGenerationJob·applyKillSwitch·취소 API·JobBudget(packages/pipeline) [x] b JobBudget·finish 배선(budget_skipped·COST_CAP·A11, 스텁: ok 원가 0.23362 = C_base) [~] c [x] U-01 두 물결(카피 ∥ 후보 0 → t1 정산 → 1~5 예약, usage_overrun 거부 집합 = 6.9.4 ⑦ 표) [x] SLO 120s abort·호출 타임아웃 [x] 180s 강제 종료·취소 신호 abort(ASM-126, tests/worker 1/1)·GEN_MAX_CONCURRENT_JOBS(queue.ts 기존)
   - [~] 08 생성 API·폴링·이벤트: [x] a projects·generations·GET 폴링·ETag·멱등·attestation·retention brief_drafts [~] b [x] MockupCard 채우기 [x] cancel·generate_request 이벤트(기존) [x] GET /api/projects(:id)(ASM-123, tests/web 1/1) [x] DELETE /api/projects/:id(행만, 진행 중 409, 객체 삭제는 M7 deleteOwnedRenders, ASM-124)
-  - [~] 09 화면: [x] S04·S05·S06·S07·S08 1차(서버 액션·검증 공유·자동 제출·폴링·취소 시트·카드), next build 통과 [ ] 점진 노출(변형 확정 즉시 mockups)·미리보기 URL·S08 선택(M6 연결)·Google 버튼(supabase needs_ci)
+  - [~] 09 화면: [x] S04·S05·S06·S07·S08 1차(서버 액션·검증 공유·자동 제출·폴링·취소 시트·카드), next build 통과 [x] 점진 노출(변형 확정 즉시 mockups·n_real, ASM-128)·미리보기 URL·S08 선택(M6 연결)·Google 버튼(supabase needs_ci)
   - [ ] 10 verify:m5 → m5-done
 - M7 이월: deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
@@ -174,6 +174,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-02 03:35 | M5-09 점진 노출(S5 뒤 확정 변형 즉시 INSERT·n_real 동시 갱신, ASM-128). S05 완료 표시
 - 2026-12-02 03:32 | 이번 세션 로그·ASM-123~127 시각 오기 정정(추정 → 실제 커밋 시각)
 - 2026-12-02 03:31 | M5-06c 전역 슬롯(워커 수×WORKER_GEN_CONCURRENCY)·하트비트·머신당 동시 2(ASM-127)
 - 2026-12-02 03:27 | M5-07c 워커 취소 신호(폴링 1s)·killAtSec 강제 종료·GEN_TIMEOUT(ASM-126)

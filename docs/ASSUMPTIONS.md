@@ -899,3 +899,10 @@
 - 선택: claimNext 상한 = min(GEN_MAX_CONCURRENT_JOBS, (자신 + 다른 살아 있는 워커 수) × perWorker). 자신은 하트비트 전이라도 1로 센다. worker main은 머신당 perWorker(env 1~8, 기본 2)개까지 동시에 실행하고 30s마다 worker_heartbeats upsert(version = GIT_SHA 또는 local), 잡 하트비트는 취소 폴링 10번째마다 heartbeat_at 갱신. 자리 없음은 다음 1s 폴링에서 재시도(startAfter 5s 대신)
 - 영향 범위: apps/worker/src/jobs/queue.ts·generation.ts·main.ts, packages/config/src/env.ts, tests/worker/queue.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-128 · M5 · gap · 2026-12-01T18:35Z
+- 질문: 4.12 "변형 v의 두 후보 점수 확정 → 즉시 선택·mockups INSERT"에서 '확정'의 시점(수정 루프 전후)과 n_real 갱신 시점이 정해지지 않았다
+- 근거 탐색: 04장 4.12 시간·상태 규칙 표, 4.11.2 수정 루프, 06장 6.2.3 취소 시 n_real 기준 차감
+- 선택: S5 평가 뒤 수정 대상 후보가 없는 변형은 바로, 수정 대상이 있는 변형은 수정 루프 뒤에 selectVisible로 골라 INSERT한다(S7 비전은 기록 전용이라 기다리지 않음). 남은 변형은 S8에서 폴백. INSERT와 같은 트랜잭션에서 n_real·n_fallback을 1 올린다. 노출 쌍 분리 검사(D < 0.15 교체)는 아직 없어 점진 노출과 충돌하지 않는다(생기면 교체 대상은 마지막 변형에서만 판정해야 함)
+- 영향 범위: apps/worker/src/jobs/generation.ts, tests/worker/progressive.test.ts
+- 되돌리기 비용: 낮음

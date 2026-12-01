@@ -859,6 +859,45 @@ async function runJob(
     if (canceled()) return { status: "canceled" };
     await setJob(d.db, jobId, { phase: "scoring", progress_pct: 70 });
 
+    // 4.12 점진 노출(R-14): 변형 v의 두 후보 점수가 확정되면(수정 대상 없음) 즉시 선택·mockups INSERT.
+    // n_real·n_fallback도 같은 트랜잭션에서 올린다(취소 시 차감 판정이 노출 수를 본다, 6.2.3). ASM-128
+    let nReal = 0;
+    let nFallback = 0;
+    const exposed = new Set<Variant>();
+    const scoresOf = (): CandidateScore[] =>
+      cands
+        .filter((c) => c.valid && c.cols)
+        .map((c) => ({
+          id: c.id,
+          variant: c.variant,
+          patternSlot: c.slot % 2,
+          tm: c.cols?.quality_report.tasteMatch ?? 0,
+          harmony: c.cols?.quality_report.harmony ?? 0,
+          eligible: c.cols?.eligible === true,
+        }));
+    const insertMockup = async (v: Variant, candId: string, isFallback: boolean): Promise<void> => {
+      await d.db.withService(async (tx: Tx) => {
+        await q(
+          tx,
+          `insert into mockups (job_id, project_id, owner_id, candidate_id, variant, is_fallback) values ($1, $2, $3, $4, $5, $6)`,
+          [jobId, job.project_id, job.owner_id, candId, v, isFallback],
+        );
+        await q(
+          tx,
+          `update generation_jobs set ${isFallback ? "n_fallback = n_fallback + 1" : "n_real = n_real + 1"} where id = $1`,
+          [jobId],
+        );
+      });
+      exposed.add(v);
+      if (isFallback) nFallback++;
+      else nReal++;
+    };
+    const exposeReal = async (v: Variant): Promise<void> => {
+      if (exposed.has(v) || canceled()) return;
+      const id = selectVisible(scoresOf())[v];
+      if (id) await insertMockup(v, id, false);
+    };
+
     // 4.11.2 수정 루프: 후보당 최대 1회(round 1, origin repair), 잡당 repair_quality ≤ 3.
     // 대상 = 노출 불가 후보 중 수정 가능한 사유. 우선순위: eligible 0개 변형 → 1개 변형, 같은 순위는 H+TM 큰 순
     const REPAIRABLE_GATES = new Set([
@@ -891,6 +930,8 @@ async function runJob(
           a.i - b.i,
       )
       .slice(0, REPAIR.maxCallsPerJob);
+    const pendingRepair = new Set(targets.map((t) => t.c.variant));
+    for (const v of VARIANTS) if (!pendingRepair.has(v)) await exposeReal(v);
     if (targets.length) await setJob(d.db, jobId, { phase: "repairing", repair_rounds: 1 });
     for (const { c: old, i } of targets) {
       const r = old.cols?.quality_report;
@@ -944,6 +985,7 @@ async function runJob(
     }
 
     if (canceled()) return { status: "canceled" };
+    for (const v of VARIANTS) await exposeReal(v);
     // S7 비전 채점(기록 전용, 변형 내 쌍 × 위치 교환 2회)
     for (const v of VARIANTS) {
       const pair = cands.filter((c) => c.variant === v && c.valid);
@@ -966,21 +1008,10 @@ async function runJob(
     // S8 선택·폴백
     if (canceled()) return { status: "canceled" };
     await setJob(d.db, jobId, { phase: "selecting", progress_pct: 85 });
-    const scores: CandidateScore[] = cands
-      .filter((c) => c.valid && c.cols)
-      .map((c) => ({
-        id: c.id,
-        variant: c.variant,
-        patternSlot: c.slot % 2,
-        tm: c.cols?.quality_report.tasteMatch ?? 0,
-        harmony: c.cols?.quality_report.harmony ?? 0,
-        eligible: c.cols?.eligible === true,
-      }));
-    const pick = selectVisible(scores);
-    let nReal = 0;
-    let nFallback = 0;
     for (const v of VARIANTS) {
-      let candId = pick[v];
+      await exposeReal(v);
+      if (exposed.has(v)) continue;
+      let candId: string | null = null;
       let isFallback = false;
       if (!candId) {
         await setJob(d.db, jobId, { phase: "fallback" });
@@ -1019,15 +1050,7 @@ async function runJob(
       }
       if (!candId) continue;
       if (canceled()) return { status: "canceled" };
-      await d.db.withService((tx: Tx) =>
-        q(
-          tx,
-          `insert into mockups (job_id, project_id, owner_id, candidate_id, variant, is_fallback) values ($1, $2, $3, $4, $5, $6)`,
-          [jobId, job.project_id, job.owner_id, candId, v, isFallback],
-        ),
-      );
-      if (isFallback) nFallback++;
-      else nReal++;
+      await insertMockup(v, candId, isFallback);
     }
     const cost = await d.db.withService((tx) =>
       q(
