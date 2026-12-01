@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS
 - phase: P4
-- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T18:54Z}
+- lock: {owner: 2026-12-01T18:07Z, since: 2026-12-01T19:08Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -174,6 +174,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-02 04:08 | qa:trace 배정 위치 밖 매핑 FAIL(AC-07-23 ② 회귀 수정, ASM-132). verify:m4 2차 m0에서 발견
 - 2026-12-02 03:54 | BLK-028 등록: 4.11.2 warn>2 수정 대상 ↔ TC-R-15 repair_quality 정확히 1(mixed 후보 4)
 - 2026-12-02 03:54 | M5-06b 카피 패치(위반 덱 옵션만 교체→다른 index→템플릿, 재검사, ASM-131)
 - 2026-12-02 03:47 | M5-05/06b low_score Mock(CF-12 hero.centered+신규 eyebrow, 재호출 유지, 72조합 H<80, ASM-130)

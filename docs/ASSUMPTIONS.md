@@ -927,3 +927,10 @@
 - 선택: S5 뒤 노출 불가 후보 중 카피 원인 규칙(AIL-13·14·19·21·23) 위반이 있고 덱 출처가 llm이면 gen_copy repair_quality 1회. 위반 덱 옵션 = 옵션 텍스트를 단계 C로 린트해 13·21·23에 걸리는 것 + (19 위반 시) 권유형 종결 옵션 + (14 위반 시) hero.headline·hero.sub. 그 옵션만 패치 값으로 바꾸고, 여전히 위반이면 같은 키의 깨끗한 다른 옵션 → 없으면 템플릿 덱(copy_templates) 값. 그 뒤 모든 후보 재병합·재검사(행 갱신). SLO 이후·템플릿 덱이면 생략
 - 영향 범위: apps/worker/src/jobs/generation.ts, tests/worker/copy-patch.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-132 · M5 · gap · 2026-12-01T19:08Z
+- 질문: qa:trace는 같은 AC의 매핑 줄을 합쳐 "배정 위치 안 매핑이 하나라도 유효하면 PASS"로 판정해, M5에서 AC-06-09를 m5에 매핑한 뒤 M0 수용 테스트 AC-07-23 ②(tests/unit 매핑 추가 → FAIL 기대)가 깨졌다
+- 근거 탐색: 07장 AC-07-23 ②("M5 배정 AC는 tests/acceptance/m5/ 매핑만 PASS"), scripts/qa/trace.ts readTrace·trace
+- 선택: 배정 위치 밖 매핑 항목이 하나라도 있으면 FAIL(사유에 밖 항목 표시). 현재 traceability는 ≤M5 268/268 그대로 PASS
+- 영향 범위: scripts/qa/trace.ts
+- 되돌리기 비용: 낮음
