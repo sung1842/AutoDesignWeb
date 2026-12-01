@@ -256,3 +256,11 @@
 - 시도: (1) 에이전트가 true로 채우기 → 금지(공급자 약관 원문 확인은 사람 일, approved는 사람만) (2) 테스트 완화 → 금지
 - 처리: 사람 확인 전까지 blocked. mock·replay 모드는 승인 검사를 건너뛰므로 M5 이후 진행에 지장 없음
 - 상태: open
+
+## BLK-028 · M5 · locked-conflict · 2026-12-01T18:54Z
+- 대상: tests/acceptance/m5/pipeline.test.ts "TC-R-15 · AC-04-47 ① mixed"(잠금) ↔ 04장 4.11.2 수정 루프 대상
+- 증상: 9.6.2 mixed는 후보 4 = "warn 3개"(노출 불가), 후보 5 = ok. 4.11.2는 "warn > 2인 후보"를 수정 대상에 넣고 우선순위에 "통과 후보가 1개인 변형의 실패 후보"도 포함하므로 후보 4도 repair_quality를 받는다 → 레이아웃 repair_quality = [후보 2, 후보 4]. 07 TC-R-15·잠긴 테스트는 "정확히 1(후보 2)"
+- 재현: (mixed@2·@4 Mock 구현 후) pnpm vitest run tests/acceptance/m5/pipeline.test.ts -t "TC-R-15"
+- 시도: (1) 후보 4를 수정 대상에서 빼는 규칙(경고만 있는 후보·이미 통과 후보가 있는 변형 제외)은 04장에 없는 제품 결정이라 만들지 않음 (2) 테스트 수정은 금지
+- 처리: mixed@2(효과표 필요)·@4 Mock 구현은 남김. 사람이 4.11.2 대상 규칙(경고 전용 후보 제외 여부) 또는 TC-R-15 기대 수를 정하면 진행
+- 상태: open

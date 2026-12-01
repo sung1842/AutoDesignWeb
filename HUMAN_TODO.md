@@ -63,3 +63,6 @@
 
 ## BLK-027 (M5 needs-human) · 2026-11-26
 - LLM 공급자 확정 후 `packages/llm/models.yaml` 각 항목의 `model`·`compliance.L1~L5`(08장 8.8.1 원문 확인, `checked_at`)·`pricing`(source_url·checked_at)을 채우고, `legal/processors.yaml`의 llm-primary·llm-secondary·llm-judge에 `approved: true`·`effective_from`·`trains_on_api_data: false`를 기입해 주세요. 확인 명령 `pnpm vitest run tests/acceptance/m5/llm.test.ts -t "AC-08-39"`
+
+## BLK-028 (M5 locked-conflict) · 2026-12-02
+- 04장 4.11.2는 "warn > 2" 후보도 수정 대상인데, 07 TC-R-15(잠긴 pipeline.test)는 mixed에서 레이아웃 repair_quality가 정확히 1(후보 2)이라고 봅니다. mixed 후보 4(warn 3)를 수정 대상에서 빼는 규칙을 둘지, TC-R-15 기대 수를 2로 바꿀지 정해 주세요(BLOCKED.md BLK-028).
