@@ -7,7 +7,7 @@ import { createDbPort } from "@tastefit/db";
 import { PgBoss } from "pg-boss";
 import { runGenerationJob, openPipelineHarness } from "./jobs/generation.js";
 import { applyKillSwitch } from "./jobs/finish.js";
-import { claimNext } from "./jobs/queue.js";
+import { WORKER_BEAT_MS, beat, claimNext, workerConcurrency } from "./jobs/queue.js";
 
 /** health 서버 주소(ASM-001: 고정 포트, env 아님). */
 export const WORKER_HEALTH_PORT = 8081;
@@ -32,24 +32,41 @@ server.listen(WORKER_HEALTH_PORT, "127.0.0.1", () => {
   process.stdout.write(`[worker] health http://127.0.0.1:${WORKER_HEALTH_PORT}/health\n`);
 });
 
-// 생성 잡 소비(ASM-112): 1초마다 킬 스위치 정리 → 슬롯이 있으면 1건 claim → 실행(프로세스당 동시 1)
+// 생성 잡 소비(ASM-112·127): 1초마다 킬 스위치 정리 → 빈 자리(머신당 WORKER_GEN_CONCURRENCY)가 있으면 1건 claim → 실행
 const db = createDbPort(env.values.DATABASE_URL_DIRECT ?? "");
 const workerId = `w-${randomUUID().slice(0, 8)}`;
+const version = process.env.GIT_SHA ?? "local";
+const perWorker = workerConcurrency(env.values.WORKER_GEN_CONCURRENCY);
 const harness = await openPipelineHarness();
-let busy = false;
+let running = 0;
+let claiming = false;
 const POLL_MS = 1000;
+const sendBeat = (): void =>
+  void beat(db, workerId, { version, runningJobs: running }).catch((e: unknown) =>
+    process.stderr.write(`[worker] beat: ${String(e)}\n`),
+  );
+sendBeat();
+const beatTimer = setInterval(sendBeat, WORKER_BEAT_MS);
 const timer = setInterval(() => {
-  if (busy || !ready) return;
-  busy = true;
+  if (claiming || !ready || running >= perWorker) return;
+  claiming = true;
   void (async () => {
     try {
       await applyKillSwitch(db);
-      const id = await claimNext(db, workerId);
-      if (id) await runGenerationJob({ db, harness }, id, { claimedBy: workerId });
+      const id = await claimNext(db, workerId, { perWorker });
+      if (!id) return;
+      running++;
+      void runGenerationJob({ db, harness }, id, { claimedBy: workerId })
+        .catch((e: unknown) =>
+          process.stderr.write(`[worker] job ${id}: ${String((e as Error).stack ?? e)}\n`),
+        )
+        .finally(() => {
+          running--;
+        });
     } catch (e) {
       process.stderr.write(`[worker] loop: ${String((e as Error).stack ?? e)}\n`);
     } finally {
-      busy = false;
+      claiming = false;
     }
   })();
 }, POLL_MS);
@@ -57,6 +74,7 @@ const timer = setInterval(() => {
 async function shutdown(): Promise<void> {
   ready = false;
   clearInterval(timer);
+  clearInterval(beatTimer);
   await harness.close();
   await db.close();
   server.close();

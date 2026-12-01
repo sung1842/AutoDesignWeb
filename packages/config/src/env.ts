@@ -100,6 +100,12 @@ const RULES: readonly Rule[] = [
   { name: "CONSENT_HASH_KEY", services: BOTH, required: always, schema: secret32 },
   { name: "ADMIN_EMAILS", services: ["web"], required: always, schema: z.string() },
   {
+    name: "WORKER_GEN_CONCURRENCY",
+    services: ["worker"],
+    required: () => false,
+    schema: z.string().regex(/^[1-8]$/),
+  },
+  {
     name: "LLM_MODE",
     services: ["worker"],
     required: (c) => c.appEnv !== "local",

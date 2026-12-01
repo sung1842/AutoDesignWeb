@@ -892,3 +892,10 @@
 - 선택: 폴링 1s(`status='canceled'` 감지)와 killAtSec 타이머가 잡 stop 신호를 끊고, stop은 SLO 신호도 끊어 진행 중 호출 aborted·새 호출 미출발. 취소면 단계 경계(S2 뒤·S5 앞·S7 앞·S8 앞·시안 INSERT 앞)에서 시안 없이 반환하고 finish를 부르지 않는다(상태·환불은 cancel API가 이미 처리). kill이면 남은 LLM 단계는 건너뛰고 S8 폴백 경로로 가며 노출 0이면 error_code GEN_TIMEOUT. setJob은 queued·running 잡만 갱신. 렌더·브라우저 단계는 신호를 받지 않으므로 협력적 중단이다(렌더가 멈추면 reconcile WORKER_LOST가 처리, M7)
 - 영향 범위: apps/worker/src/jobs/generation.ts, tests/worker/cancel.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-127 · M5 · gap · 2026-12-01T19:45Z
+- 질문: 6.2.5 전역 실효 상한(살아 있는 워커 × WORKER_GEN_CONCURRENCY)·하트비트를 DB 폴링 소비자(ASM-112)에서 어떻게 셀지
+- 근거 탐색: 06장 6.2.5(살아 있는 워커 = last_beat_at > now−60s, 잡 10s·프로세스 30s 하트비트), 6.13.2 WORKER_GEN_CONCURRENCY, 0006 worker_heartbeats
+- 선택: claimNext 상한 = min(GEN_MAX_CONCURRENT_JOBS, (자신 + 다른 살아 있는 워커 수) × perWorker). 자신은 하트비트 전이라도 1로 센다. worker main은 머신당 perWorker(env 1~8, 기본 2)개까지 동시에 실행하고 30s마다 worker_heartbeats upsert(version = GIT_SHA 또는 local), 잡 하트비트는 취소 폴링 10번째마다 heartbeat_at 갱신. 자리 없음은 다음 1s 폴링에서 재시도(startAfter 5s 대신)
+- 영향 범위: apps/worker/src/jobs/queue.ts·generation.ts·main.ts, packages/config/src/env.ts, tests/worker/queue.test.ts
+- 되돌리기 비용: 낮음

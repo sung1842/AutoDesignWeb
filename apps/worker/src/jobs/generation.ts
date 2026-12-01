@@ -42,6 +42,7 @@ import { qualityColumns, selectVisible, type CandidateScore } from "@tastefit/sc
 import { evaluateCandidate, type EvaluateOptions } from "../quality/evaluate.js";
 import { openHarness, type Harness } from "../render/harness.js";
 import { finishGenerationJob } from "./finish.js";
+import { JOB_BEAT_MS } from "./queue.js";
 
 const VARIANTS = ["v_true", "v_fit", "v_bal"] as const;
 /** 4.11.2 사양 상수: 잡당 레이아웃 repair_quality 상한(AC-04-23). */
@@ -618,9 +619,22 @@ async function runJob(
   );
   killTimer.unref();
   // 6.2.3 취소 신호: status='canceled' 감지(폴링 ≤ 1s) → abort. 진행 중 callLlm은 aborted로 기록된다
+  let polls = 0;
   const cancelPoll = setInterval(() => {
+    // 10번째 폴링마다 잡 하트비트(6.2.5 10s, reconcile WORKER_LOST 판정)
+    const beatNow = ++polls % (JOB_BEAT_MS / CANCEL_POLL_MS) === 0;
     void d.db
-      .withService((tx) => q(tx, "select status from generation_jobs where id = $1", [jobId]))
+      .withService((tx) =>
+        beatNow
+          ? q(
+              tx,
+              "update generation_jobs set heartbeat_at = now() where id = $1 and status = 'running' returning status",
+              [jobId],
+            ).then(async (u) =>
+              u.rowCount ? u : q(tx, "select status from generation_jobs where id = $1", [jobId]),
+            )
+          : q(tx, "select status from generation_jobs where id = $1", [jobId]),
+      )
       .then((r) => {
         if (r.rows[0]?.status === "canceled") stop.abort("cancel");
       })
