@@ -913,3 +913,10 @@
 - 선택: web Deps.preview = {PREVIEW_ORIGIN, PREVIEW_SIGNING_SECRET}이 있으면 GET /api/generations/:id 카드에 후보 서명 URL(vp 1280, TTL 600s)을 넣는다(없으면 ""). ETag는 그대로(URL 재발급만으로 200을 만들지 않음). Next 라우트 /render/[kind]/[id]는 요청 Host = PREVIEW_ORIGIN Host일 때만 handlePreview, 아니면 404. 후보 렌더 입력 = generation_jobs.design_spec[variant] + 후보 tokens + 후보 layout_tree. native에서 3001 포트 기동(같은 앱 2번째 프로세스)·preview 오리진의 /assets·/fonts 서빙·S08 iframe 표시는 다음 단위
 - 영향 범위: apps/web/src/lib/preview.ts·server/{api,generations,next,preview-host}.ts·app/render/[kind]/[id]/route.ts, apps/web package.json·tsconfig(design-spec 의존), tests/worker/progressive.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-130 · M5 · gap · 2026-12-01T18:47Z
+- 질문: 9.6.2 low_score는 "fixtures/llm/low-score-trees/의 고정 트리, 72개 명세 조합 모두 H < 80"인데, 렌더 측정 없는 워커 조화 점수는 토큰 항목이 만점이라 트리만으로 깎을 수 있는 폭이 H12 리듬 8점뿐이고(H ≥ 92), 고정 파일 트리는 명세마다 다른 허용 variant를 맞출 수 없다. 또 장애 시나리오는 initial에만 적용돼 수리 호출이 정상 트리로 돌아온다(07 TC-R-14 "재생성 1회 → 여전히 미달"과 충돌)
+- 근거 탐색: 09장 9.6.2 Mock 합성 규칙·장애 표, 03장 3.14.4 CF-12, data/taxonomy/harmony.json(H10 capWithConflict 79), scoring harmony.ts, 07장 TC-R-14
+- 선택: 파일 대신 결정론 변형으로 만든다 — gen_layout 출력의 hero를 hero.centered로, eyebrow를 덱 hero.eyebrow#0으로 두고 gen_copy는 eyebrow[0] = "신규 오픈 소식" → CF-12 상충으로 H ≤ 79. low_score는 Mock 안에서 재호출에도 유지(sticky 취급). 72조합 검사는 tests/worker/low-score.test.ts(buildFallback 명세 × 변형 트리)로 둔다. 제품 결정 아님(Mock 동작)
+- 영향 범위: packages/llm/src/mock.ts, tests/worker/low-score.test.ts
+- 되돌리기 비용: 낮음

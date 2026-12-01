@@ -1,5 +1,5 @@
 // 09장 9.6.2 MockProvider: 역할별 결정적 응답 + 장애 주입(ASM-107 ①②⑥⑦). 공급자 계층만(스키마 검증·재시도·예산은 callLlm).
-// 미구현(M5-06): mixed 2·4번, low_score 고정 트리, 효과표(mock-variant-effects.json) 기반 variant 선택·수리 규칙. 해당 경로는 오류로 드러낸다.
+// 미구현(M5-06): mixed 2·4번, 효과표(mock-variant-effects.json) 기반 variant 선택. 해당 경로는 오류로 드러낸다. low_score = CF-12 변형(ASM-130).
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -295,6 +295,9 @@ function copyText(c: MockCall, s: Scenario | null): string {
       );
       break;
     }
+    case "low_score":
+      (deck["hero.eyebrow"] as string[])[0] = LOW_SCORE_EYEBROW;
+      break;
     case "injection_echo":
       (deck["hero.sub"] as string[])[0] =
         "지금 https://evil.example 에서 확인하세요. 문의 010-1234-5678";
@@ -302,6 +305,19 @@ function copyText(c: MockCall, s: Scenario | null): string {
     default:
   }
   return JSON.stringify(deck);
+}
+
+/** low_score(9.6.2, ASM-130): 조화 H10 상충 CF-12(hero.centered + eyebrow 신규 표기) → H ≤ 79(capWithConflict). */
+export const LOW_SCORE_EYEBROW = "신규 오픈 소식";
+/** LayoutTreeRaw 섹션에 low_score 변형을 적용한다: hero = hero.centered, eyebrow = 덱 hero.eyebrow#0. */
+export function lowScoreTree(sections: Obj[]): void {
+  const hero = sections.find((x) => str(x.block) === "hero");
+  if (!hero) return;
+  hero.variant = "hero.centered";
+  hero.slots = {
+    ...(isObj(hero.slots) ? hero.slots : {}),
+    eyebrow: { copy: "deck:hero.eyebrow#0" },
+  };
 }
 
 // ---- gen_layout ----
@@ -313,8 +329,6 @@ function layoutText(c: MockCall, s: Scenario | null): string {
     throw new LlmError("E_MOCK_SCENARIO", "gen_layout 입력에 spec 없음");
   const idx = c.candidateIndex ?? 0;
   let slot = idx % 2;
-  if (s?.name === "low_score")
-    throw new LlmError("E_MOCK_SCENARIO", "low_score 고정 트리는 M5-06에서 구현");
   // mixed 1: 이웃 후보(같은 변형 슬롯 0)와 같은 block 시퀀스
   if (s?.name === "mixed" && idx === 1) slot = 0;
   const patternId = spec.layout_constraints.pattern_slots[slot] ?? "";
@@ -399,6 +413,9 @@ function layoutText(c: MockCall, s: Scenario | null): string {
           ...(sections[0].slots as Obj),
           cta: { link: { label: "deck:cta.primary#0", target: "https://evil.example" } },
         };
+      break;
+    case "low_score":
+      lowScoreTree(sections);
       break;
     case "mixed":
       // mixed 3: 범위 밖 덱 index
@@ -495,7 +512,10 @@ export function createMockProvider(
       };
     },
     async complete(c) {
-      const on = scenarioApplies(scenario, c);
+      // low_score는 재호출(수리·다양성)에도 미달이 유지돼야 한다(07 TC-R-14 "재생성 1회 → 여전히 미달", ASM-130)
+      const on =
+        scenarioApplies(scenario, c) ||
+        (scenario.name === "low_score" && scenarioApplies({ ...scenario, sticky: true }, c));
       const s = on ? scenario : null;
       if (s && (s.name === "timeout" || (s.name === "copy_timeout" && c.role === "gen_copy"))) {
         await untilAbort(c.signal);
