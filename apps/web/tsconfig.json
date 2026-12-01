@@ -45,6 +45,9 @@
     },
     {
       "path": "../../packages/llm"
+    },
+    {
+      "path": "../../packages/design-spec"
     }
   ]
 }

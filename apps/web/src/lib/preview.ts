@@ -88,6 +88,27 @@ export async function handlePreview(req: Request, deps: PreviewDeps): Promise<Re
   });
 }
 
+/** 서명 URL 발급에 필요한 값(web Deps.preview, ASM-129). */
+export interface PreviewSigner {
+  origin: string;
+  secret: string;
+  now: () => number;
+}
+/** {origin}/render/{kind}/{id}?vp&exp&sig. exp = 지금 + PREVIEW_TTL_SEC. 소유 확인은 호출자 몫. */
+export function signedPreviewUrl(
+  s: PreviewSigner,
+  kind: PreviewKind,
+  id: string,
+  vp: number,
+): string {
+  const exp = Math.floor(s.now() / 1000) + PREVIEW_TTL_SEC;
+  const u = new URL(`/render/${kind}/${encodeURIComponent(id)}`, s.origin);
+  u.searchParams.set("vp", String(vp));
+  u.searchParams.set("exp", String(exp));
+  u.searchParams.set("sig", signPreview(s.secret, kind, id, vp, exp));
+  return u.toString();
+}
+
 /** 서명 URL 발급(서비스 쪽). 소유자가 아니면 404(존재 노출 금지). */
 export async function issuePreviewUrl(
   input: { userId: string; kind: PreviewKind; id: string; vp: number },
@@ -96,16 +117,13 @@ export async function issuePreviewUrl(
   if (input.kind === "share") return { status: 404 };
   const c = await deps.loadCandidate(input.id);
   if (!c || c.ownerId !== input.userId) return { status: 404 };
-  const exp = Math.floor(deps.now() / 1000) + PREVIEW_TTL_SEC;
-  const sig = signPreview(deps.env.PREVIEW_SIGNING_SECRET, input.kind, input.id, input.vp, exp);
-  const u = new URL(
-    `/render/${input.kind}/${encodeURIComponent(input.id)}`,
-    deps.env.PREVIEW_ORIGIN,
+  const url = signedPreviewUrl(
+    { origin: deps.env.PREVIEW_ORIGIN, secret: deps.env.PREVIEW_SIGNING_SECRET, now: deps.now },
+    input.kind,
+    input.id,
+    input.vp,
   );
-  u.searchParams.set("vp", String(input.vp));
-  u.searchParams.set("exp", String(exp));
-  u.searchParams.set("sig", sig);
-  return { status: 200, url: u.toString() };
+  return { status: 200, url };
 }
 
 const attr = (s: string): string =>

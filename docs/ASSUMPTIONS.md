@@ -906,3 +906,10 @@
 - 선택: S5 평가 뒤 수정 대상 후보가 없는 변형은 바로, 수정 대상이 있는 변형은 수정 루프 뒤에 selectVisible로 골라 INSERT한다(S7 비전은 기록 전용이라 기다리지 않음). 남은 변형은 S8에서 폴백. INSERT와 같은 트랜잭션에서 n_real·n_fallback을 1 올린다. 노출 쌍 분리 검사(D < 0.15 교체)는 아직 없어 점진 노출과 충돌하지 않는다(생기면 교체 대상은 마지막 변형에서만 판정해야 함)
 - 영향 범위: apps/worker/src/jobs/generation.ts, tests/worker/progressive.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-129 · M5 · gap · 2026-12-01T18:39Z
+- 질문: MockupCard.previewUrl 발급과 preview 호스트(같은 배포, Host 분기) 라우트의 연결 방식, 후보 렌더 입력(명세는 후보 행에 없음)이 정해지지 않았다
+- 근거 탐색: 06장 6.1 표 preview 호스트 행, 6.4.3 GenerationView(previewUrl 15분), 6.11.4, 0004 DDL(candidates.tokens·layout_tree, generation_jobs.design_spec)
+- 선택: web Deps.preview = {PREVIEW_ORIGIN, PREVIEW_SIGNING_SECRET}이 있으면 GET /api/generations/:id 카드에 후보 서명 URL(vp 1280, TTL 600s)을 넣는다(없으면 ""). ETag는 그대로(URL 재발급만으로 200을 만들지 않음). Next 라우트 /render/[kind]/[id]는 요청 Host = PREVIEW_ORIGIN Host일 때만 handlePreview, 아니면 404. 후보 렌더 입력 = generation_jobs.design_spec[variant] + 후보 tokens + 후보 layout_tree. native에서 3001 포트 기동(같은 앱 2번째 프로세스)·preview 오리진의 /assets·/fonts 서빙·S08 iframe 표시는 다음 단위
+- 영향 범위: apps/web/src/lib/preview.ts·server/{api,generations,next,preview-host}.ts·app/render/[kind]/[id]/route.ts, apps/web package.json·tsconfig(design-spec 의존), tests/worker/progressive.test.ts
+- 되돌리기 비용: 낮음

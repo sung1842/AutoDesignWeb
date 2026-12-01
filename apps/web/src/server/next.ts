@@ -4,6 +4,7 @@ import { createDbPort, webConnectionString } from "@tastefit/db";
 import { createFsStorage } from "@tastefit/storage";
 import { serverEnv } from "../server-env";
 import { handle, type Deps } from "./api";
+import { previewHost } from "./preview-host";
 
 /** APP_ENV=local의 RETENTION_NOW(`+25h`·`+31d`·ISO) → 시계(ASM-108 ①). */
 function relNow(raw: string): Date {
@@ -32,6 +33,10 @@ function deps(): Deps {
         }
       : {}),
     webOrigin: v.WEB_ORIGIN ?? "",
+    preview:
+      v.PREVIEW_ORIGIN && v.PREVIEW_SIGNING_SECRET
+        ? { origin: v.PREVIEW_ORIGIN, secret: v.PREVIEW_SIGNING_SECRET }
+        : null,
     storage: fs
       ? createFsStorage({ webOrigin: v.WEB_ORIGIN ?? "", secret: v.LOCAL_JWT_SECRET ?? "" })
       : null,
@@ -41,3 +46,16 @@ function deps(): Deps {
 export const route = (req: Request): Promise<Response> => handle(req, deps());
 /** 서버 액션용 Deps(requestMagicLink·logout). */
 export const appDeps = (): Deps => deps();
+/** preview 호스트 라우트(6.11.4). */
+export const previewRoute = (req: Request): Promise<Response> => {
+  const v = serverEnv().values;
+  return previewHost(req, {
+    db: deps().db,
+    env: {
+      WEB_ORIGIN: v.WEB_ORIGIN ?? "",
+      PREVIEW_ORIGIN: v.PREVIEW_ORIGIN ?? "",
+      PREVIEW_SIGNING_SECRET: v.PREVIEW_SIGNING_SECRET ?? "",
+      APP_ENV: v.APP_ENV ?? "local",
+    },
+  });
+};

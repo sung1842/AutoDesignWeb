@@ -4,6 +4,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { BRAND, openPipe, type Pipe } from "../acceptance/_support/pipe.js";
 import { openPipelineHarness, runGenerationJob } from "../../apps/worker/src/jobs/generation.js";
+import { handle } from "../../apps/web/src/server/api.js";
+import { previewHost } from "../../apps/web/src/server/preview-host.js";
+
+const PREVIEW = "http://127.0.0.1:3001";
+const SECRET = "dGVzdC1wcmV2aWV3LXNpZ25pbmctc2VjcmV0LTMyYnl0ZXM";
 
 let p: Pipe;
 let harness: Awaited<ReturnType<typeof openPipelineHarness>>;
@@ -48,5 +53,35 @@ describe("점진 노출", () => {
       await p.rows("select n_real, n_fallback from generation_jobs where id = $1", [jobId])
     )[0];
     expect(row).toEqual({ n_real: 3, n_fallback: 0 });
+
+    // 6.11.4 미리보기: 폴링 뷰의 previewUrl(PREVIEW_ORIGIN 서명) → preview 호스트 200 HTML(ASM-129)
+    const h = new Headers({ origin: "http://localhost:3000" });
+    h.set("cookie", [...u.jar.m].map(([k, v]) => `${k}=${v}`).join("; "));
+    const res = await handle(
+      new Request(`http://localhost:3000/api/generations/${jobId}`, { headers: h }),
+      {
+        ...p.deps,
+        preview: { origin: PREVIEW, secret: SECRET },
+      },
+    );
+    const view = (await res.json()) as { mockups: { previewUrl: string }[] };
+    const url = view.mockups[0]?.previewUrl ?? "";
+    expect(url.startsWith(`${PREVIEW}/render/candidate/`)).toBe(true);
+    const env = {
+      WEB_ORIGIN: "http://localhost:3000",
+      PREVIEW_ORIGIN: PREVIEW,
+      PREVIEW_SIGNING_SECRET: SECRET,
+      APP_ENV: "local",
+    };
+    const ok = await previewHost(new Request(url), { db: p.db, env });
+    expect(ok.status).toBe(200);
+    expect(await ok.text()).toContain("<html");
+    expect(ok.headers.get("content-security-policy")).toContain(
+      "frame-ancestors http://localhost:3000",
+    );
+    const webHost = url.replace(PREVIEW, "http://localhost:3000");
+    expect((await previewHost(new Request(webHost), { db: p.db, env })).status).toBe(404);
+    const bad = url.replace(/sig=[0-9a-f]{4}/, "sig=0000");
+    expect((await previewHost(new Request(bad), { db: p.db, env })).status).toBe(403);
   });
 });

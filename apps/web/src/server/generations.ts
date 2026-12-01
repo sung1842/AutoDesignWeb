@@ -7,6 +7,7 @@ import { GenerationReqSchema, IDEMPOTENCY_KEY, type GenerationView } from "@tast
 import { findRepoRoot } from "@tastefit/config";
 import { q, type Row, type Tx } from "@tastefit/db";
 import { LLM_ROLES, loadModels, parseMode, parseScenario } from "@tastefit/llm";
+import { signedPreviewUrl, type PreviewSigner } from "../lib/preview";
 import type { Deps } from "./api";
 import { requireConsent, requireUser } from "./auth";
 import { serverEvent } from "./events";
@@ -96,11 +97,11 @@ function diffVector(spec: unknown): Record<string, string> {
     signature: String(at(spec, "signature", "id") ?? ""),
   };
 }
-/** mockups 행 → MockupCard(06장 6.4.3). previewUrl·screenshotUrl은 미리보기 배선(M5-09) 전까지 빈 문자열(ASM-109 ⑤). */
-async function cardsOf(tx: Tx, job: Row): Promise<GenerationView["mockups"]> {
+/** mockups 행 → MockupCard(06장 6.4.3). previewUrl = 후보 서명 URL(vp 1280, ASM-129), screenshotUrl은 렌더 스크린샷 배선 전까지 "". */
+async function cardsOf(tx: Tx, job: Row, pv?: PreviewSigner): Promise<GenerationView["mockups"]> {
   const r = await q(
     tx,
-    `select m.id, m.variant, m.is_fallback, c.harmony_score, c.taste_score, c.layout_tree, p.use_sample_content
+    `select m.id, m.candidate_id, m.variant, m.is_fallback, c.harmony_score, c.taste_score, c.layout_tree, p.use_sample_content
        from mockups m join candidates c on c.id = m.candidate_id join projects p on p.id = m.project_id
       where m.job_id = $1 order by array_position(array['v_true','v_fit','v_bal'], m.variant)`,
     [job.id],
@@ -129,7 +130,7 @@ async function cardsOf(tx: Tx, job: Row): Promise<GenerationView["mockups"]> {
       isFallback: m.is_fallback === true,
       harmonyScore: Number(m.harmony_score ?? 0),
       tasteScore: Number(m.taste_score ?? 0),
-      previewUrl: "",
+      previewUrl: pv ? signedPreviewUrl(pv, "candidate", String(m.candidate_id), 1280) : "",
       screenshotUrl: "",
       labelKey: `variant.${v}` as const,
       // 4.9.4: 이 페이지의 사진 슬롯 중 색면으로 대체된 것이 있으면 true(트리 image.substituted)
@@ -145,7 +146,7 @@ async function cardsOf(tx: Tx, job: Row): Promise<GenerationView["mockups"]> {
 }
 
 /** 잡 행 → GenerationView. queuePosition = 더 이른 queued 잡 수 + 1(6.4.3). */
-export async function viewOf(tx: Tx, job: Row): Promise<GenerationView> {
+export async function viewOf(tx: Tx, job: Row, pv?: PreviewSigner): Promise<GenerationView> {
   const status = String(job.status) as GenerationView["status"];
   let queuePosition: number | null = null;
   if (status === "queued") {
@@ -165,7 +166,7 @@ export async function viewOf(tx: Tx, job: Row): Promise<GenerationView> {
     queuedAt: iso(job.queued_at) ?? "",
     startedAt: iso(job.started_at),
     finishedAt: iso(job.finished_at),
-    mockups: await cardsOf(tx, job),
+    mockups: await cardsOf(tx, job, pv),
     errorCode: (job.error_code as string | null) ?? null,
     pollAfterMs: ACTIVE.has(status) ? POLL_AFTER_MS : null,
     copySource: job.copy_deck ? (String(job.copy_source) as "llm" | "template") : null,
@@ -289,6 +290,9 @@ export async function createGeneration(c: Ctx, d: Deps, projectId: string): Prom
   return json(c, 202, view);
 }
 
+const signerOf = (d: Deps): PreviewSigner | undefined =>
+  d.preview ? { ...d.preview, now: () => (d.now?.() ?? new Date()).getTime() } : undefined;
+
 export async function getGeneration(c: Ctx, d: Deps, jobId: string): Promise<Response> {
   const u = await requireUser(c, d);
   if (!/^[0-9a-f-]{36}$/i.test(jobId)) throw new ApiError("NOT_FOUND", "no job");
@@ -298,7 +302,7 @@ export async function getGeneration(c: Ctx, d: Deps, jobId: string): Promise<Res
       u.id,
     ]);
     if (!j.rows[0]) throw new ApiError("NOT_FOUND", "no job");
-    return viewOf(tx, j.rows[0]);
+    return viewOf(tx, j.rows[0], signerOf(d));
   });
   const etag = etagOf(v);
   if (c.req.headers.get("if-none-match") === etag)

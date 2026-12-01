@@ -56,6 +56,8 @@ export interface Deps {
   consentHashKey?: string;
   /** 시계(테스트·APP_ENV=local의 RETENTION_NOW, ASM-108 ①). 없으면 현재 시각. */
   now?: () => Date;
+  /** 미리보기 서명 URL(PREVIEW_ORIGIN·PREVIEW_SIGNING_SECRET, 6.11.4). 없으면 MockupCard.previewUrl = ""(ASM-129). */
+  preview?: { origin: string; secret: string } | null;
 }
 /** 6.7 공개 정적 데이터 캐시(1년 immutable). */
 const PUBLIC_CACHE = "public, max-age=31536000, immutable";

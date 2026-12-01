@@ -64,6 +64,9 @@ importers:
       '@tastefit/db':
         specifier: workspace:^
         version: link:../../packages/db
+      '@tastefit/design-spec':
+        specifier: workspace:^
+        version: link:../../packages/design-spec
       '@tastefit/diagnosis':
         specifier: workspace:^
         version: link:../../packages/diagnosis
