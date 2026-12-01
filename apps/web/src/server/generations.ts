@@ -7,7 +7,7 @@ import { GenerationReqSchema, IDEMPOTENCY_KEY, type GenerationView } from "@tast
 import { findRepoRoot } from "@tastefit/config";
 import { q, type Row, type Tx } from "@tastefit/db";
 import { LLM_ROLES, loadModels, parseMode, parseScenario } from "@tastefit/llm";
-import { signedPreviewUrl, type PreviewSigner } from "../lib/preview";
+import { signedPreviewUrl, type PreviewSigner } from "../lib/preview-sign";
 import type { Deps } from "./api";
 import { requireConsent, requireUser } from "./auth";
 import { serverEvent } from "./events";

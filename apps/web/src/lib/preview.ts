@@ -1,9 +1,17 @@
 // preview 호스트(06장 6.11.4, ASM-027 ⑥, ASM-059). Next 라우트는 이 함수들을 얇게 감싼다.
 // 서명 URL: sig = HMAC-SHA256(PREVIEW_SIGNING_SECRET, kind|id|vp|exp), exp ≤ 발급 + 15분.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { compilePage } from "@tastefit/renderer";
+import {
+  PREVIEW_TTL_SEC,
+  signPreview,
+  signedPreviewUrl,
+  type PreviewKind,
+  type PreviewSigner,
+} from "./preview-sign";
 
-export type PreviewKind = "candidate" | "version" | "share";
+export { PREVIEW_TTL_SEC, signPreview, signedPreviewUrl, type PreviewKind, type PreviewSigner };
+
 export interface PreviewDeps {
   env: {
     WEB_ORIGIN: string;
@@ -14,20 +22,6 @@ export interface PreviewDeps {
   now: () => number;
   loadCandidate: (id: string) => Promise<{ ownerId: string; spec: unknown; tree: unknown } | null>;
   data: unknown;
-}
-
-/** 6.11.4 서명 유효 기간(발급 + 15분 이하). 발급은 10분으로 둔다. */
-export const PREVIEW_TTL_SEC = 600;
-const KINDS: readonly PreviewKind[] = ["candidate", "version", "share"];
-
-export function signPreview(
-  secret: string,
-  kind: PreviewKind,
-  id: string,
-  vp: number,
-  exp: number,
-): string {
-  return createHmac("sha256", secret).update(`${kind}|${id}|${vp}|${exp}`).digest("hex");
 }
 
 /** 6.11.4 preview 호스트 응답 헤더(문자열 그대로, TC-S-07). */
@@ -42,6 +36,7 @@ export function previewHeaders(env: PreviewDeps["env"]): Record<string, string> 
   };
 }
 
+const KINDS: readonly PreviewKind[] = ["candidate", "version", "share"];
 const deny = (status: number): Response =>
   new Response("", { status, headers: { "cache-control": "no-store" } });
 
@@ -86,27 +81,6 @@ export async function handlePreview(req: Request, deps: PreviewDeps): Promise<Re
     status: 200,
     headers: { "content-type": "text/html; charset=utf-8", ...previewHeaders(deps.env) },
   });
-}
-
-/** 서명 URL 발급에 필요한 값(web Deps.preview, ASM-129). */
-export interface PreviewSigner {
-  origin: string;
-  secret: string;
-  now: () => number;
-}
-/** {origin}/render/{kind}/{id}?vp&exp&sig. exp = 지금 + PREVIEW_TTL_SEC. 소유 확인은 호출자 몫. */
-export function signedPreviewUrl(
-  s: PreviewSigner,
-  kind: PreviewKind,
-  id: string,
-  vp: number,
-): string {
-  const exp = Math.floor(s.now() / 1000) + PREVIEW_TTL_SEC;
-  const u = new URL(`/render/${kind}/${encodeURIComponent(id)}`, s.origin);
-  u.searchParams.set("vp", String(vp));
-  u.searchParams.set("exp", String(exp));
-  u.searchParams.set("sig", signPreview(s.secret, kind, id, vp, exp));
-  return u.toString();
 }
 
 /** 서명 URL 발급(서비스 쪽). 소유자가 아니면 404(존재 노출 금지). */

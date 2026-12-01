@@ -264,3 +264,11 @@
 - 시도: (1) 후보 4를 수정 대상에서 빼는 규칙(경고만 있는 후보·이미 통과 후보가 있는 변형 제외)은 04장에 없는 제품 결정이라 만들지 않음 (2) 테스트 수정은 금지
 - 처리: mixed@2(효과표 필요)·@4 Mock 구현은 남김. 사람이 4.11.2 대상 규칙(경고 전용 후보 제외 여부) 또는 TC-R-15 기대 수를 정하면 진행
 - 상태: open
+
+## BLK-029 · M5 · locked-conflict · 2026-12-01T19:40Z
+- 대상: tests/acceptance/m4/results.test.ts "AC-02-23 진단 서버 경로 import 그래프"(잠금, 시작점 apps/web/src/server/api.ts) ↔ M5 생성 라우트(같은 api.ts handle, tests/acceptance/m5/*가 api.js handle로 생성 API를 호출)
+- 증상: api.ts가 생성 라우트(generations.ts)를 import하고 generations.ts가 config_snapshot·x-mock-scenario 검증에 @tastefit/llm(loadModels·parseMode·parseScenario·LLM_ROLES)을 쓴다 → 정적 import 그래프에 @tastefit/llm 1건. 진단 요청은 llm 코드를 실행하지 않지만 그래프 검사는 라우터 단위다. (renderer 1건은 서명 함수를 lib/preview-sign.ts로 분리해 해소)
+- 재현: pnpm vitest run tests/acceptance/m4/results.test.ts -t "AC-02-23 진단 서버 경로 import 그래프"
+- 시도: (1) 동적 import로 그래프에서 숨기기 → 검사 우회라 하지 않음 (2) models.yaml 해석을 web에 복제 → 9.1.3 llm 소유 위반·중복 (3) 생성 라우트를 api.ts 밖 라우터로 분리 → 잠긴 M5 테스트가 api.js handle로 생성 API를 부름
+- 처리: 사람이 AC-02-23 검사 시작점을 진단 라우트 모듈(예: server/survey.ts)로 바꾸거나, 생성 라우트 분리 방식을 정하면 진행
+- 상태: open

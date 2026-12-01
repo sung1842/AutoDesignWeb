@@ -66,3 +66,6 @@
 
 ## BLK-028 (M5 locked-conflict) · 2026-12-02
 - 04장 4.11.2는 "warn > 2" 후보도 수정 대상인데, 07 TC-R-15(잠긴 pipeline.test)는 mixed에서 레이아웃 repair_quality가 정확히 1(후보 2)이라고 봅니다. mixed 후보 4(warn 3)를 수정 대상에서 빼는 규칙을 둘지, TC-R-15 기대 수를 2로 바꿀지 정해 주세요(BLOCKED.md BLK-028).
+
+## BLK-029 (M4/M5 locked-conflict) · 2026-12-02
+- 잠긴 M4 테스트 AC-02-23은 apps/web/src/server/api.ts부터 import 그래프를 따라가 @tastefit/llm이 없어야 한다고 보는데, M5 생성 라우트가 같은 api.ts에 있고 config_snapshot에 @tastefit/llm을 씁니다. 검사 시작점을 진단 모듈로 바꿀지, 라우터를 나눌지 정해 주세요(BLOCKED.md BLK-029).
