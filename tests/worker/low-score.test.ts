@@ -42,7 +42,7 @@ describe("low_score@* 워커", () => {
   beforeAll(async () => {
     p = await openPipe("tastefit_wlow");
     harness = await openPipelineHarness();
-  }, 120_000);
+  });
   afterAll(async () => {
     await harness?.close();
     await p?.close();

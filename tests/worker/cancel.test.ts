@@ -9,7 +9,7 @@ let harness: Awaited<ReturnType<typeof openPipelineHarness>>;
 beforeAll(async () => {
   p = await openPipe("tastefit_wcancel");
   harness = await openPipelineHarness();
-}, 120_000);
+});
 afterAll(async () => {
   await harness?.close();
   await p?.close();

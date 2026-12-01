@@ -7,7 +7,7 @@ import { beat, claimNext, workerConcurrency } from "../../apps/worker/src/jobs/q
 let p: Pipe;
 beforeAll(async () => {
   p = await openPipe("tastefit_wqueue");
-}, 120_000);
+});
 afterAll(async () => {
   await p?.close();
 });

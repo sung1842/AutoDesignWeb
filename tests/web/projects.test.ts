@@ -113,7 +113,7 @@ beforeAll(async () => {
     webOrigin: ORIGIN,
     auth: createLocalAuth({ db, secret: randomBytes(32).toString("base64url"), webOrigin: ORIGIN }),
   };
-}, 120_000);
+});
 afterAll(async () => {
   await db?.close();
 });
