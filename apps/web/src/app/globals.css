@@ -467,3 +467,20 @@ button {
   padding: 24px;
   background: var(--svc-surface);
 }
+.svc-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 9;
+  padding: 16px 24px 24px;
+  background: var(--svc-surface);
+  border-top: 1px solid var(--svc-border-strong);
+}
+.svc-toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: var(--svc-fg);
+  color: var(--svc-surface);
+}

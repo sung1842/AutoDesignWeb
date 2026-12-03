@@ -1077,3 +1077,10 @@
 - 선택: ① `/p/[shareId]`는 라우트 핸들러가 스크립트 0 HTML(고정 배너·[신고] 링크·sandbox="" iframe(PREVIEW_ORIGIN 서명 URL)·[데스크톱][모바일] = ?vp 링크·CTA `/?ref=p`·noindex 메타+X-Robots-Tag·CSP frame-src=PREVIEW_ORIGIN)를 200/404/410/429로 돌려주고 `share_page_view`(server)를 남긴다. 문서는 폭 무관 HTML이라 서명 URL은 그대로 두고 iframe 폭만 바꾼다 ② 미리보기 호스트 `render/share/<id>` = 공개·숨김 아님 링크의 공유 시점 버전 tokens·layout_tree + 명세(L2는 edit_state.l2를 겹침) ③ S11 상태는 서버 액션 `shareStateAction`(링크·공개 여부·공유 버전 번호·현재 버전 번호). 처음 켜기 = pre_share 저장 → 게이트 판정 대기 → POST /api/share → PATCH isPublic. 새 링크 = DELETE 후 같은 순서 ④ 신고는 모달 대신 `/p/<id>/report` 링크(신고 화면·Turnstile은 S03 공개 보기와 같은 단위에서 구현, 아직 없음) ⑤ 누락돼 있던 Next 라우트 파일 `/api/share/[shareId]`(GET·PATCH·DELETE)·`/api/mockups/[id]/adoption-followup`(POST) 추가
 - 영향 범위: apps/web/src/app/p/*, apps/web/src/app/edit/[mockupId]/share-modal.tsx, apps/web/src/server/{preview-host,editor}.ts, apps/web/src/lib/preview.ts, apps/web/src/app/api/{share/[shareId],mockups/[id]/adoption-followup}/route.ts
 - 되돌리기 비용: 낮음
+
+## ASM-153 · M6 · gap · 2026-12-03T23:55Z
+- 질문: S12 `/me`의 프로젝트 카드에 시안 목록(다듬는 중·내보냄/공유함)·최근 잡이 필요한데 `GET /api/projects`(ProjectSummary)에는 시안이 없다
+- 근거 탐색: 01장 1.11 표, 06장 6.4.3 ProjectSummary·MeView, ASM-147(새 /api 대신 화면 서버 조회)
+- 선택: `/me`는 서버 컴포넌트가 `mePage()`(MeView + 소유 프로젝트 10개·각 시안 최대 3·진행 중/최근 잡)를 직접 조회해 그린다(새 /api 없음). 시안 썸네일 이미지·진단 결과 목록(`GET /api/surveys?mine=1`)·프로젝트 삭제·탈퇴는 이 단위 밖(다음 S12 단위). 재검사 배너·채택 후속 시트는 1.11대로(localStorage `tf_retest_dismissed_{resultId}`, sessionStorage 방문 플래그 `tf_followup_shown`, 시트 브랜드명은 GET /api/projects/:id title)
+- 영향 범위: apps/web/src/app/me/*, apps/web/src/app/_components/followup-sheet.tsx, apps/web/src/server/me-page.ts
+- 되돌리기 비용: 낮음

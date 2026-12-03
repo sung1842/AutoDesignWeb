@@ -5,6 +5,7 @@ import { loadEditor } from "../../../server/editor";
 import { ApiError, makeCtx } from "../../../server/http";
 import { appDeps } from "../../../server/next";
 import { serverEnv } from "../../../server-env";
+import { FollowupSheet } from "../../_components/followup-sheet";
 import { Editor } from "./editor";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,12 @@ export default async function Page({ params }: { params: Promise<{ mockupId: str
   const c = makeCtx(new Request("http://local/", { headers: { cookie: jar.toString() } }));
   try {
     const view = await loadEditor(c, appDeps(), mockupId, serverEnv().values.WEB_ORIGIN ?? "");
-    return <Editor view={view} />;
+    return (
+      <>
+        <Editor view={view} />
+        <FollowupSheet />
+      </>
+    );
   } catch (e) {
     if (e instanceof ApiError && e.code === "UNAUTHORIZED")
       redirect(`/login?next=${encodeURIComponent(`/edit/${mockupId}`)}`);

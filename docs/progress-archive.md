@@ -359,3 +359,4 @@
 - 2026-12-04 04:57 | M6-02b exporter DTCG 검사·라이선스 확장 메타·AI 고지 문구(단위 5/5)
 - 2026-12-04 04:58 | 세션 종료·잠금 해제. 다음: M6-02b2 자산 레지스트리 temp → 02a HTML zip → 01b 내보내기 수용 테스트
 - 2026-12-04 05:17 | M6-02b2 자산 레지스트리 temp 226건·라이선스 전문·assets:verify(temp, exit 2), ASM-141
+- 2026-12-04 05:23 | M6-02a html_zip 조립·결정적 zip(node:zlib, jszip은 guard:deps 거부 ASM-142)
