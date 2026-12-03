@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T07:08Z, since: 2026-12-03T08:35Z}
+- lock: {owner: 2026-12-03T07:08Z, since: 2026-12-03T09:45Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -154,7 +154,7 @@
   - [ ] 07 진단·결과 화면(01장, packages/ui 토큰)·닮은 사이트 3 링크·비제휴 고지: [x] a 닮은 사이트 2.14(서버 계산·저장·표시 시 재확인, seedSimilarSites 픽스처) [x] b S02 진단 화면(1.4 R1~R7·레이아웃 5종·뒤로가기·전환) [x] c S03 결과 화면(①②④⑤⑥⑦⑨⑩) [x] d S01 시작·이어하기 [x] e E2E 녹색(e2e/m4 4/4, AD-035)
   - [x] 08 E2E(375·1280)·MBTI grep(e2e/m4 4/4)
   - [~] 09 eval:golden:build-answers·골든 자체 잠금: [x] buildGoldenAnswers·replayGolden·CLI(엔진 beta 덮어쓰기, 계획 L1 픽스처 32/32·M1a 24/24·β8.5 9/24) [ ] 실데이터 실행(BLK-022로 0/32) [ ] m4-done에서 data/golden 자체 잠금
-  - [ ] 10 verify:m4 → m4-done: [x] 1차(592aa1f 워크트리, reports/verify-m4.json) fail — 비BLK 3건: AC-06-32 m0(verify 안에서만, 단독 통과·재발), AC-03-33(빈 폰트 캐시 + 동시 부하 180s), e2e/m4 quiz(빈 /tmp/tastefit-storage). [x] 2차(1771b8f, 동시 부하): 비BLK = AC-07-23 ②(qa:trace, ASM-132로 수정)·AC-03-33(부하 타임아웃)·AC-02-23(BLK-029) [ ] 3차: 조용한 상태에서 재실행
+  - [ ] 10 verify:m4 → m4-done: [x] 1차(592aa1f 워크트리, reports/verify-m4.json) fail — 비BLK 3건: AC-06-32 m0(verify 안에서만, 단독 통과·재발), AC-03-33(빈 폰트 캐시 + 동시 부하 180s), e2e/m4 quiz(빈 /tmp/tastefit-storage). [x] 2차(1771b8f, 동시 부하): 비BLK = AC-07-23 ②(qa:trace, ASM-132로 수정)·AC-03-33(부하 타임아웃)·AC-02-23(BLK-029) [x] 3차(8bbb065, 조용): 비BLK = AC-07-24 2건(human-lock 태그 → AD-037로 삭제)·AC-03-33(빈 폰트 캐시 180s, 데운 뒤 단독 91s 통과) [ ] 4차(a349224) 3차: 조용한 상태에서 재실행
 - M5 계획(9.4.7, AC: 00-14~17, 01-01·02·22~34·51·58, 04-01·02·14~16·22~25·37·38·44·46·47, 06-07b·09·10·13·15~18·20~23·38~40·45·47·52·55·56·59~63, 07-02·13, 08-24~26·38~42, 09-07·13·18. 읽을 장은 CLAUDE.md 구현 규칙 3절):
   - [x] 01 M5 수용 테스트(tests/acceptance/m5, AD-031): [x] a 인증·귀속(AuthPort local·매직링크·dev_mail_outbox·attach_anon, auth.test WIP, ASM-103) [x] b 브랜드 입력·BrandInput 검증·인젝션 방어(brief.test WIP, fixtures/brands 3파일, ASM-105) [x] c 생성 API·Idempotency·진행 잡 1개·폴링(generation-api.test 9/9, ASM-108) [x] d llm gateway·models.yaml·MockProvider 시나리오(llm.test WIP 20건, ASM-107) [x] e pipeline 3변형→후보 6→검증·수리→렌더→게이트→점수→노출·재생성·폴백(pipeline.test WIP 14건, ASM-109. 시간·비용 시나리오는 f) [x] f 비용·quota_ledger·킬 스위치·초대·환불(quota.test 12/12, ASM-110. 비용 시나리오 AC-06-21·61·07b는 워커 예산 배선 후 pipeline 테스트에 추가) [x] g S04~S08 화면 E2E(e2e/m5/flow.spec: /g 도달까지 통과, 카드 3은 BLK-008) [ ] h traceability M5·qa:trace --audit·단일 test(acc)·자체 잠금: [x] h1 시나리오·비용·시간(scenarios.test, 10 AC, ASM-114) [x] h2 화면 E2E(screens.spec 9 + flow, ui.test 브리지·문구 대조, ASM-115) [x] h3 나머지(golden·fallback·abuse·access·deck, ASM-116~120) [x] h4 audit 리터럴 0·test(acc) 5a742c9·자체 잠금 18파일
   - [x] 02 AuthPort local·세션 쿠키·매직링크·attach_anon·/api/me·/api/consents(auth.test 7/7, ASM-104. MeView quota 등은 07·08)
@@ -174,6 +174,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-03 18:45 | verify:m4 3차 fail(AC-07-24 human-lock·AC-03-33 콜드 캐시) → 태그 제거·캐시 데움, 4차 시작
 - 2026-12-03 16:30 | BLK-030 해소(소유자 승인): trace.ts 수정안 반영·human relock·human-lock 태그, IN_PROGRESS
 - 2026-12-02 04:42 | HALT(BLK-030): 잠긴 scripts/qa/trace.ts를 고쳤다가 guard:lock 탐지 → 되돌림·wip/blocked-qa-trace·잠금 해제
 - 2026-12-02 04:40 | 미리보기 서명을 lib/preview-sign.ts로 분리(renderer import 제거). AC-02-23 llm 건은 BLK-029
