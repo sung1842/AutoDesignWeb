@@ -94,6 +94,9 @@
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "① cost_spike"
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-06-39 low_score@*"
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "④ MOCK_LLM_LATENCY_MS=4000"
+- 추가(M5 ui E2E 진단, 2026-12-03T18:10Z, 게이트 변경 없이 실행): flow ①·AC-01-58 ③ 잡의 후보 6개 모두 실패 게이트 = G-08 하나(H 100, schema ok) → 노출 0·폴백 경로가 30s·20s 안에 끝나지 않아 카드 0/3·mockups 0. 2코어에서 후보 6개 평가 ≈16s
+- 재현(M5 G-08): pnpm exec playwright test e2e/m5/flow.spec.ts --retries=0
+- 재현(M5 G-08): pnpm exec playwright test e2e/m5/screens.spec.ts --retries=0 -g "AC-01-58 ③"
 - 상태: open
 
 ## BLK-009 · M2 · locked-conflict · 2026-11-25T04:25Z
