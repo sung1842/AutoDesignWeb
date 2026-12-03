@@ -165,7 +165,59 @@ export async function logout(d: Deps, req: Request): Promise<Headers> {
   return h;
 }
 
-/** GET /api/me(6.4.3 MeView 중 M5-02 범위: id·email·role·consentsOk·inviteOk). */
+const DAY_MS = 86_400_000;
+/** 6.4.3 MeView.retest(T-22 ②): 최신 완료 결과 1건, eligible ⇔ completedAt ∈ [now − 14d, now − 6d]. */
+export const RETEST_WINDOW_DAYS = { min: 6, max: 14 } as const;
+async function retestOf(
+  tx: Tx,
+  userId: string,
+  now: Date,
+): Promise<{ resultId: string; completedAt: string; eligible: boolean } | null> {
+  const r = (
+    await q(
+      tx,
+      `select r.id, s.completed_at from diagnosis_results r join diagnosis_sessions s on s.id = r.session_id
+        where s.user_id = $1 and s.completed_at is not null order by s.completed_at desc limit 1`,
+      [userId],
+    )
+  ).rows[0];
+  if (!r) return null;
+  const at = new Date(r.completed_at as string | Date);
+  // 경과 일수(내림): now−6d … now−14d(같은 날 안의 몇 ms 차이 포함)를 대상, 5일·15일은 밖(AC-06-65 ⑤)
+  const days = Math.floor((now.getTime() - at.getTime()) / DAY_MS);
+  return {
+    resultId: String(r.id),
+    completedAt: at.toISOString(),
+    eligible: days >= RETEST_WINDOW_DAYS.min && days <= RETEST_WINDOW_DAYS.max,
+  };
+}
+/** 6.4.3 MeView.adoptionFollowup(T-22 ③): adopted_at ≤ now − 7d, 미응답·미닫기 중 가장 오래된 1건. */
+export const FOLLOWUP_AFTER_DAYS = 7;
+async function adoptionFollowupOf(
+  tx: Tx,
+  userId: string,
+  now: Date,
+): Promise<{ mockupId: string; projectId: string; adoptedAt: string; variant: string } | null> {
+  const m = (
+    await q(
+      tx,
+      `select id, project_id, adopted_at, variant from mockups
+        where owner_id = $1 and adopted_at is not null and adopted_at <= $2
+          and followup_answered_at is null and followup_dismissed_at is null
+        order by adopted_at, id limit 1`,
+      [userId, new Date(now.getTime() - FOLLOWUP_AFTER_DAYS * DAY_MS).toISOString()],
+    )
+  ).rows[0];
+  if (!m) return null;
+  return {
+    mockupId: String(m.id),
+    projectId: String(m.project_id),
+    adoptedAt: new Date(m.adopted_at as string | Date).toISOString(),
+    variant: String(m.variant),
+  };
+}
+
+/** GET /api/me(6.4.3 MeView: id·email·role·consentsOk·inviteOk·quota·retest·adoptionFollowup). */
 export async function me(c: Ctx, d: Deps): Promise<Record<string, unknown>> {
   const u = await requireUser(c, d);
   return d.db.withService(async (tx) => {
@@ -177,7 +229,8 @@ export async function me(c: Ctx, d: Deps): Promise<Record<string, unknown>> {
         ? (await q(tx, "select 1 from invite_redemptions where user_id = $1 limit 1", [u.id]))
             .rowCount > 0
         : true;
-    const quota = await quotaOf(tx, u.id, d.now?.() ?? new Date());
+    const now = d.now?.() ?? new Date();
+    const quota = await quotaOf(tx, u.id, now);
     return {
       id: u.id,
       email: u.email,
@@ -185,6 +238,8 @@ export async function me(c: Ctx, d: Deps): Promise<Record<string, unknown>> {
       consentsOk: missing.length === 0,
       inviteOk: inv,
       quota,
+      retest: await retestOf(tx, u.id, now),
+      adoptionFollowup: await adoptionFollowupOf(tx, u.id, now),
     };
   });
 }

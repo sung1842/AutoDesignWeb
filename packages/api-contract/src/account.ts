@@ -41,3 +41,14 @@ export type MagicLinkReq = z.infer<typeof MagicLinkReqSchema>;
 export const InviteRedeemReqSchema = z
   .object({ code: z.string().trim().toUpperCase().max(32) })
   .strict();
+
+/** POST /api/mockups/:id/adoption-followup(06장 6.4.3, T-22). */
+export const FOLLOWUP_ANSWERS = [
+  "deployed",
+  "handed_off",
+  "reference_only",
+  "unused",
+  "dismissed",
+] as const;
+export const AdoptionFollowupReqSchema = z.object({ answer: z.enum(FOLLOWUP_ANSWERS) }).strict();
+export type AdoptionFollowupReq = z.infer<typeof AdoptionFollowupReqSchema>;

@@ -22,7 +22,7 @@ import { createBriefDraft, getBriefDraft } from "./brief";
 import { cancelGeneration, createGeneration, getGeneration } from "./generations";
 import { redeemInvite } from "./invites";
 import { createExport, getExport } from "./exports";
-import { getMockup, restoreVersion, saveVersion, selectMockup } from "./mockups";
+import { adoptionFollowup, getMockup, restoreVersion, saveVersion, selectMockup } from "./mockups";
 import { createProject, deleteProject, getProject, listProjects } from "./projects";
 import { clientEvents } from "./events";
 import {
@@ -139,6 +139,14 @@ const R: [string, RegExp, Route][] = [
     "POST",
     /^\/api\/mockups\/([^/]+)\/versions$/,
     async (c, d, m) => json(c, 201, await saveVersion(c, d, m[1] ?? "")),
+  ],
+  [
+    "POST",
+    /^\/api\/mockups\/([^/]+)\/adoption-followup$/,
+    async (c, d, m) => {
+      await adoptionFollowup(c, d, m[1] ?? "", await readJson(c));
+      return noContent(c);
+    },
   ],
   [
     "POST",

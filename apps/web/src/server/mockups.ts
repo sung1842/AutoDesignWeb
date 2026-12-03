@@ -2,6 +2,7 @@
 // 버전은 append-only 전체 스냅샷(D-0614): tokens·layout_tree를 통째로 복사하고 기존 행은 고치지 않는다.
 import { createHash } from "node:crypto";
 import {
+  AdoptionFollowupReqSchema,
   CHANGE_SOURCE_OF,
   IDEMPOTENCY_KEY,
   RestoreReqSchema,
@@ -495,3 +496,39 @@ export async function saveVersion(
 }
 /** 저장 1회당 mockup_edit 이벤트 상한(ops 최근분만, 00장 8.3). */
 const EDIT_EVENT_MAX = 10;
+
+/**
+ * POST /api/mockups/:id/adoption-followup(06장 6.4.3, T-22): 소유·채택 시안만(아니면 404). 이미 응답·닫기 → 409.
+ * dismissed는 followup_dismissed_at만(이벤트 없음), 그 밖은 followup_answered_at + adoption_followup_answer.
+ */
+export async function adoptionFollowup(c: Ctx, d: Deps, id: string, body: unknown): Promise<void> {
+  const u = await requireUser(c, d);
+  const b = parsed(AdoptionFollowupReqSchema.safeParse(body));
+  const anon = ensureAnon(c);
+  if (!UUID.test(id)) throw new ApiError("NOT_FOUND", "no mockup");
+  await d.db.withService(async (tx) => {
+    const m = (
+      await q(
+        tx,
+        `select id, adopted_at, followup_answered_at, followup_dismissed_at from mockups
+          where id = $1 and owner_id = $2 for update`,
+        [id, u.id],
+      )
+    ).rows[0];
+    if (!m || !m.adopted_at) throw new ApiError("NOT_FOUND", "no adopted mockup");
+    if (m.followup_answered_at || m.followup_dismissed_at)
+      throw new ApiError("FOLLOWUP_ALREADY_ANSWERED", "followup already answered");
+    if (b.answer === "dismissed") {
+      await q(tx, "update mockups set followup_dismissed_at = now() where id = $1", [id]);
+      return;
+    }
+    await q(tx, "update mockups set followup_answered_at = now() where id = $1", [id]);
+    await serverEvent(tx, {
+      name: "adoption_followup_answer",
+      anonId: anon,
+      userId: u.id,
+      tv: await currentSeason(tx),
+      props: { mockup_id: id, answer: b.answer },
+    });
+  });
+}

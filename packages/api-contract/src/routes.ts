@@ -1,6 +1,7 @@
 // 06장 6.4.3 라우트 레지스트리(AC-06-08): 51개 전부. 구현된 라우트는 요청·응답 스키마를 갖고, 아직 없는 라우트는 담당 마일스톤만 둔다.
 import { z } from "zod";
 import { EventBatchSchema } from "./events.js";
+import { AdoptionFollowupReqSchema } from "./account.js";
 import {
   RightsRequestReqSchema,
   RightsRequestResSchema,
@@ -77,7 +78,11 @@ export const ROUTES: Record<string, RouteContract> = {
   "POST /api/mockups/:id/versions": { milestone: "M6" },
   "POST /api/mockups/:id/restore": { milestone: "M6" },
   "POST /api/mockups/:id/feedback": { milestone: "M6" },
-  "POST /api/mockups/:id/adoption-followup": { milestone: "M6" },
+  "POST /api/mockups/:id/adoption-followup": {
+    milestone: "M6",
+    req: AdoptionFollowupReqSchema,
+    res: NoContent,
+  },
   "POST /api/mockup-versions/:id/exports": { milestone: "M6" },
   "GET /api/exports/:id": { milestone: "M6" },
   "POST /api/share": { milestone: "M6", req: ShareCreateReqSchema, res: ShareCreateResSchema },
