@@ -8,6 +8,8 @@ export interface SeqInfo {
   index: number;
   hero: string;
   blocks: string[];
+  /** 그 후보 명세의 hero_variants(있으면 DIV-HERO 면제·DIV-HERO-KINDS 대상·수정 힌트에 쓴다, ASM-136). */
+  allowedHeroes?: readonly string[];
 }
 export interface DiversityViolation {
   rule: "DIV-HERO" | "DIV-SEQ" | "DIV-DUP" | "DIV-HERO-KINDS";
@@ -44,17 +46,27 @@ export function diversityViolations(
     out.set(i, [...(out.get(i) ?? []), v]);
   };
   const ok = items.filter((x): x is SeqInfo => x !== null);
+  /** DIV-HERO 힌트로 바뀔 hero(같은 쌍의 앞 후보가 원래 값을 유지하므로 종류에 더해진다). */
+  const fixTo = new Set<string>();
   for (let v = 0; v * 2 + 1 < items.length; v++) {
     const a = items[v * 2];
     const b = items[v * 2 + 1];
     if (!a || !b) continue;
-    if (a.hero === b.hero)
+    // 허용 hero가 1종이면 두 후보가 다를 수 없다(종류 조건의 "허용 목록 전체" 예외와 같은 취지, ASM-136)
+    if (a.hero === b.hero && (b.allowedHeroes?.length ?? 2) >= 2) {
+      const alt =
+        b.allowedHeroes?.find((h) => h !== a.hero && !fixTo.has(h)) ??
+        b.allowedHeroes?.find((h) => h !== a.hero);
+      if (alt) fixTo.add(alt);
       add(b.index, {
         rule: "DIV-HERO",
         where: "sections[0]",
         message: `같은 변형 두 후보의 hero variant가 같다(${b.hero})`,
-        fix_hint: "sections[0]의 variant를 hero_variants 중 다른 값으로 바꾼다",
+        fix_hint: alt
+          ? `sections[0]의 variant를 ${alt}로 바꾼다`
+          : "sections[0]의 variant를 hero_variants 중 다른 값으로 바꾼다",
       });
+    }
     if (seqDistance(a.blocks, b.blocks) < DIVERSITY_SPEC.seqDistMin)
       add(b.index, {
         rule: "DIV-SEQ",
@@ -78,17 +90,27 @@ export function diversityViolations(
     }
   const target = Math.min(DIVERSITY_SPEC.heroKindsMin, heroAllowed);
   const kinds = new Set(ok.map((x) => x.hero));
-  let need = target - kinds.size;
-  const seen = new Set<string>();
-  const dupHero = ok.filter((x) => (seen.has(x.hero) ? true : (seen.add(x.hero), false)));
-  for (const x of [...dupHero].reverse()) {
+  const after = new Set([...kinds, ...fixTo]);
+  let need = target - after.size;
+  // 바꿔도 종류가 줄지 않는 후보 = 같은 hero를 다른 후보도 쓰는 후보
+  const count = new Map<string, number>();
+  for (const x of ok) count.set(x.hero, (count.get(x.hero) ?? 0) + 1);
+  const planned = new Set(after);
+  for (const x of [...ok].reverse()) {
     if (need <= 0) break;
-    if (out.has(x.index)) continue;
+    if (out.has(x.index) || (count.get(x.hero) ?? 0) < 2) continue;
+    const unused = x.allowedHeroes?.filter((h) => !planned.has(h));
+    if (unused && unused.length === 0) continue;
+    const to = unused?.[0];
+    if (to) planned.add(to);
+    count.set(x.hero, (count.get(x.hero) ?? 0) - 1);
     add(x.index, {
       rule: "DIV-HERO-KINDS",
       where: "sections[0]",
       message: `잡 hero variant 종류가 ${kinds.size}종(최소 ${target})`,
-      fix_hint: "sections[0]의 variant를 아직 쓰지 않은 hero_variants 값으로 바꾼다",
+      fix_hint: to
+        ? `sections[0]의 variant를 ${to}로 바꾼다`
+        : "sections[0]의 variant를 아직 쓰지 않은 hero_variants 값으로 바꾼다",
     });
     need--;
   }

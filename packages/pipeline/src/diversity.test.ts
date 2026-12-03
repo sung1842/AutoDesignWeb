@@ -37,4 +37,31 @@ describe("4.8 다양성 조건", () => {
     expect([...v.values()].flat().filter((x) => x.rule === "DIV-HERO-KINDS")).toHaveLength(1);
     expect(diversityViolations(items, 2).size).toBe(0);
   });
+  it("허용 hero 1종인 후보는 DIV-HERO 면제, 종류 부족은 안 쓴 값이 있는 후보에 구체 힌트(ASM-136)", () => {
+    const blocks = (i: number) => ["hero", `p${i}`, `q${i}`, `r${i}`];
+    const H2 = ["hero.a", "hero.b"];
+    const items = [
+      {
+        index: 0,
+        hero: "hero.a",
+        blocks: blocks(0),
+        allowedHeroes: ["hero.a", "hero.b", "hero.c"],
+      },
+      {
+        index: 1,
+        hero: "hero.b",
+        blocks: blocks(1),
+        allowedHeroes: ["hero.a", "hero.b", "hero.c"],
+      },
+      { index: 2, hero: "hero.a", blocks: blocks(2), allowedHeroes: H2 },
+      { index: 3, hero: "hero.b", blocks: blocks(3), allowedHeroes: H2 },
+      { index: 4, hero: "hero.a", blocks: blocks(4), allowedHeroes: ["hero.a"] },
+      { index: 5, hero: "hero.a", blocks: blocks(5), allowedHeroes: ["hero.a"] },
+    ];
+    const v = diversityViolations(items, 3);
+    expect(v.get(5)).toBeUndefined();
+    expect([...v.keys()]).toEqual([1]);
+    expect(v.get(1)?.[0]?.rule).toBe("DIV-HERO-KINDS");
+    expect(v.get(1)?.[0]?.fix_hint).toContain("hero.c");
+  });
 });

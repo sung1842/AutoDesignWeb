@@ -900,6 +900,7 @@ async function runJob(
             index: i,
             hero: r.sections.find((s) => s.block === "hero")?.variant ?? "",
             blocks: r.sections.map((s) => s.block),
+            allowedHeroes: cands[i]?.spec.layout_constraints.hero_variants ?? [],
           }
         : null;
     const heroAllowed = new Set(VARIANTS.flatMap((v) => specs[v].layout_constraints.hero_variants))

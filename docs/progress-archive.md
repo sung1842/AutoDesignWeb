@@ -324,3 +324,4 @@
 - 2026-12-02 03:35 | M5-09 점진 노출(S5 뒤 확정 변형 즉시 INSERT·n_real 동시 갱신, ASM-128). S05 완료 표시
 - 2026-12-02 03:39 | M5-09 previewUrl 서명 발급·/render preview 호스트(Host 분기, 후보 = design_spec+tokens+tree, ASM-129)
 - 2026-12-02 03:41 | M5-09 S08 큰 미리보기 iframe·뷰포트 토글, dev:stack preview-proxy(:3001→:3000 Host 유지)
+- 2026-12-02 03:47 | M5-05/06b low_score Mock(CF-12 hero.centered+신규 eyebrow, 재호출 유지, 72조합 H<80, ASM-130)

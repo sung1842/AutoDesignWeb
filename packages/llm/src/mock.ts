@@ -410,7 +410,20 @@ function layoutText(c: MockCall, s: Scenario | null): string {
   if (slot === 1 && lc0.hero_variants.length > 1) {
     const h0 = heroFor(spec.layout_constraints.pattern_slots[0] ?? "");
     const h1 = heroFor(patternId);
-    if (h0 === h1)
+    // 잡 hero 종류 ≥ 3(4.8): v_fit은 용도 표준 hero 2종을 쓰므로 v_true 슬롯 1은 표준 밖 hero를 먼저 고른다(ASM-136)
+    const std = new Set(
+      (
+        (data().purposes as { id: string; standardHero?: string[] }[]).find(
+          (p) => p.id === str((spec as unknown as Obj).purpose),
+        )?.standardHero ?? []
+      ).map((h) => (h.startsWith("hero.") ? h : `hero.${h}`)),
+    );
+    const outside =
+      str((spec as unknown as Obj).variant) === "v_true"
+        ? lc0.hero_variants.find((h) => !std.has(h) && h !== h0)
+        : undefined;
+    if (outside && std.has(h1)) pick.hero = outside;
+    else if (h0 === h1)
       pick.hero =
         lc0.hero_variants[(lc0.hero_variants.indexOf(h1) + 1) % lc0.hero_variants.length] ?? h1;
   }
@@ -436,8 +449,10 @@ function layoutText(c: MockCall, s: Scenario | null): string {
       const block = str(sec.block);
       const allowed = block === "hero" ? lc.hero_variants : (lc.allowed_variants[block] ?? []);
       if (allowed.length < MOCK.minChoices) continue;
+      // fix_hint가 허용 값을 직접 가리키면 그 값(실모델처럼 힌트를 따름, ASM-136), 아니면 허용 목록의 다음 값
+      const named = allowed.find((a) => str(v.fix_hint).includes(a));
       const at = allowed.indexOf(str(sec.variant));
-      sec.variant = allowed[(at + 1) % allowed.length];
+      sec.variant = named ?? allowed[(at + 1) % allowed.length];
     }
     // axis_gaps(4.11.2): 레이아웃 영향 축 중 첫 축의 방향으로 효과표 variant를 고른다
     const gap = (Array.isArray(i.axis_gaps) ? (i.axis_gaps as Obj[]) : []).find((g) =>

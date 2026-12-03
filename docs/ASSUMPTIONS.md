@@ -958,3 +958,10 @@
 - 선택: Mock `pickByEffect(sections, lc, axis, dir)` = 허용 목록 중 dir·Δ(axis) 최대(동점 = 현재 값). mixed@2 = hero 외 섹션에 expression −1(hero는 4.8 차이 유지). 수리 호출은 axis_gaps 중 첫 레이아웃 축(expression·density) 방향으로 적용. 워커는 evaluateCandidate의 tasteMatch axisGaps를 후보에 보관해 `{axis, target, actual, hint}`(소수 2자리, hint = axis_hints `<axis>:up|down`)로 보낸다
 - 영향 범위: packages/llm/src/mock.ts(+mock-effects.test), apps/worker/src/quality/evaluate.ts(EvaluateResult.axisGaps), apps/worker/src/jobs/generation.ts
 - 되돌리기 비용: 낮음
+
+## ASM-136 · M5 · gap · 2026-12-03T16:05Z
+- 질문: 4.8 "같은 변형 두 후보 hero 다름"은 그 변형의 hero_variants가 1종이면 충족 불가이고, 잡 단위 조건(hero 종류 ≥ 3)은 어느 후보를 재호출할지·무엇으로 바꿀지 정해지지 않았다. Mock ok는 이 조건을 자주 어겨(v_true·v_fit·v_bal이 용도 표준 hero 2종만 씀) AC-06-56(gen_layout 6)과 어긋났다
+- 근거 탐색: 04장 4.8 다양성 표(종류 조건의 "허용 목록이 3종 미만이면 허용 목록 전체"), 4.2.2 hero_variants(v_fit = 용도 표준 2종), 4.11.2 피드백 예(fix_hint가 구체 값 지목), 09장 9.6.2 ok 보장
+- 선택: ① DIV-HERO는 뒤 후보 허용 hero가 2종 이상일 때만, fix_hint에 다른 허용 값을 적는다 ② DIV-HERO-KINDS 대상 = 뒤쪽부터, 같은 hero를 다른 후보도 쓰고 자기 허용 목록에 아직 안 쓴 값이 있는 후보, fix_hint에 그 값(DIV-HERO 힌트로 생길 값은 미리 셈) ③ Mock 수리는 fix_hint가 허용 값을 지목하면 그 값, 아니면 다음 값 ④ Mock v_true 슬롯 1은 용도 표준 밖 hero를 먼저 고른다(ok 6잡 연속 diversity 0, mixed diversity = 후보 1만)
+- 영향 범위: packages/pipeline/src/diversity.ts(+test), apps/worker/src/jobs/generation.ts(SeqInfo.allowedHeroes), packages/llm/src/mock.ts
+- 되돌리기 비용: 낮음
