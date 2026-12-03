@@ -53,7 +53,7 @@ export function diversityViolations(
     const b = items[v * 2 + 1];
     if (!a || !b) continue;
     // 허용 hero가 1종이면 두 후보가 다를 수 없다(종류 조건의 "허용 목록 전체" 예외와 같은 취지, ASM-136)
-    if (a.hero === b.hero && (b.allowedHeroes?.length ?? 2) >= 2) {
+    if (a.hero === b.hero && (!b.allowedHeroes || b.allowedHeroes.some((h) => h !== a.hero))) {
       const alt =
         b.allowedHeroes?.find((h) => h !== a.hero && !fixTo.has(h)) ??
         b.allowedHeroes?.find((h) => h !== a.hero);
@@ -93,17 +93,18 @@ export function diversityViolations(
   const after = new Set([...kinds, ...fixTo]);
   let need = target - after.size;
   // 바꿔도 종류가 줄지 않는 후보 = 같은 hero를 다른 후보도 쓰는 후보
-  const count = new Map<string, number>();
-  for (const x of ok) count.set(x.hero, (count.get(x.hero) ?? 0) + 1);
+  const flagged = new Set<number>();
+  const shared = (x: SeqInfo): boolean =>
+    ok.some((y) => y.index !== x.index && y.hero === x.hero && !flagged.has(y.index));
   const planned = new Set(after);
   for (const x of [...ok].reverse()) {
     if (need <= 0) break;
-    if (out.has(x.index) || (count.get(x.hero) ?? 0) < 2) continue;
+    if (out.has(x.index) || !shared(x)) continue;
     const unused = x.allowedHeroes?.filter((h) => !planned.has(h));
     if (unused && unused.length === 0) continue;
     const to = unused?.[0];
     if (to) planned.add(to);
-    count.set(x.hero, (count.get(x.hero) ?? 0) - 1);
+    flagged.add(x.index);
     add(x.index, {
       rule: "DIV-HERO-KINDS",
       where: "sections[0]",
