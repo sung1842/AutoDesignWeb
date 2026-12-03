@@ -343,3 +343,13 @@
 - 2026-12-03 20:50 | verify:m4 4차: m0~m4 acceptance BLOCKED만, e2e/m4 quiz 1건 간헐 실패(단독 2회 통과). 5차 필요
 - 2026-12-03 18:45 | verify:m4 3차 fail(AC-07-24 human-lock·AC-03-33 콜드 캐시) → 태그 제거·캐시 데움, 4차 시작
 - 2026-12-03 16:30 | BLK-030 해소(소유자 승인): trace.ts 수정안 반영·human relock·human-lock 태그, IN_PROGRESS
+- 2026-12-04 04:36 | M6-03a select·GET mockup·restore API(server/mockups.ts), versions.test 6/14 녹색
+- 2026-12-04 04:31 | M6-01a1 versions.test WIP(선택·저장·422·복원·게이트 409·AC-06-41, ASM-139)
+- 2026-12-04 04:56 | M6-01a0 EditState·VersionSave·Export 요청 zod(api-contract/edit.ts, 단위 4/4, ASM-138)
+- 2026-12-04 04:40 | M6 계획(9.4.8) 하위 단위 작성, M6 착수(M5 사람 결정 대기)
+- 2026-12-04 04:35 | verify:m5 2차 fail: e2e:m5 7건 G-08(BLK-008)로 사람 결정 전 M5 완료 불가. BLK-008·032·033 재현 줄. 다음 M6
+- 2026-12-04 03:35 | S08 v_fit 설명 {용도 라벨} 빈 값 수정(page가 소유 잡의 project.purpose 조회)
+- 2026-12-04 03:12 | ui E2E flow ①·AC-01-58 ③: 후보 실패 게이트 G-08뿐 → BLK-008 재현 줄. 다음: verify:m5 2차
+- 2026-12-04 02:56 | AC-01-26 원인: 다른 브라우저 임시본·결과 귀속 수단 부재 → BLK-033(needs-human, 보안 모델)
+- 2026-12-04 01:39 | ui E2E 3건 진단 메모(G-08 외 원인), 세션 종료·잠금 해제
+- 2026-12-04 01:32 | BLK-032 등록(cost_ramp H<80 ↔ 4.8 hero 다양성), HUMAN_TODO. 다음: ui E2E 3건 진단 → verify:m5 2차

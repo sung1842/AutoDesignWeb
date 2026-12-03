@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T20:08Z, since: 2026-12-03T22:27Z}
+- lock:
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-04 10:08  # 이 세션 시작(05:08 KST)+5h 추정
-- 마지막 갱신: 2026-12-04 04:58 KST (M6 진행, 잠금 해제)
+- 마지막 갱신: 2026-12-04 07:30 KST (M6 진행, 잠금 해제)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -181,6 +181,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 07:30 | 세션 종료·잠금 해제. 다음: M6-05 화면(S09 편집·S10·S11·S13) → 01d e2e/m6 → 01e test(acc) 잠금 → verify:m6
 - 2026-12-04 07:27 | M6 S14 /pricing 페이크 도어(paywall_view·paywall_interest), next build 통과, ASM-147
 - 2026-12-04 07:10 | M6-04c 채택 후속 API·MeView retest·adoptionFollowup, followup.test 6/6(AC-06-65)
 - 2026-12-04 06:57 | M6-04b 공유 PATCH·DELETE·GET·채택(share)·조회 한도, share.test 7/7, ASM-146
@@ -195,13 +196,3 @@
 - 2026-12-04 04:55 | M6-03d 워커 루프가 pending 버전을 판정(runNextVersionGate)
 - 2026-12-04 04:54 | M6-03c 버전 게이트 잡·내보내기 요청 API, versions.test 13/14(AC-06-41은 G-08 BLK-008)
 - 2026-12-04 04:50 | M6-03b 버전 저장 API(재적용·저장 게이트·멱등·충돌), versions.test 12/14(ASM-140). verify:fast unit:changed 10분 초과 → lint·tsc·관련 단위만
-- 2026-12-04 04:36 | M6-03a select·GET mockup·restore API(server/mockups.ts), versions.test 6/14 녹색
-- 2026-12-04 04:31 | M6-01a1 versions.test WIP(선택·저장·422·복원·게이트 409·AC-06-41, ASM-139)
-- 2026-12-04 04:56 | M6-01a0 EditState·VersionSave·Export 요청 zod(api-contract/edit.ts, 단위 4/4, ASM-138)
-- 2026-12-04 04:40 | M6 계획(9.4.8) 하위 단위 작성, M6 착수(M5 사람 결정 대기)
-- 2026-12-04 04:35 | verify:m5 2차 fail: e2e:m5 7건 G-08(BLK-008)로 사람 결정 전 M5 완료 불가. BLK-008·032·033 재현 줄. 다음 M6
-- 2026-12-04 03:35 | S08 v_fit 설명 {용도 라벨} 빈 값 수정(page가 소유 잡의 project.purpose 조회)
-- 2026-12-04 03:12 | ui E2E flow ①·AC-01-58 ③: 후보 실패 게이트 G-08뿐 → BLK-008 재현 줄. 다음: verify:m5 2차
-- 2026-12-04 02:56 | AC-01-26 원인: 다른 브라우저 임시본·결과 귀속 수단 부재 → BLK-033(needs-human, 보안 모델)
-- 2026-12-04 01:39 | ui E2E 3건 진단 메모(G-08 외 원인), 세션 종료·잠금 해제
-- 2026-12-04 01:32 | BLK-032 등록(cost_ramp H<80 ↔ 4.8 hero 다양성), HUMAN_TODO. 다음: ui E2E 3건 진단 → verify:m5 2차
