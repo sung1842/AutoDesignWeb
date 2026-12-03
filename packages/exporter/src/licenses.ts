@@ -24,7 +24,7 @@ function displayName(a: Asset, used: UsedAssets): string {
 export function licensesMd(assets: readonly Asset[], used: UsedAssets, h: LicensesHeader): string {
   const rows = assets.map(
     (a) =>
-      `| ${a.type} | ${cell(displayName(a, used))} | ${a.version ?? "—"} | ${a.license_spdx} | ${
+      `| ${a.type} | \`${a.asset_id}\` | ${cell(displayName(a, used))} | ${a.version ?? "—"} | ${a.license_spdx} | ${
         a.commercial_use ? "가능" : "불가"
       } | ${cell(a.source_url)} | licenses/${a.license_spdx}.txt |`,
   );
@@ -32,8 +32,8 @@ export function licensesMd(assets: readonly Asset[], used: UsedAssets, h: Licens
     "# Third-party Licenses",
     `<!-- generated: ${h.generatedAt} · mockup ${h.mockupId} v${h.versionNo} · registry ${h.registryVersion} -->`,
     "",
-    "| 구분 | 이름 | 버전 | 라이선스 | 상업 이용 | 출처 | 전문 |",
-    "|---|---|---|---|---|---|---|",
+    "| 구분 | asset_id | 이름 | 버전 | 라이선스 | 상업 이용 | 출처 | 전문 |",
+    "|---|---|---|---|---|---|---|---|",
     ...rows,
     "",
   ].join("\n");

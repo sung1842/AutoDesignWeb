@@ -1007,3 +1007,10 @@
 - 선택: 의존성 없이 node:zlib(deflateRaw·crc32)로 결정적 zip 쓰기·읽기(packages/exporter/src/zip.ts, 경로 정렬·1980-01-01 고정 시각). jszip은 추가하지 않음. 함께: html_zip 조립(buildExport: <style>→styles.css, 자산 상대 경로, Credits 주석, 공통 파일·licenses/, E-01 외부 참조 검사). E-13(zip ≤15MB)은 thresholds 키가 없어 보류(BLK-003류)
 - 영향 범위: packages/exporter/src/{zip,package,licenses}.ts
 - 되돌리기 비용: 낮음(사람이 guard 라이선스 규칙을 고치면 jszip으로 교체 가능)
+
+## ASM-143 · M6 · gap · 2026-12-03T20:30Z
+- 질문: 8.4.4 `used_assets` 매니페스트를 어디에 두나(06장 mockup_versions DDL에 컬럼 없음), LICENSES.md 표에서 asset_id를 어떻게 읽나(AC-08-18), 내보내기 수용 테스트의 게이트 통과 버전은
+- 근거 탐색: 08장 8.4.4·AC-08-18, 06장 mockup_versions·exports DDL·6.4.3 내보내기 잡, 07장 TC-X-05, BLK-008
+- 선택: ① used_assets는 내보내기 잡이 그 버전 컴파일 결과(폰트 계획·data-icon-set·이미지)에서 만들고 저장하지 않는다. temp 폰트는 선언 서체 + 실제 바이트 원본(Noto CJK)을 함께 넣는다 ② LICENSES.md 표에 `asset_id` 열(구분 다음) 추가 ③ html_zip code_libs = [](렌더러 CSS는 tailwind 빌드 산출이 아님), react_zip = next·react·tailwindcss, dtcg_json = 없음 ④ 수용 테스트는 v1 gate_status를 service 연결로 passed로 둔 픽스처(게이트 판정은 versions.test 소관, G-08 BLK-008)와 자산을 뺀 레지스트리 주입으로 AC-08-19 검사
+- 영향 범위: packages/exporter/src/licenses.ts, tests/acceptance/m6/exports.test.ts, apps/worker/src/jobs/export.ts(예정)
+- 되돌리기 비용: 낮음
