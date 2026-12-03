@@ -22,6 +22,7 @@ import {
 } from "../../../lib/editor-state";
 import { previewAction } from "./actions";
 import { ExportModal } from "./export-modal";
+import { ShareModal } from "./share-modal";
 import { backupKey, readBackup, useSave, type SaveStatus } from "./use-save";
 
 const VIEWPORTS = [
@@ -77,6 +78,7 @@ export function Editor({ view }: { view: EditorView }) {
   const [showGate, setShowGate] = useState(false);
   const saveFn = saver.save;
   const preExport = useCallback(() => saveFn("pre_export"), [saveFn]);
+  const preShare = useCallback(() => saveFn("pre_share"), [saveFn]);
   // 모달(?modal=export|share, 1.9·1.10.1)
   const [modal, setModal] = useState<"export" | "share" | null>(null);
   useEffect(() => {
@@ -759,7 +761,12 @@ export function Editor({ view }: { view: EditorView }) {
           {KO["edit.panel"]}
         </button>
       ) : null}
-      <button type="button" className="svc-btn svc-btn--text" data-testid="share">
+      <button
+        type="button"
+        className="svc-btn svc-btn--text"
+        data-testid="share"
+        onClick={() => openModal("share")}
+      >
         {KO["edit.share"]}
       </button>
       {mode !== "touch" ? (
@@ -795,6 +802,14 @@ export function Editor({ view }: { view: EditorView }) {
           setShowGate(true);
         }}
       />
+    ) : modal === "share" ? (
+      <ShareModal
+        mockupId={view.mockupId}
+        save={preShare}
+        settled={saver.settled}
+        versionId={saver.currentVersion}
+        onClose={() => openModal(null)}
+      />
     ) : null;
   if (mode === "touch")
     return (
@@ -811,6 +826,7 @@ export function Editor({ view }: { view: EditorView }) {
             {KO["edit.copyLink"]}
           </button>
         </section>
+        {modalEl}
       </main>
     );
   if (mode === "narrow")

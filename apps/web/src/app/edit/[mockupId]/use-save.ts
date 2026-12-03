@@ -43,6 +43,8 @@ export function useSave(o: {
     o.gateStatus === "failed" ? "failed" : o.gateStatus === "pending" ? "pending" : "passed",
   );
   const [failed, setFailed] = useState<GateItem[]>(o.gateFailed);
+  const statusRef = useRef<SaveStatus>(status);
+  statusRef.current = status;
   const [versionId, setVersionId] = useState(o.versionId);
   const versionRef = useRef(o.versionId);
   const savedKey = useRef(o.savedKey);
@@ -157,5 +159,15 @@ export function useSave(o: {
     tries.current = 0;
     void save("manual");
   }, [save]);
-  return { status, failed, versionId, dirty, save, retry };
+  /** 저장·게이트 판정이 끝날 때까지 기다린다(공유 직전, 1.10.1). */
+  const settled = useCallback(async (): Promise<SaveStatus> => {
+    for (let i = 0; i < POLL_MAX; i += 1) {
+      const s = statusRef.current;
+      if (s !== "saving" && s !== "pending") return s;
+      await new Promise((r) => setTimeout(r, POLL_MS / 2));
+    }
+    return statusRef.current;
+  }, []);
+  const currentVersion = useCallback(() => versionRef.current, []);
+  return { status, failed, versionId, dirty, save, retry, settled, currentVersion };
 }

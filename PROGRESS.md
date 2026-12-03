@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T21:08Z, since: 2026-12-03T21:43Z}
+- lock: {owner: 2026-12-03T21:08Z, since: 2026-12-03T21:51Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-04 11:08  # 이 세션 시작(06:08 KST)+5h 추정
-- 마지막 갱신: 2026-12-04 06:43 KST (M6 진행)
+- 마지막 갱신: 2026-12-04 06:51 KST (M6 진행)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -171,7 +171,7 @@
   - [ ] 02 packages/exporter: [x] a 정적 HTML+CSS zip(buildExport·자체 zip·LICENSES/CREDITS/licenses·README·E-01, 단위 7/7, ASM-142. E-13 크기·S-40 extended 폰트 남음) [x] b DTCG 검사·잎 대조·폰트 라이선스 확장 + 8.6 고지 문구(exporter 단위 5/5) [x] b2 자산 레지스트리 temp(registry.json 226건·licenses/*.txt·assets:registry·assets:verify=temp, 단위 7/7, ASM-141) [x] c React+Tailwind 템플릿(HTML→JSX temp, 섹션 컴포넌트, 1회 npm i·tsc·next build·eslint 오류 0, react 단위 4/4, ASM-145. offline 캐시 빌드는 needs_ci) [~] d LICENSES.md·CREDITS.md·styleguide.html: [x] LICENSES·CREDITS(02a) [x] styleguide E-14(가이드·색·대비·타입·간격·모서리·깊이·시그니처, exports.test 10/10) [ ] d2 컴포넌트 variant×state 샘플
   - [ ] 03 편집 API: [x] a select(v1)·GET mockup·restore(새 버전)·Next 라우트(versions.test 6/14) [x] b 버전 저장(EditState 적용·범위 G-12·토큰 대비·G-01·09·10·13·멱등·VERSION_CONFLICT, versions.test 12/14, ASM-140) [x] c 버전 게이트 잡(version-gate.ts runVersionGateJob)·내보내기 요청 API(409·멱등·GET)·G-12 jsonb 키 순서 무관 비교 → versions.test 13/14(남은 AC-06-41 = G-08 BLK-008) [x] d 워커 루프에 버전 게이트 연결(1초 폴링, 하네스 공유)
   - [x] 04 공유 링크·채택·내보내기 API·이벤트: [x] 내보내기 잡(runExportJob·used_assets·mark_adopted·export_complete/failed·downloadUrl 5분·워커 루프, ASM-144) → exports.test 9/9 [x] 공유 PATCH·DELETE·GET(ASM-146) [x] 채택 후속 API·MeView retest·adoptionFollowup
-  - [ ] 05 화면: [x] a 편집 선택지·미리보기 서버 계산(applyEdit 공용, ASM-148) [x] b 편집 상태 모델(op·undo/redo 50·reset, 순수, ASM-149) [x] c S09 화면(헤더·스타일 탭·더블 버퍼 iframe·뷰포트·좁은 화면·S08 다듬기 버튼) [~] d 섹션·텍스트 탭·오버레이 slotRects(남음: 덱 대안 카드·헤드라인 줄 예산 T-30) [x] e 저장(자동 5s·로컬 백업·상태·충돌·재시도·게이트 실패 목록, use-save.ts) [x] f1 S10 내보내기 모달(e2e export 3/3, AC-01-41·42·56①, fs 서명 다운로드 ASM-151) [ ] f2 S11 공유·S13 /p (AC-01-43) [ ] f3 S12 /me(재검사 배너·채택 후속 시트, AC-01-59) [ ] f4 S08 보정 칩·차이 행(AC-01-54) [ ] f5 J1 이벤트 순서(AC-01-50) (S14 완료)
+  - [ ] 05 화면: [x] a 편집 선택지·미리보기 서버 계산(applyEdit 공용, ASM-148) [x] b 편집 상태 모델(op·undo/redo 50·reset, 순수, ASM-149) [x] c S09 화면(헤더·스타일 탭·더블 버퍼 iframe·뷰포트·좁은 화면·S08 다듬기 버튼) [~] d 섹션·텍스트 탭·오버레이 slotRects(남음: 덱 대안 카드·헤드라인 줄 예산 T-30) [x] e 저장(자동 5s·로컬 백업·상태·충돌·재시도·게이트 실패 목록, use-save.ts) [x] f1 S10 내보내기 모달(e2e export 3/3, AC-01-41·42·56①, fs 서명 다운로드 ASM-151) [x] f2 S11 공유·S13 /p(e2e share 3/3, AC-01-43, ASM-152. 신고 화면 /p/<id>/report 남음) [ ] f3 S12 /me(재검사 배너·채택 후속 시트, AC-01-59) [ ] f4 S08 보정 칩·차이 행(AC-01-54) [ ] f5 J1 이벤트 순서(AC-01-50) (S14 완료)
   - [ ] 06 verify:m6 → m6-done
 - M7 이월: deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
@@ -181,6 +181,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 06:51 | M6-05f2 S11 공유 모달·S13 /p 라우트·share 미리보기, 누락 라우트 2개, e2e share 3/3, ASM-152
 - 2026-12-04 06:43 | M6-05f1 S10 내보내기 모달·fs 서명 다운로드 라우트, e2e/m6/export 3/3, ASM-151
 - 2026-12-04 06:36 | M6-05e 편집 저장(자동·백업·상태·충돌·실패 목록), e2e/m6/edit 6/6(AC-01-53 넘침=푸터 워드마크)
 - 2026-12-04 06:30 | M6-05c S09 화면·S08 다듬기, e2e/m6/edit.spec 4/4(AC-01-33·36·52, TC-D-02), ASM-150
@@ -195,4 +196,3 @@
 - 2026-12-04 05:50 | M6-04a 워커 내보내기 잡·styleguide 1차·mono 대체 Noto Mono(OFL), exports.test 5/9(react 대기)
 - 2026-12-04 05:31 | M6-01b exports.test WIP(3형식·AC-08-18~21·27·00-10), LICENSES.md asset_id 열(ASM-143)
 - 2026-12-04 05:23 | M6-02a html_zip 조립·결정적 zip(node:zlib, jszip은 guard:deps 거부 ASM-142)
-- 2026-12-04 05:17 | M6-02b2 자산 레지스트리 temp 226건·라이선스 전문·assets:verify(temp, exit 2), ASM-141

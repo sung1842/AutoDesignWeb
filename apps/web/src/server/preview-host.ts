@@ -37,6 +37,38 @@ export async function loadCandidate(
   };
 }
 
+/** 공유 링크 → 공유 시점 버전(tokens·layout_tree) + 명세. 비공개·숨김·없음 = null(ASM-152). */
+export async function loadShare(
+  db: DbPort,
+  shareId: string,
+): Promise<{ spec: unknown; tree: unknown } | null> {
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(shareId)) return null;
+  const r = await db.withService((tx) =>
+    q(
+      tx,
+      `select v.tokens, v.layout_tree, v.edit_state, m.variant, j.design_spec
+         from share_links s
+         join mockup_versions v on v.id = s.version_id
+         join mockups m on m.id = s.mockup_id
+         join generation_jobs j on j.id = m.job_id
+        where s.id = $1 and s.target_type = 'mockup' and s.is_public and s.hidden_at is null`,
+      [shareId],
+    ),
+  );
+  const row = r.rows[0];
+  if (!row || !row.layout_tree) return null;
+  const specs = isObj(row.design_spec) ? row.design_spec : {};
+  const base = specs[String(row.variant)];
+  if (!isObj(base)) return null;
+  // 편집 버전의 L2(EditState.l2)를 명세에 겹친다(편집 미리보기·저장 게이트와 같은 입력, R-17)
+  const el2 = (isObj(row.edit_state) && isObj(row.edit_state.l2) ? row.edit_state.l2 : {}) as Obj;
+  const l2 = {
+    ...(isObj(base.l2) ? base.l2 : {}),
+    ...Object.fromEntries(Object.entries(el2).map(([k, v]) => [k, String(v)])),
+  };
+  return { spec: { ...base, l2, tokens: row.tokens }, tree: row.layout_tree };
+}
+
 export interface PreviewHostEnv {
   WEB_ORIGIN: string;
   PREVIEW_ORIGIN: string;
@@ -58,6 +90,7 @@ export async function previewHost(
     env: o.env,
     now: o.now ?? Date.now,
     loadCandidate: (id) => loadCandidate(o.db, id),
+    loadShare: (id) => loadShare(o.db, id),
     data: data(),
     onFonts: (plan) => {
       ensureFonts(plan);

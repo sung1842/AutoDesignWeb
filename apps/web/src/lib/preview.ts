@@ -21,6 +21,8 @@ export interface PreviewDeps {
   };
   now: () => number;
   loadCandidate: (id: string) => Promise<{ ownerId: string; spec: unknown; tree: unknown } | null>;
+  /** 공개 공유 링크(공개·숨김 아님)의 공유 시점 버전. 없으면 404(1.10.2, ASM-152). */
+  loadShare?: (shareId: string) => Promise<{ spec: unknown; tree: unknown } | null>;
   data: unknown;
   /** 컴파일 폰트 계획을 받아 /fonts/ 서브셋을 준비한다(선택, ASM-133). */
   onFonts?: (plan: { faces: readonly FontFaceLike[]; chars: string }) => void;
@@ -62,7 +64,7 @@ function sigOk(
   return timingSafeEqual(want, Buffer.from(sig, "hex"));
 }
 
-/** GET {PREVIEW_ORIGIN}/render/{kind}/{id}?vp&exp&sig. share는 공개 링크 확인(M6)이라 여기서는 candidate·version만. */
+/** GET {PREVIEW_ORIGIN}/render/{kind}/{id}?vp&exp&sig. candidate·share(공개 링크의 공유 시점 버전, M6). */
 export async function handlePreview(req: Request, deps: PreviewDeps): Promise<Response> {
   const url = new URL(req.url);
   // 6.13.1 native 기동 확인(AC-06-59 ⑥): 200 "ok", 미리보기 보안 헤더는 그대로
@@ -78,12 +80,12 @@ export async function handlePreview(req: Request, deps: PreviewDeps): Promise<Re
   const vp = Number(url.searchParams.get("vp"));
   const exp = Number(url.searchParams.get("exp"));
   const sig = url.searchParams.get("sig") ?? "";
-  if (!KINDS.includes(kind) || kind === "share") return deny(404);
+  if (!KINDS.includes(kind) || kind === "version") return deny(404);
   if (!Number.isInteger(vp) || !Number.isInteger(exp)) return deny(403);
   const nowSec = Math.floor(deps.now() / 1000);
   if (exp <= nowSec || exp > nowSec + 15 * 60) return deny(403);
   if (!sigOk(deps.env.PREVIEW_SIGNING_SECRET, kind, id, vp, exp, sig)) return deny(403);
-  const c = await deps.loadCandidate(id);
+  const c = kind === "share" ? await deps.loadShare?.(id) : await deps.loadCandidate(id);
   if (!c) return deny(404);
   const { html, fonts } = compilePage(c.spec, c.tree, deps.data);
   deps.onFonts?.(fonts);

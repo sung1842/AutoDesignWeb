@@ -1070,3 +1070,10 @@
 - 선택: `GET /api/_storage/<bucket>/<path>`가 LOCAL_JWT_SECRET로 서명·만료를 검사하고 객체를 `content-disposition: attachment`·no-store로 준다(APP_ENV=local·STORAGE_DRIVER=fs에서만 Deps.storageSecret 설정). supabase 드라이버는 자체 서명 URL이라 해당 없음(needs_ci)
 - 영향 범위: apps/web/src/server/{api,next}.ts
 - 되돌리기 비용: 낮음
+
+## ASM-152 · M6 · gap · 2026-12-03T23:30Z
+- 질문: S13 `/p/[shareId]`를 어떻게 그리나 — AC-01-43은 404·410 상태 코드를 요구하고(Next 페이지는 410을 못 낸다), 미리보기 호스트는 share 종류를 404로 막고 있었다. S11은 공유 링크 상태(공유 시점 버전 번호)를 어디서 읽나
+- 근거 탐색: 01장 1.10.1·1.10.2, 06장 6.4.3(GET /api/share/:shareId ShareView.mockup.previewUrl), 6.11.4, 08장 8.9.4 배너
+- 선택: ① `/p/[shareId]`는 라우트 핸들러가 스크립트 0 HTML(고정 배너·[신고] 링크·sandbox="" iframe(PREVIEW_ORIGIN 서명 URL)·[데스크톱][모바일] = ?vp 링크·CTA `/?ref=p`·noindex 메타+X-Robots-Tag·CSP frame-src=PREVIEW_ORIGIN)를 200/404/410/429로 돌려주고 `share_page_view`(server)를 남긴다. 문서는 폭 무관 HTML이라 서명 URL은 그대로 두고 iframe 폭만 바꾼다 ② 미리보기 호스트 `render/share/<id>` = 공개·숨김 아님 링크의 공유 시점 버전 tokens·layout_tree + 명세(L2는 edit_state.l2를 겹침) ③ S11 상태는 서버 액션 `shareStateAction`(링크·공개 여부·공유 버전 번호·현재 버전 번호). 처음 켜기 = pre_share 저장 → 게이트 판정 대기 → POST /api/share → PATCH isPublic. 새 링크 = DELETE 후 같은 순서 ④ 신고는 모달 대신 `/p/<id>/report` 링크(신고 화면·Turnstile은 S03 공개 보기와 같은 단위에서 구현, 아직 없음) ⑤ 누락돼 있던 Next 라우트 파일 `/api/share/[shareId]`(GET·PATCH·DELETE)·`/api/mockups/[id]/adoption-followup`(POST) 추가
+- 영향 범위: apps/web/src/app/p/*, apps/web/src/app/edit/[mockupId]/share-modal.tsx, apps/web/src/server/{preview-host,editor}.ts, apps/web/src/lib/preview.ts, apps/web/src/app/api/{share/[shareId],mockups/[id]/adoption-followup}/route.ts
+- 되돌리기 비용: 낮음

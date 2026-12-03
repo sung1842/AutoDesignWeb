@@ -161,3 +161,39 @@ export async function versionStatus(
     return { gateStatus: String(v.gate_status), gateFailed: gateItems(v.gate_report) };
   });
 }
+
+/** S11 공유 설정 상태(소유 시안의 공유 링크·공유 시점 버전 번호). 링크가 없으면 null. */
+export async function shareState(
+  c: Ctx,
+  d: Deps,
+  id: string,
+): Promise<{
+  shareId: string;
+  isPublic: boolean;
+  versionNo: number;
+  currentNo: number;
+  url: string;
+} | null> {
+  const u = await requireUser(c, d);
+  if (!UUID.test(id)) throw new ApiError("NOT_FOUND", "no mockup");
+  return d.db.withService(async (tx) => {
+    const r = await q(
+      tx,
+      `select s.id, s.is_public, v.version_no,
+              (select c.version_no from mockup_versions c where c.id = m.current_version_id) as current_no
+         from share_links s join mockups m on m.id = s.mockup_id
+         left join mockup_versions v on v.id = s.version_id
+        where s.mockup_id = $1 and m.owner_id = $2`,
+      [id, u.id],
+    );
+    const s = r.rows[0];
+    if (!s) return null;
+    return {
+      shareId: String(s.id),
+      isPublic: s.is_public === true,
+      versionNo: Number(s.version_no ?? 0),
+      currentNo: Number(s.current_no ?? 0),
+      url: `${d.webOrigin}/p/${String(s.id)}`,
+    };
+  });
+}
