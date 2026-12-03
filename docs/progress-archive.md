@@ -326,3 +326,4 @@
 - 2026-12-02 03:41 | M5-09 S08 큰 미리보기 iframe·뷰포트 토글, dev:stack preview-proxy(:3001→:3000 Host 유지)
 - 2026-12-02 03:47 | M5-05/06b low_score Mock(CF-12 hero.centered+신규 eyebrow, 재호출 유지, 72조합 H<80, ASM-130)
 - 2026-12-02 03:54 | M5-06b 카피 패치(위반 덱 옵션만 교체→다른 index→템플릿, 재검사, ASM-131)
+- 2026-12-02 03:54 | BLK-028 등록: 4.11.2 warn>2 수정 대상 ↔ TC-R-15 repair_quality 정확히 1(mixed 후보 4)

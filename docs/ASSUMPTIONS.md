@@ -965,3 +965,10 @@
 - 선택: ① DIV-HERO는 뒤 후보 허용 hero가 2종 이상일 때만, fix_hint에 다른 허용 값을 적는다 ② DIV-HERO-KINDS 대상 = 뒤쪽부터, 같은 hero를 다른 후보도 쓰고 자기 허용 목록에 아직 안 쓴 값이 있는 후보, fix_hint에 그 값(DIV-HERO 힌트로 생길 값은 미리 셈) ③ Mock 수리는 fix_hint가 허용 값을 지목하면 그 값, 아니면 다음 값 ④ Mock v_true 슬롯 1은 용도 표준 밖 hero를 먼저 고른다(ok 6잡 연속 diversity 0, mixed diversity = 후보 1만)
 - 영향 범위: packages/pipeline/src/diversity.ts(+test), apps/worker/src/jobs/generation.ts(SeqInfo.allowedHeroes), packages/llm/src/mock.ts
 - 되돌리기 비용: 낮음
+
+## ASM-137 · M5 · gap · 2026-12-03T16:45Z
+- 질문: 워커가 S7 비전 채점을 수정 루프·노출 뒤에 두어, 06장 6.9.4 ⑦ cost_ramp 기대 순서(judge_vision 6 skip_vision → repair ok → repair skip_repair)와 어긋난다. 비전 채점과 수정 루프의 선후가 4.1 표에 명시되지 않았다
+- 근거 탐색: 04장 4.1 phase 순서(`scoring`(H·TM·가드·S7) → `repairing`(S6)), 4.17 시간표(S7 병렬·기록 전용), 06장 6.2.3 시퀀스, AC-06-61, ASM-128(점진 노출)
+- 선택: 수정 대상 계산·수정 없는 변형 점진 노출 뒤, 수정 호출 전에 S7을 순차 실행(수리 전 후보 쌍 기준). 예산 생략 순서가 결정론이 되도록 병렬로 돌리지 않는다. 비전은 기록 전용이라 선택·노출 결과는 그대로
+- 영향 범위: apps/worker/src/jobs/generation.ts
+- 되돌리기 비용: 낮음

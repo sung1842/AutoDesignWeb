@@ -1,7 +1,7 @@
 // 04장 4.1 생성 잡 S1~S9(Mock·live 공통 오케스트레이션, ASM-109). M5-06a 범위:
 //   S1 명세 ×3 → S2 카피 1 + 레이아웃 6(스키마 수리 1회) → S3 확정 트리 → S4 컴파일 → S5 평가(evaluateCandidate)
-//   → S7 비전 채점(기록 전용) → S8 선택·폴백 → S9 저장, R-15 종료 상태.
-// 미구현(M5-06b): 카피 패치(repair_quality)·효과표. 취소 신호·180s 강제 종료는 runJob(ASM-126).
+//   → S7 비전 채점(기록 전용) → S6 수정 루프 → S8 선택·폴백 → S9 저장, R-15 종료 상태(phase 순서 4.1, ASM-137).
+// 취소 신호·180s 강제 종료는 runJob(ASM-126).
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -1072,6 +1072,26 @@ async function runJob(
       .slice(0, REPAIR.maxCallsPerJob);
     const pendingRepair = new Set(targets.map((t) => t.c.variant));
     for (const v of VARIANTS) if (!pendingRepair.has(v)) await exposeReal(v);
+    // S7 비전 채점(기록 전용, 변형 내 쌍 × 위치 교환 2회). 04장 4.1 phase 순서(scoring → repairing)대로 수정 루프 전에
+    // 순차로 둔다: 예산 생략 순서가 judge_vision → repair_quality로 결정론(06장 6.9.4 ⑦ cost_ramp, ASM-137)
+    for (const v of VARIANTS) {
+      const pair = cands.filter((c) => c.variant === v && c.valid);
+      if (pair.length < 2) continue;
+      const [a, b] = [pair[0], pair[1]];
+      if (!a || !b) continue;
+      for (const [p1, p2] of [
+        [a, b],
+        [b, a],
+      ] as const)
+        await callLlm(x, {
+          role: "judge_vision",
+          candidateIndex: p1.slot,
+          candidateId: p1.id,
+          callKind: "initial",
+          input: { candidates: [{ id: p1.id }, { id: p2.id }] },
+        });
+    }
+
     if (targets.length) await setJob(d.db, jobId, { phase: "repairing", repair_rounds: 1 });
     for (const { c: old, i } of targets) {
       const r = old.cols?.quality_report;
@@ -1126,25 +1146,6 @@ async function runJob(
 
     if (canceled()) return { status: "canceled" };
     for (const v of VARIANTS) await exposeReal(v);
-    // S7 비전 채점(기록 전용, 변형 내 쌍 × 위치 교환 2회)
-    for (const v of VARIANTS) {
-      const pair = cands.filter((c) => c.variant === v && c.valid);
-      if (pair.length < 2) continue;
-      const [a, b] = [pair[0], pair[1]];
-      if (!a || !b) continue;
-      for (const [p1, p2] of [
-        [a, b],
-        [b, a],
-      ] as const)
-        await callLlm(x, {
-          role: "judge_vision",
-          candidateIndex: p1.slot,
-          candidateId: p1.id,
-          callKind: "initial",
-          input: { candidates: [{ id: p1.id }, { id: p2.id }] },
-        });
-    }
-
     // S8 선택·폴백
     if (canceled()) return { status: "canceled" };
     await setJob(d.db, jobId, { phase: "selecting", progress_pct: 85 });
