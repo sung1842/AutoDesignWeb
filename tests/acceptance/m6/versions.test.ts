@@ -283,15 +283,20 @@ describe("버전 게이트와 내보내기(AC-04-35·AC-06-41)", () => {
     expect(lat[Math.ceil(lat.length * 0.95) - 1]).toBeLessThanOrEqual(
       thresholdNumber("perf.versionGateP95Sec"),
     );
-    // 넘침 픽스처: hero 헤드라인(maxLength 24)을 끊김 없는 라틴 단어 24자로 채운다(G-04·G-05, ASM-139)
+    // 넘침 픽스처(ASM-150): 줄바꿈 없는 푸터 워드마크 = 브랜드명 + 끊김 없는 라틴 40자 → 375 가로 넘침(G-04)
     const vs = await versions(id);
     const last = vs[vs.length - 1] ?? {};
-    const tree = last.layout_tree as { sections: { id: string; block: string }[] };
-    const hero = tree.sections.find((s) => s.block === "hero") ?? tree.sections[0];
+    const tree = last.layout_tree as {
+      footer: { slots: { wordmark: { copy: { text: string } } } };
+    };
     const r = await save(id, {
       baseVersionId: last.id,
       trigger: "manual",
-      editState: { texts: { [`slots.${hero?.id}.headline`]: "W".repeat(24) } },
+      editState: {
+        texts: {
+          "slots.footer.wordmark": `${tree.footer.slots.wordmark.copy.text}${"W".repeat(40)}`,
+        },
+      },
     });
     expect(r.status, JSON.stringify(r.body)).toBe(201);
     await worker.runVersionGateJob({ db: P.db }, String(r.body.versionId));
@@ -299,6 +304,10 @@ describe("버전 게이트와 내보내기(AC-04-35·AC-06-41)", () => {
       r.body.versionId,
     ]);
     expect(g[0]?.gate_status).toBe("failed");
+    const rep = await P.rows("select gate_report from mockup_versions where id = $1", [
+      r.body.versionId,
+    ]);
+    expect((rep[0]?.gate_report as { failed: string[] }).failed).toContain("GATE_FAILED:G-04");
     const e = await P.call(
       jar,
       "POST",
