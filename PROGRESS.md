@@ -82,7 +82,7 @@
 | M3 | done | 2026-11-26T07:41Z | 2026-11-26T16:07Z | m3-done | pass_blocked | 9 | 13 |
 | M4 | done | 2026-11-26T16:08Z | 2026-12-03T12:33Z | m4-done | pass_blocked | – | – |
 | M5 | blocked | 2026-12-03T12:33Z | – | – | fail(2차) | BLK-008·027·032·033 | – |
-| M6 | todo | – | – | – | – | – | – |
+| M6 | in_progress | 2026-12-03T19:40Z | – | – | – | – | – |
 | M7 | todo | – | – | – | – | – | – |
 | M8 | todo | – | – | – | – | – | – |
 상태 ∈ todo | in_progress | blocked | done | halted
@@ -166,6 +166,13 @@
   - [~] 08 생성 API·폴링·이벤트: [x] a projects·generations·GET 폴링·ETag·멱등·attestation·retention brief_drafts [~] b [x] MockupCard 채우기 [x] cancel·generate_request 이벤트(기존) [x] GET /api/projects(:id)(ASM-123, tests/web 1/1) [x] DELETE /api/projects/:id(행만, 진행 중 409, 객체 삭제는 M7 deleteOwnedRenders, ASM-124)
   - [~] 09 화면: [x] S04·S05·S06·S07·S08 1차(서버 액션·검증 공유·자동 제출·폴링·취소 시트·카드), next build 통과 [x] 점진 노출(변형 확정 즉시 mockups·n_real, ASM-128)·[x] 미리보기 URL 발급·preview 호스트 라우트(ASM-129) [x] 3001 기동(dev:stack preview-proxy, Host 유지) [x] S08 큰 미리보기 iframe(sandbox=""·뷰포트 토글·전체 화면) [x] preview /assets·/fonts 서빙(서브셋 렌더 시 생성)·next build 확인(ASM-133) [ ] S08 선택(M6 연결)·Google 버튼(supabase needs_ci)
   - [ ] 10 verify:m5 → m5-done: 다음 단위 = [x] e ui E2E 3건 진단([x] flow ①·AC-01-58 ③ = G-08(BLK-008 재현 줄, 다른 게이트 통과) [x] AC-01-26 → BLK-033(다른 브라우저 귀속 근거, needs-human) G-08 임시 통과에서도 실패: flow ① 카드 data-ready 0/3(30s), screens AC-01-26 다른 브라우저 복원 뒤 /brief?autosubmit=1에서 /g 이동 안 함, AC-01-58 ③ photoSubstituted 표시, cost_ramp ②는 BLK-032. 워커가 e2e에서 패치를 썼는지부터 확인) → [x] verify:m5 2차(956dc35, 2.6h, reports/verify-m5-2.json) fail: 비BLK = AC-03-33(콜드 폰트 캐시, 환경)·e2e:m4 quiz 간헐 1·e2e:m5 7(전부 G-08·BLK-032·033, e2e 단계는 BLK 대조 없음)·AC-08-39(BLK-027 needs-human). 나머지 m5 실패는 BLK-008·032·033 재현 줄로 매핑 → M5는 사람 결정(BLK-008 axe-core 허용) 전까지 완료 불가. 다음: M6 계획(9.4.8) 후 착수, M5는 BLK 해소 시 verify:m5 3차. [x] 1차(20df52e, 104분, reports/verify-m5-1.json) fail: m4 AC-06-46 1건(단독 통과, 간헐), m5 비BLK 19건(pipeline 8·scenarios 8·ui 3). 대부분 G-08 axe 미실행(BLK-008)으로 노출 0 추정 → [x] 진단(G-08 임시 통과, 워크트리 전용·되돌림): pipeline+scenarios 17 fail 중 10건 = G-08(BLK-008), 남은 7건 = 실제: [x] a ok에 gen_layout 7(DIV-HERO-KINDS diversity)·mixed diversity [1,5] → hero 종류 대상·힌트·Mock v_true 표준 밖 hero(ASM-136; AC-09-07 재확인 필요) [x] b(BLK-032) cost_ramp 순서(6≠8)·usage_overrun partial·거부 집합. 메모: Mock에 cost_ramp 트리 변경 없음(후보 2~5 H<80 미구현). lowScoreTree를 그대로 쓰면 ① hero.centered 동일 → DIV-HERO diversity 2회가 예산 소모 ② v_fit 허용 밖이면 G-01 ③ CF-12는 gen_copy eyebrow도 필요(ASM-130) → H 100 유지. → [x] S7을 수정 루프 앞으로(ASM-137). [x] 남은 것 → BLK-032(locked-conflict, HUMAN_TODO): Mock cost_ramp 후보 2~5 H<80. 같은 변형 쌍이 둘 다 hero.centered(CF-12)면 DIV-HERO diversity 호출(예산 0.03씩)이 생겨 순서가 깨진다 → 쌍의 둘째 후보를 H<80으로 만들 다른 수단 또는 4.8 해석 결정 필요 [x] 재진단(07e22cf, G-08 임시 통과): pipeline+scenarios 실패 3건뿐 = TC-R-15·AC-09-07(mixed, BLK-018·028, AC-09-07 재현 줄 추가)·cost_ramp. AC-06-56·usage_overrun·AC-06-40 녹색. [x] c slow aborted 0(AC-06-40): G-08 임시 통과로 단독 실행하면 통과(judge_vision 3번째에서 SLO_ABORT), 전체 순서 실행에서만 잡 56s 종료 → 앞 시나리오가 남긴 상태(플래그·예산) 의심, 확인 필요 [x] d BLOCKED.md BLK-008 재현 줄에 G-08 원인 10건 추가(ui E2E 3건은 미진단)
+- M6 계획(9.4.8, AC: 00-09·10, 01-35~43·50·52~54·56·59, 04-31~35, 06-27·41·42·48·65, 08-17~23·27·28. M5는 BLK-008 등 사람 결정 대기, 9.5.3 독립 작업):
+  - [ ] 01 M6 수용 테스트(tests/acceptance/m6, AD-031): [ ] a 편집·버전(저장 재검증 422·append-only·복원=새 버전) [ ] b 내보내기 3종(HTML zip 오프라인·React zip offline 빌드·DTCG)·LICENSES/CREDITS/styleguide [ ] c 공유·채택(mark_adopted 1회)·후속 시트·페이크 도어 [ ] d e2e/m6 스펙·ui 브리지 [ ] e test(acc) 단일 커밋·자체 잠금
+  - [ ] 02 packages/exporter: [ ] a 정적 HTML+CSS zip [ ] b DTCG JSON [ ] c React+Tailwind 템플릿·offline 설치(허용 목록 확인) [ ] d LICENSES.md·CREDITS.md·styleguide.html
+  - [ ] 03 편집 API: 버전 저장(서버 재검증)·목록·복원
+  - [ ] 04 공유 링크·채택·내보내기 API·이벤트
+  - [ ] 05 화면: S09 편집(스텝·후보 카드·즉시 미리보기)·내보내기·S14 /pricing·재검사 배너·채택 후속 시트
+  - [ ] 06 verify:m6 → m6-done
 - M7 이월: deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
 - [x] M0 [x] M1 [x] M2 [x] M3 [x] M4 [ ] M5 [ ] M6 [ ] M7 [ ] M8
@@ -174,6 +181,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 04:40 | M6 계획(9.4.8) 하위 단위 작성, M6 착수(M5 사람 결정 대기)
 - 2026-12-04 04:35 | verify:m5 2차 fail: e2e:m5 7건 G-08(BLK-008)로 사람 결정 전 M5 완료 불가. BLK-008·032·033 재현 줄. 다음 M6
 - 2026-12-04 03:35 | S08 v_fit 설명 {용도 라벨} 빈 값 수정(page가 소유 잡의 project.purpose 조회)
 - 2026-12-04 03:12 | ui E2E flow ①·AC-01-58 ③: 후보 실패 게이트 G-08뿐 → BLK-008 재현 줄. 다음: verify:m5 2차
