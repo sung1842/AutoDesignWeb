@@ -318,3 +318,4 @@
 - 2026-11-27 12:08 | 잠금 회수(이전 23:52Z, 3h+). 새 컨테이너 복원(unshallow·태그·install·PG·seed·survey:build)
 - 2026-12-02 03:24 | M5-05 프롬프트 프런트매터·renderPrompt·prompts.lock·llm:check 대조(ASM-125). verify:m4 2차 백그라운드
 - 2026-12-02 03:21 | M5-08b DELETE /api/projects/:id(cascade·진행 중 409, 객체 삭제 M7 이월, ASM-124)
+- 2026-12-02 03:27 | M5-07c 워커 취소 신호(폴링 1s)·killAtSec 강제 종료·GEN_TIMEOUT(ASM-126)
