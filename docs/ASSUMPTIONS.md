@@ -972,3 +972,10 @@
 - 선택: 수정 대상 계산·수정 없는 변형 점진 노출 뒤, 수정 호출 전에 S7을 순차 실행(수리 전 후보 쌍 기준). 예산 생략 순서가 결정론이 되도록 병렬로 돌리지 않는다. 비전은 기록 전용이라 선택·노출 결과는 그대로
 - 영향 범위: apps/worker/src/jobs/generation.ts
 - 되돌리기 비용: 낮음
+
+## ASM-138 · M6 · gap · 2026-12-03T19:55Z
+- 질문: 01장 1.8.6은 EditState를 "스텝 위치·후보 선택·섹션 순서/숨김·텍스트 수정 + ops"로만 적고 필드 모양이 없다(06장 6.2 zod 원본이라고만 함)
+- 근거 탐색: 01장 1.8.6 EditOp, 04장 4.15.1 컨트롤 범위·반영 경로, 4.15.3, 06장 mockup_versions·6.4.3 버전 라우트, AC-04-31
+- 선택: `{l2: 4.15.1 L2 경로 6개 → enum·ID·정수(scale_ratio는 문자열 enum), sections: {order, hidden, variants}, texts·images: 'slots.<섹션>.<슬롯>[.<i>]' → 값, ops ≤ 50}`. v1 대비 적용값만 담고 비면 v1 그대로. trigger → change_source 매핑(autosave→edit_autosave 등)
+- 영향 범위: packages/api-contract/src/edit.ts(+test), M6 버전 API·편집 화면·수용 테스트
+- 되돌리기 비용: 중간(저장된 edit_state 모양)

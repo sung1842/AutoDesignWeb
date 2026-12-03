@@ -8,3 +8,4 @@ export * from "./account.js";
 export * from "./brand.js";
 export * from "./generation.js";
 export * from "./share.js";
+export * from "./edit.js";
