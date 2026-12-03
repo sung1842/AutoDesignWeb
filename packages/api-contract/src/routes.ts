@@ -7,6 +7,9 @@ import {
   ShareCreateReqSchema,
   ShareCreateResSchema,
   ShareReportReqSchema,
+  ShareToggleReqSchema,
+  ShareToggleResSchema,
+  ShareViewSchema,
 } from "./share.js";
 import {
   AnchorOverrideReqSchema,
@@ -78,9 +81,13 @@ export const ROUTES: Record<string, RouteContract> = {
   "POST /api/mockup-versions/:id/exports": { milestone: "M6" },
   "GET /api/exports/:id": { milestone: "M6" },
   "POST /api/share": { milestone: "M6", req: ShareCreateReqSchema, res: ShareCreateResSchema },
-  "PATCH /api/share/:shareId": { milestone: "M6" },
-  "DELETE /api/share/:shareId": { milestone: "M6" },
-  "GET /api/share/:shareId": { milestone: "M6" },
+  "PATCH /api/share/:shareId": {
+    milestone: "M6",
+    req: ShareToggleReqSchema,
+    res: ShareToggleResSchema,
+  },
+  "DELETE /api/share/:shareId": { milestone: "M6", res: NoContent },
+  "GET /api/share/:shareId": { milestone: "M6", res: ShareViewSchema },
   "POST /api/share/:shareId/report": { milestone: "M7", req: ShareReportReqSchema, res: NoContent },
   "POST /api/support": { milestone: "M7" },
   "POST /api/rights-requests": {

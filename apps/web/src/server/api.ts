@@ -1,5 +1,12 @@
 // API 진입점(ASM-095 ①): Next 라우트 파일은 handle(req, deps)에 위임만 한다. 표준 Fetch Request/Response.
-import { createRightsRequest, createShare, reportShare } from "./share";
+import {
+  createRightsRequest,
+  createShare,
+  deleteShare,
+  getShare,
+  reportShare,
+  toggleShare,
+} from "./share";
 import {
   AnchorOverrideReqSchema,
   RatingReqSchema,
@@ -159,6 +166,24 @@ const R: [string, RegExp, Route][] = [
       const r = await createShare(c, d, await readJson(c));
       return json(c, r.status, r.body);
     },
+  ],
+  [
+    "PATCH",
+    /^\/api\/share\/([^/]+)$/,
+    async (c, d, m) => json(c, 200, await toggleShare(c, d, m[1] ?? "", await readJson(c))),
+  ],
+  [
+    "DELETE",
+    /^\/api\/share\/([^/]+)$/,
+    async (c, d, m) => {
+      await deleteShare(c, d, m[1] ?? "");
+      return noContent(c);
+    },
+  ],
+  [
+    "GET",
+    /^\/api\/share\/([^/]+)$/,
+    async (c, d, m) => json(c, 200, await getShare(c, d, m[1] ?? "")),
   ],
   [
     "POST",

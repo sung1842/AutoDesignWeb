@@ -14,6 +14,21 @@ export const ShareCreateResSchema = z.object({
   isPublic: z.boolean(),
 });
 
+/** PATCH /api/share/:shareId(M6). */
+export const ShareToggleReqSchema = z.object({ isPublic: z.boolean() }).strict();
+export const ShareToggleResSchema = z.object({
+  shareId: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
+  isPublic: z.boolean(),
+});
+/** GET /api/share/:shareId ShareView(06장 6.4.3, 01장 D-0113 ④). result 부분집합은 /r 화면 단위에서 채운다. */
+export const ShareViewSchema = z.object({
+  targetType: z.enum(["result", "mockup"]),
+  isOwner: z.boolean(),
+  surveyId: z.string().uuid().optional(),
+  result: z.record(z.string(), z.unknown()).optional(),
+  mockup: z.object({ previewUrl: z.string(), variant: z.string(), banner: z.string() }).optional(),
+});
+
 export const REPORT_REASONS = [
   "impersonation",
   "phishing",

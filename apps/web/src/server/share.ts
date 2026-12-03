@@ -7,11 +7,16 @@ import {
   RightsRequestReqSchema,
   ShareCreateReqSchema,
   ShareReportReqSchema,
+  ShareToggleReqSchema,
 } from "@tastefit/api-contract";
-import { q } from "@tastefit/db";
+import { q, type Tx } from "@tastefit/db";
+import { signedPreviewUrl } from "../lib/preview-sign";
 import type { Deps } from "./api";
 import { requireUser } from "./auth";
+import { serverEvent } from "./events";
 import { ApiError, ensureAnon, parsed, type Ctx } from "./http";
+import { QUOTA_DEFAULTS, rateLimit } from "./quota";
+import { currentSeason } from "./survey";
 
 /** 08장 8.1.6 처리 기한(시간). optout·copyright·trademark = 7일, privacy = 10일, abuse = 24시간. */
 const DUE_HOURS: Record<string, number> = {
@@ -218,4 +223,137 @@ export async function createRightsRequest(
     ),
   );
   return { requestId: String(r.rows[0]?.id), dueAt: due.toISOString() };
+}
+
+const SHARE_ID = /^[A-Za-z0-9_-]{22}$/;
+/** 08장 8.9.4 시안 공유 프레임 상단 고정 배너 문구. */
+export const SHARE_BANNER_KO = "취향핏에서 AI로 만든 시안 미리보기입니다. 실제 서비스가 아닙니다.";
+
+async function ownedShare(tx: Tx, shareId: string, userId: string) {
+  if (!SHARE_ID.test(shareId)) throw new ApiError("NOT_FOUND", "no share");
+  const s = (
+    await q(
+      tx,
+      `select s.id, s.target_type, s.mockup_id, s.result_id, s.is_public, m.variant, m.is_fallback
+         from share_links s left join mockups m on m.id = s.mockup_id
+        where s.id = $1 and s.owner_user_id = $2`,
+      [shareId, userId],
+    )
+  ).rows[0];
+  if (!s) throw new ApiError("NOT_FOUND", "no share");
+  return s;
+}
+
+/**
+ * PATCH /api/share/:shareId {isPublic}: 소유자만. 상태가 바뀌면 share_link_enable|disable(00장 8.3),
+ * 시안 공개 전환이면 mark_adopted(…,'share') 조건부 UPDATE가 1행일 때만 mockup_adopted(6.3.4, AC-00-10).
+ */
+export async function toggleShare(
+  c: Ctx,
+  d: Deps,
+  shareId: string,
+  body: unknown,
+): Promise<{ shareId: string; isPublic: boolean }> {
+  const u = await requireUser(c, d);
+  const b = parsed(ShareToggleReqSchema.safeParse(body));
+  const anon = ensureAnon(c);
+  return d.db.withService(async (tx) => {
+    const s = await ownedShare(tx, shareId, u.id);
+    if ((s.is_public === true) !== b.isPublic) {
+      await q(tx, "update share_links set is_public = $2 where id = $1", [shareId, b.isPublic]);
+      const tv = await currentSeason(tx);
+      const targetId = String(s.target_type === "mockup" ? s.mockup_id : s.result_id);
+      await serverEvent(tx, {
+        name: b.isPublic ? "share_link_enable" : "share_link_disable",
+        anonId: anon,
+        userId: u.id,
+        tv,
+        props: { target_type: String(s.target_type), target_id: targetId, share_id: shareId },
+      });
+      if (b.isPublic && s.target_type === "mockup") {
+        const a = await q(
+          tx,
+          "update mockups set adopted_at = now(), adopted_via = 'share' where id = $1 and adopted_at is null returning id",
+          [targetId],
+        );
+        if (a.rows[0])
+          await serverEvent(tx, {
+            name: "mockup_adopted",
+            anonId: anon,
+            userId: u.id,
+            tv,
+            props: {
+              mockup_id: targetId,
+              via: "share",
+              is_fallback: s.is_fallback === true,
+              variant: String(s.variant),
+            },
+          });
+      }
+    }
+    return { shareId, isPublic: b.isPublic };
+  });
+}
+
+/** DELETE /api/share/:shareId: 소유자만, 이후 /r·/p·GET 404. */
+export async function deleteShare(c: Ctx, d: Deps, shareId: string): Promise<void> {
+  const u = await requireUser(c, d);
+  await d.db.withService(async (tx) => {
+    await ownedShare(tx, shareId, u.id);
+    await q(tx, "delete from share_links where id = $1", [shareId]);
+  });
+}
+
+/**
+ * GET /api/share/:shareId → ShareView. IP당 분당 한도(6.10.1 `view:min:ip`) 초과 429, 없음·비공개(비소유자) 404,
+ * 숨김 410 SHARE_HIDDEN. 결과 공유의 공개용 ResultView 부분집합은 /r 화면 단위에서 채운다(ASM-146).
+ */
+export async function getShare(c: Ctx, d: Deps, shareId: string): Promise<Record<string, unknown>> {
+  const now = d.now?.() ?? new Date();
+  const viewer = c.session ? await requireUser(c, d).catch(() => null) : null;
+  // 카운트는 별도 트랜잭션: 404·410으로 끝나는 조회도 한도에 센다(롤백되면 열거 방어가 안 된다)
+  await d.db.withService((tx) =>
+    rateLimit(tx, `view:min:ip:${ipHmac(c)}`, 60, QUOTA_DEFAULTS.shareViewPerMinIp, now),
+  );
+  if (!SHARE_ID.test(shareId)) throw new ApiError("NOT_FOUND", "no share");
+  return d.db.withService(async (tx) => {
+    const s = (
+      await q(
+        tx,
+        `select s.id, s.target_type, s.mockup_id, s.version_id, s.result_id, s.owner_user_id, s.is_public, s.hidden_at,
+                m.variant, r.session_id
+           from share_links s
+           left join mockups m on m.id = s.mockup_id
+           left join diagnosis_results r on r.id = s.result_id
+          where s.id = $1`,
+        [shareId],
+      )
+    ).rows[0];
+    if (!s) throw new ApiError("NOT_FOUND", "no share");
+    if (s.hidden_at) throw new ApiError("SHARE_HIDDEN", "share hidden");
+    const isOwner = !!viewer && viewer.id === s.owner_user_id;
+    if (s.is_public !== true && !isOwner) throw new ApiError("NOT_FOUND", "no share");
+    if (s.target_type === "mockup")
+      return {
+        targetType: "mockup",
+        isOwner,
+        mockup: {
+          previewUrl: d.preview
+            ? signedPreviewUrl(
+                { origin: d.preview.origin, secret: d.preview.secret, now: () => now.getTime() },
+                "share",
+                shareId,
+                1280,
+              )
+            : "",
+          variant: String(s.variant),
+          banner: SHARE_BANNER_KO,
+        },
+      };
+    return {
+      targetType: "result",
+      isOwner,
+      ...(isOwner && s.session_id ? { surveyId: String(s.session_id) } : {}),
+    };
+  });
 }

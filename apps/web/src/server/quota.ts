@@ -14,6 +14,8 @@ export const QUOTA_DEFAULTS = {
   dailyBudgetUsd: 10,
   monthlyBudgetUsd: 150,
   userDailyCostCapUsd: 1.5,
+  /** 6.10.1 공유 페이지 조회 `view:min:ip:<hmac>` 분당 한도. */
+  shareViewPerMinIp: 120,
 } as const;
 const KST_MS = 9 * 3_600_000;
 

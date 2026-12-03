@@ -1028,3 +1028,10 @@
 - 선택: temp로 컴파일러 HTML을 JSX로 옮긴다(packages/exporter/src/react.ts: 속성명 변환·숫자 속성·중괄호 이스케이프·textarea defaultValue). `<section data-block data-variant>`마다 `components/sections/<Block><Variant>.tsx`(같은 이름은 번호), 나머지 골격은 app/page.tsx, html 속성·metadata.generator는 app/layout.tsx, CSS는 globals.css(`@import "tailwindcss"` + theme.css + 컴파일 CSS), 자산은 public/{fonts,images}. 템플릿 고정 파일은 packages/exporter/templates/react-tailwind(next 16.4.6·react 19.3.1·tailwindcss 4.3.5 고정, 빌드 도구 typescript·@types·eslint·eslint-config-next는 devDependencies). 2026-12-04 이 환경(npm 레지스트리 접속)에서 1회 `npm i && tsc --noEmit && next build && eslint .` 오류 0 확인(경고: no-img-element 4). 오프라인 캐시 빌드·픽셀 비교(E-02·E-08)는 야간 CI(needs_ci)
 - 영향 범위: packages/exporter/{src/react.ts,templates/react-tailwind/}
 - 되돌리기 비용: 중간(사람 TSX 판이 들어오면 react.ts를 그 판 조립으로 교체)
+
+## ASM-146 · M6 · gap · 2026-12-03T21:55Z
+- 질문: 공유 PATCH·DELETE·GET(06장 6.4.3)의 세부 — 레이트리밋 카운트 시점, ShareView 결과 부분집합, 배너 값
+- 근거 탐색: 06장 6.4.3 공유 라우트·6.10.1(`view:min:ip:<hmac>` 120회/분)·AC-06-27, 08장 8.9.4 배너 문구, 00장 8.3 share_link_enable/disable·mockup_adopted
+- 선택: ① 조회 한도는 별도 트랜잭션으로 먼저 센다(404·410 응답도 카운트, 롤백 방지) — 한도값은 quota.ts QUOTA_DEFAULTS.shareViewPerMinIp(6.10.1 표) ② 비공개 링크는 소유자 아닌 조회에 404(존재 은닉) ③ mockup ShareView = {previewUrl(서명 kind 'share', 미설정 시 ""), variant, banner(8.9.4 문구)} ④ result ShareView는 targetType·isOwner·surveyId(소유자)만, 공개용 ResultView 부분집합은 /r 화면 단위(BLK-023 관련)에서 채운다 ⑤ PATCH는 상태가 바뀔 때만 이벤트, 시안 공개 전환은 mark_adopted(share) 조건부 UPDATE
+- 영향 범위: apps/web/src/server/{share,api,quota}.ts, packages/api-contract/src/{share,routes}.ts
+- 되돌리기 비용: 낮음
