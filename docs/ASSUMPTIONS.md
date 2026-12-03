@@ -1049,3 +1049,10 @@
 - 선택: ① 적용·판정 로직을 `server/edit.ts applyEdit` 하나로 모아 저장 게이트와 미리보기가 같은 함수를 쓴다(R-17 "같은 규칙" 보장) ② 미리보기는 `/edit/[mockupId]` 서버 액션이 applyEdit → compilePage → CSP meta(editCsp) → 조화 점수를 돌려주고, 브라우저는 srcdoc만 교체(postMessage 0, sandbox="", 스크립트 0 유지). LLM 호출 0. 서버 계산 p95는 단위 테스트에서 100ms 미만 확인, 최종 기준은 AC-01-36 e2e ③ 선택지(`edit-options.ts editOptions`)는 v1 명세·트리에서 결정적으로 계산(같은 입력 → 같은 선택지 = 고정). 서체 조합은 snapObjective J 증가량 오름차순 ≤4, 색 조합은 유형 팔레트 ≤3, 둘 다 inFeasible + 토큰 대비 AA 사전 통과. 섹션 variant 후보의 LT-05 비활성은 아직 미적용(저장 게이트 G-01이 막는다) ④ 목록 슬롯 텍스트: `{list:[…]}` 항목은 경로 `slots.<sec>.<slot>.<i>`(첫 줄)·`…<i>.sub`(둘째 줄)로 편집(SLOT_PATH 확장, `.sub`는 인덱스 뒤에서만 → hero `sub` 슬롯과 충돌 없음). 이미지 후보 태그 = 트리 슬롯 image.tag ⑤ AA 위반 auto_fix(텍스트 색 스냅)는 후보가 사전 통과라 발생 경로가 없어 미구현, 발생 시 조작 거부 + 01장 문구
 - 영향 범위: apps/web/src/server/{edit,edit-options,mockups}.ts, packages/api-contract/src/edit.ts(SLOT_PATH)
 - 되돌리기 비용: 중간(브라우저 컴파일로 바꾸려면 config 브라우저 진입점·DesignData 직렬화 필요)
+
+## ASM-149 · M6 · gap · 2026-12-03T21:55Z
+- 질문: undo 히스토리를 새로고침 뒤에도 유지하려면(01장 1.8.6, TC-N-06) 저장 EditState(값 + ops 최근 50)에서 어떻게 되살리나. `reset` op의 before는 연속값이 아닌 enum·ID·문자열만 담을 수 있어 전체 상태를 넣을 수 없다
+- 근거 탐색: 01장 1.8.6 EditOp, 04장 4.15.3, 07장 TC-N-06
+- 선택: 편집 상태를 "경로 → 값" 평면 맵(v1과 같은 값은 뺌)으로 들고, 복원 시 저장값에서 ops를 before로 거꾸로 풀어 base를 구한다. ops에 reset이 있으면 마지막 reset 뒤 op만 히스토리로 되살린다(그 전 상태는 저장값으로 알 수 없음 → reset 자체는 새로고침 뒤 undo 불가, 이전 저장본 복원으로 대체). reset op는 path "*", before·after "". 같은 값으로 바꾸는 조작은 op를 만들지 않는다. 이미지 교체 op 경로는 `slots.<sec>.<slot>`(kind candidate), 섹션 숨김·variant는 `sections[<id>].hidden|variant`, 순서는 `sections.order`
+- 영향 범위: apps/web/src/lib/editor-state.ts
+- 되돌리기 비용: 낮음

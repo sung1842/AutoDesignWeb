@@ -354,3 +354,4 @@
 - 2026-12-04 01:39 | ui E2E 3건 진단 메모(G-08 외 원인), 세션 종료·잠금 해제
 - 2026-12-04 01:32 | BLK-032 등록(cost_ramp H<80 ↔ 4.8 hero 다양성), HUMAN_TODO. 다음: ui E2E 3건 진단 → verify:m5 2차
 - 2026-12-04 04:50 | M6-03b 버전 저장 API(재적용·저장 게이트·멱등·충돌), versions.test 12/14(ASM-140). verify:fast unit:changed 10분 초과 → lint·tsc·관련 단위만
+- 2026-12-04 04:54 | M6-03c 버전 게이트 잡·내보내기 요청 API, versions.test 13/14(AC-06-41은 G-08 BLK-008)
