@@ -1035,3 +1035,10 @@
 - 선택: ① 조회 한도는 별도 트랜잭션으로 먼저 센다(404·410 응답도 카운트, 롤백 방지) — 한도값은 quota.ts QUOTA_DEFAULTS.shareViewPerMinIp(6.10.1 표) ② 비공개 링크는 소유자 아닌 조회에 404(존재 은닉) ③ mockup ShareView = {previewUrl(서명 kind 'share', 미설정 시 ""), variant, banner(8.9.4 문구)} ④ result ShareView는 targetType·isOwner·surveyId(소유자)만, 공개용 ResultView 부분집합은 /r 화면 단위(BLK-023 관련)에서 채운다 ⑤ PATCH는 상태가 바뀔 때만 이벤트, 시안 공개 전환은 mark_adopted(share) 조건부 UPDATE
 - 영향 범위: apps/web/src/server/{share,api,quota}.ts, packages/api-contract/src/{share,routes}.ts
 - 되돌리기 비용: 낮음
+
+## ASM-147 · M6 · gap · 2026-12-03T22:25Z
+- 질문: 페이크 도어 `paywall_interest`(server 이벤트)를 어떤 경로로 기록하나 — 06장 API 표에 라우트가 없다
+- 근거 탐색: 00장 9.6·8.3(paywall_view client·paywall_interest server), 01장 S14 `/pricing`, 06장 6.4.3(해당 라우트 없음)
+- 선택: 새 /api 라우트를 만들지 않고(API 대조 6장 1:1 유지) `/pricing` 서버 액션 `registerInterest` → `paywallInterest()`가 같은 트랜잭션 서버 이벤트를 쓴다. 로그인 사용자는 계정 이메일로 알림(별도 저장 없음), 비로그인은 anon 이벤트 + "로그인하면 계정 이메일로 알려드려요" 안내. 마케팅 수신 동의 문서는 08장 동의 유형에 없어 받지 않는다(HUMAN_TODO 아님, 실제 발송은 P3). `paywall_view`는 클라이언트 `lib/track.ts`로 POST /api/events. 한도 도달 화면(placement quota_*) 연결은 S05·S06 화면 단위
+- 영향 범위: apps/web/src/app/pricing/*, apps/web/src/server/events.ts, apps/web/src/lib/track.ts, copy/ko.ts(pricing.*)
+- 되돌리기 비용: 낮음

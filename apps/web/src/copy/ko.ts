@@ -1,5 +1,12 @@
 // 01장 1.15 마이크로카피(사용자 노출 문자열 원천). 화면 문구는 여기서만 가져온다.
 export const KO = {
+  "pricing.title": "요금 안내",
+  "pricing.beta": "지금은 무료 베타예요.",
+  "pricing.plan.name": "프로",
+  "pricing.plan.benefit": "생성 월 100회, 우선 처리",
+  "pricing.cta": "출시 알림 받기",
+  "pricing.done": "출시되면 이메일로 알려드릴게요.",
+  "pricing.login": "로그인하면 계정 이메일로 알려드려요.",
   "landing.headline": "4분 동안 마음에 드는 쪽만 고르세요",
   "landing.sub": "내 취향에 맞고 AI 티 없는 랜딩 시안 3개를 코드와 함께 드려요.",
   "landing.meta": "로그인 없이 진단 · 무료 · 약 4분 / 시안은 로그인 후 생성 · 상업적 이용 가능",
