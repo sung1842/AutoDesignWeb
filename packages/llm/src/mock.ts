@@ -1,5 +1,5 @@
 // 09장 9.6.2 MockProvider: 역할별 결정적 응답 + 장애 주입(ASM-107 ①②⑥⑦). 공급자 계층만(스키마 검증·재시도·예산은 callLlm).
-// 미구현(M5-06): mixed 2·4번, 효과표(mock-variant-effects.json) 기반 variant 선택. 해당 경로는 오류로 드러낸다. low_score = CF-12 변형(ASM-130).
+// 미구현(M5-06): mixed 4번(BLK-028). 효과표(mock-variant-effects.json, ASM-134)는 mixed 2·axis_gaps 수리에 쓴다. 해당 경로는 오류로 드러낸다. low_score = CF-12 변형(ASM-130).
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -127,6 +127,52 @@ function sizes(): Sizes {
 function data(): DesignData {
   DATA ??= loadDesignData(findRepoRoot());
   return DATA;
+}
+/** 9.6.2 효과표(`pnpm mock:effects`, ASM-134): `block|variant` → Δ(A1 expression, A4 density). */
+type Effects = Map<string, { expression: number; density: number }>;
+let EFFECTS: Effects | null = null;
+function effects(): Effects {
+  if (!EFFECTS) {
+    const f = JSON.parse(
+      readFileSync(join(findRepoRoot(), "fixtures/llm/mock-variant-effects.json"), "utf8"),
+    ) as { items: { block: string; variant: string; dA1: number; dA4: number }[] };
+    EFFECTS = new Map(
+      f.items.map((x) => [`${x.block}|${x.variant}`, { expression: x.dA1, density: x.dA4 }]),
+    );
+  }
+  return EFFECTS;
+}
+/** 효과표 축(레이아웃 영향 축 A1·A4)만 variant 선택에 쓴다. */
+const EFFECT_AXES = ["expression", "density"] as const;
+type EffectAxis = (typeof EFFECT_AXES)[number];
+const isEffectAxis = (x: string): x is EffectAxis => (EFFECT_AXES as readonly string[]).includes(x);
+
+/**
+ * 각 섹션의 variant를 허용 목록 중 dir·Δ(axis)가 가장 큰 값으로 바꾼다(T-18 "효과표에서 부호가 맞는 variant").
+ * 같으면 현재 값 → 허용 목록 순. 바꾼 섹션 수를 돌려준다.
+ */
+export function pickByEffect(
+  sections: Obj[],
+  lc: { allowed_variants: Record<string, string[]>; hero_variants: string[] },
+  axis: EffectAxis,
+  dir: 1 | -1,
+): number {
+  const eff = effects();
+  let changed = 0;
+  for (const sec of sections) {
+    const block = str(sec.block);
+    const allowed = block === "hero" ? lc.hero_variants : (lc.allowed_variants[block] ?? []);
+    if (allowed.length < MOCK.minChoices) continue;
+    const cur = str(sec.variant);
+    const score = (v: string): number => dir * (eff.get(`${block}|${v}`)?.[axis] ?? 0);
+    let best = allowed.includes(cur) ? cur : (allowed[0] ?? cur);
+    for (const v of allowed) if (score(v) > score(best)) best = v;
+    if (best !== cur) {
+      sec.variant = best;
+      changed++;
+    }
+  }
+  return changed;
 }
 
 function usageOf(c: MockCall, mult: number): MockUsage {
@@ -393,6 +439,17 @@ function layoutText(c: MockCall, s: Scenario | null): string {
       const at = allowed.indexOf(str(sec.variant));
       sec.variant = allowed[(at + 1) % allowed.length];
     }
+    // axis_gaps(4.11.2): 레이아웃 영향 축 중 첫 축의 방향으로 효과표 variant를 고른다
+    const gap = (Array.isArray(i.axis_gaps) ? (i.axis_gaps as Obj[]) : []).find((g) =>
+      isEffectAxis(str(g.axis)),
+    );
+    if (gap)
+      pickByEffect(
+        sections,
+        lc,
+        str(gap.axis) as EffectAxis,
+        Number(gap.target) >= Number(gap.actual) ? 1 : -1,
+      );
   }
   switch (s?.name) {
     case "invalid_json":
@@ -430,8 +487,20 @@ function layoutText(c: MockCall, s: Scenario | null): string {
         };
         walk(sections);
       }
-      if (idx === 2 || idx === 4)
-        throw new LlmError("E_MOCK_SCENARIO", `mixed@${idx}는 M5-06에서 구현`);
+      // mixed 2: expression을 낮추는 variant(효과표, TM·S_free 미달 유도). hero는 같은 변형 두 후보의
+      // hero 차이(4.8)를 지키려고 그대로 둔다(ASM-135)
+      if (idx === 2)
+        pickByEffect(
+          sections.filter((x) => str(x.block) !== "hero"),
+          spec.layout_constraints as unknown as {
+            allowed_variants: Record<string, string[]>;
+            hero_variants: string[];
+          },
+          "expression",
+          -1,
+        );
+      if (idx === 4)
+        throw new LlmError("E_MOCK_SCENARIO", `mixed@${idx}는 M5-06에서 구현(BLK-028)`);
       break;
     default:
   }

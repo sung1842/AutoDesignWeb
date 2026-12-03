@@ -262,7 +262,8 @@
 - 증상: 9.6.2 mixed는 후보 4 = "warn 3개"(노출 불가), 후보 5 = ok. 4.11.2는 "warn > 2인 후보"를 수정 대상에 넣고 우선순위에 "통과 후보가 1개인 변형의 실패 후보"도 포함하므로 후보 4도 repair_quality를 받는다 → 레이아웃 repair_quality = [후보 2, 후보 4]. 07 TC-R-15·잠긴 테스트는 "정확히 1(후보 2)"
 - 재현: (mixed@2·@4 Mock 구현 후) pnpm vitest run tests/acceptance/m5/pipeline.test.ts -t "TC-R-15"
 - 시도: (1) 후보 4를 수정 대상에서 빼는 규칙(경고만 있는 후보·이미 통과 후보가 있는 변형 제외)은 04장에 없는 제품 결정이라 만들지 않음 (2) 테스트 수정은 금지
-- 처리: mixed@2(효과표 필요)·@4 Mock 구현은 남김. 사람이 4.11.2 대상 규칙(경고 전용 후보 제외 여부) 또는 TC-R-15 기대 수를 정하면 진행
+- 추가(2026-12-03): mixed@2(효과표, hero 제외 expression 최소 variant)·axis_gaps 수리 구현(ASM-134·135). 단 temp 정규화기는 reliable 0축(BLK-018)이라 TM = 100 고정 → 후보 2가 TM < 75로 repair_quality 대상이 되지 않는다. 이 테스트는 BLK-018·BLK-028 둘 다 풀려야 녹색
+- 처리: mixed@4 Mock 구현은 남김. 사람이 4.11.2 대상 규칙(경고 전용 후보 제외 여부) 또는 TC-R-15 기대 수를 정하면 진행
 - 상태: open
 
 ## BLK-029 · M5 · locked-conflict · 2026-12-01T19:40Z

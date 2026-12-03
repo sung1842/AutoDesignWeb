@@ -951,3 +951,10 @@
 - 선택: 문맥 = fixtures/layouts 이름 순으로 그 block이 처음 나오는 섹션(fixturePage = standardTree 명세 + resolveTree). 그 섹션 variant만 바꿔 1280에서 extractL1, Δ = L1(바꾼 것) − L1(원래)(원래 variant는 0). nav·footer는 Mock 수리 대상이 아니라 제외. 어떤 생성기에도 없는 pricing은 skipped(no_context). 소수 4자리, `--check`로 2회 바이트 동일 확인
 - 영향 범위: scripts/data/mock-effects.ts, package.json `mock:effects`, fixtures/llm/mock-variant-effects.json
 - 되돌리기 비용: 낮음
+
+## ASM-135 · M5 · gap · 2026-12-03T13:45Z
+- 질문: 9.6.2 mixed@2 "expression을 낮추는 variant"의 적용 범위와, 수리 피드백 axis_gaps를 워커가 어디서 받는지 정해지지 않았다(워커는 빈 배열을 보냄)
+- 근거 탐색: 09장 9.6.2(mixed·수리 규칙), 04장 4.11.2 피드백 형식·axis_gaps(reliable 상위 3·≥0.10, config/axis_hints.json), 4.8 같은 변형 두 후보 hero 차이
+- 선택: Mock `pickByEffect(sections, lc, axis, dir)` = 허용 목록 중 dir·Δ(axis) 최대(동점 = 현재 값). mixed@2 = hero 외 섹션에 expression −1(hero는 4.8 차이 유지). 수리 호출은 axis_gaps 중 첫 레이아웃 축(expression·density) 방향으로 적용. 워커는 evaluateCandidate의 tasteMatch axisGaps를 후보에 보관해 `{axis, target, actual, hint}`(소수 2자리, hint = axis_hints `<axis>:up|down`)로 보낸다
+- 영향 범위: packages/llm/src/mock.ts(+mock-effects.test), apps/worker/src/quality/evaluate.ts(EvaluateResult.axisGaps), apps/worker/src/jobs/generation.ts
+- 되돌리기 비용: 낮음

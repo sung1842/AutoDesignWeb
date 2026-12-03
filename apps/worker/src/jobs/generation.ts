@@ -3,6 +3,8 @@
 //   → S7 비전 채점(기록 전용) → S8 선택·폴백 → S9 저장, R-15 종료 상태.
 // 미구현(M5-06b): 카피 패치(repair_quality)·효과표. 취소 신호·180s 강제 종료는 runJob(ASM-126).
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   compileSpecs,
   expectedSize,
@@ -521,6 +523,33 @@ interface Cand {
   tree: unknown;
   html: string;
   cols: ReturnType<typeof qualityColumns> | null;
+  /** 4.11.2 axis_gaps(reliable 축 상위 3·≥0.10, tasteMatch 결과). 수리 피드백에 넣는다. */
+  gaps?: AxisGapLike[];
+}
+interface AxisGapLike {
+  axis: string;
+  target: number;
+  actual: number;
+}
+let HINTS: Map<string, string> | null = null;
+/** 4.11.2 axis_gaps 피드백(config/axis_hints.json 고정 문장, 방향 2종 × 5축). */
+export function axisGapFeedback(
+  gaps: readonly AxisGapLike[],
+): { axis: string; target: number; actual: number; hint: string }[] {
+  HINTS ??= new Map(
+    (
+      JSON.parse(readFileSync(join(findRepoRoot(), "config/axis_hints.json"), "utf8")) as {
+        items: { id: string; hint: string }[];
+      }
+    ).items.map((h) => [h.id, h.hint]),
+  );
+  const r2 = (x: number): number => Math.round(x * 100) / 100;
+  return gaps.map((g) => ({
+    axis: g.axis,
+    target: r2(g.target),
+    actual: r2(g.actual),
+    hint: HINTS?.get(`${g.axis}:${g.target >= g.actual ? "up" : "down"}`) ?? "",
+  }));
 }
 
 async function insertCandidate(
@@ -575,9 +604,10 @@ async function evaluate(
     });
   }
   let report;
+  let gaps: AxisGapLike[] = [];
   try {
     c.html = compilePage(c.spec, c.tree, D).html;
-    ({ report } = await evaluateCandidate(
+    ({ report, axisGaps: gaps } = await evaluateCandidate(
       x.d.harness,
       { spec: c.spec, tree: c.tree, html: c.html },
       D,
@@ -598,6 +628,7 @@ async function evaluate(
     return;
   }
   c.cols = qualityColumns(report);
+  c.gaps = gaps;
   c.valid = true;
   await x.d.db.withService((tx) =>
     q(
@@ -1079,7 +1110,7 @@ async function runJob(
           brand,
           deck: copy.deck,
           violations,
-          axis_gaps: [],
+          axis_gaps: axisGapFeedback(old.gaps ?? []),
           keep: ["footer"],
         },
         cacheState: "cached",

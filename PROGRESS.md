@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T11:08Z, since: 2026-12-03T13:06Z}
+- lock: {owner: 2026-12-03T11:08Z, since: 2026-12-03T13:14Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -161,7 +161,7 @@
   - [x] 03 동의(S05)·초대 코드: [x] API(consents·invites/redeem·inviteOk) [x] S05 화면(09에서 완료)
   - [x] 04 BrandInput zod·정규화·maskPII·judgeBrief(편집 거리 (c))·brief-drafts POST/GET(brief.test 8/8, ASM-106). 레퍼런스명 attestation(⑥)은 projects(08)
   - [~] 05 packages/llm: [x] models.yaml(temp)·승인 검사·llm:check·시나리오 파서·MockProvider(ok·장애·usage)·CopyDeck(llm.test 19/20, BLK-027) [x] callLlm 재시도(429 Retry-After·5xx backoff·연속 2회 → 폴백 모델, models.yaml retry) [x] low_score(CF-12 변형·재호출 유지, 72조합 H<80, ASM-130) [ ] 효과표·mixed 2·4 [x] 프롬프트 프런트매터·prompts.lock(ASM-125)
-  - [~] 06 pipeline: [x] a apps/worker/src/jobs/generation.ts S1~S9 1차(카피 폴백 체인·레이아웃 6·스키마 수리·평가·비전 기록·선택·폴백·R-15·예외 격리. axe 스텁 로컬 확인: ok·copy_schema_fail·copy_refusal·invalid_json@0·schema_violation@2·injection_echo·lint_error 기대대로) [~] b [x] 다양성 조건·재호출(packages/pipeline)·Mock 다양화·수리 규칙 [x] 수정 루프(≤3)·S3 덱 범위(→ repair_schema) [x] low_score(ASM-130) [x] 카피 패치(gen_copy repair_quality, 위반 키만, ASM-131) [~] 효과표: [x] `pnpm mock:effects` 생성기·fixtures 45항목(결정적, ASM-134) [ ] Mock axis_gaps 선택·mixed@2 [ ] mixed@4(BLK-028) [x] c SLO 120/180s·예산 예약(6.9.4)·DB 폴링 소비자·머신당 동시 2·하트비트(ASM-127)
+  - [~] 06 pipeline: [x] a apps/worker/src/jobs/generation.ts S1~S9 1차(카피 폴백 체인·레이아웃 6·스키마 수리·평가·비전 기록·선택·폴백·R-15·예외 격리. axe 스텁 로컬 확인: ok·copy_schema_fail·copy_refusal·invalid_json@0·schema_violation@2·injection_echo·lint_error 기대대로) [~] b [x] 다양성 조건·재호출(packages/pipeline)·Mock 다양화·수리 규칙 [x] 수정 루프(≤3)·S3 덱 범위(→ repair_schema) [x] low_score(ASM-130) [x] 카피 패치(gen_copy repair_quality, 위반 키만, ASM-131) [~] 효과표: [x] `pnpm mock:effects` 생성기·fixtures 45항목(결정적, ASM-134) [x] Mock axis_gaps 선택·mixed@2·워커 axis_gaps 피드백(ASM-135; TC-R-15는 BLK-018 reliable 0축으로 TM 100 고정) [ ] mixed@4(BLK-028) [x] c SLO 120/180s·예산 예약(6.9.4)·DB 폴링 소비자·머신당 동시 2·하트비트(ASM-127)
   - [~] 07 worker: [x] a quota_ledger reserve/refund·finishGenerationJob·applyKillSwitch·취소 API·JobBudget(packages/pipeline) [x] b JobBudget·finish 배선(budget_skipped·COST_CAP·A11, 스텁: ok 원가 0.23362 = C_base) [~] c [x] U-01 두 물결(카피 ∥ 후보 0 → t1 정산 → 1~5 예약, usage_overrun 거부 집합 = 6.9.4 ⑦ 표) [x] SLO 120s abort·호출 타임아웃 [x] 180s 강제 종료·취소 신호 abort(ASM-126, tests/worker 1/1)·GEN_MAX_CONCURRENT_JOBS(queue.ts 기존)
   - [~] 08 생성 API·폴링·이벤트: [x] a projects·generations·GET 폴링·ETag·멱등·attestation·retention brief_drafts [~] b [x] MockupCard 채우기 [x] cancel·generate_request 이벤트(기존) [x] GET /api/projects(:id)(ASM-123, tests/web 1/1) [x] DELETE /api/projects/:id(행만, 진행 중 409, 객체 삭제는 M7 deleteOwnedRenders, ASM-124)
   - [~] 09 화면: [x] S04·S05·S06·S07·S08 1차(서버 액션·검증 공유·자동 제출·폴링·취소 시트·카드), next build 통과 [x] 점진 노출(변형 확정 즉시 mockups·n_real, ASM-128)·[x] 미리보기 URL 발급·preview 호스트 라우트(ASM-129) [x] 3001 기동(dev:stack preview-proxy, Host 유지) [x] S08 큰 미리보기 iframe(sandbox=""·뷰포트 토글·전체 화면) [x] preview /assets·/fonts 서빙(서브셋 렌더 시 생성)·next build 확인(ASM-133) [ ] S08 선택(M6 연결)·Google 버튼(supabase needs_ci)
@@ -174,6 +174,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-03 22:47 | M5-06b mixed@2·axis_gaps 수리(효과표)·워커 axis_gaps 피드백(ASM-135), BLK-028에 BLK-018 의존 추가
 - 2026-12-03 22:20 | M5-06b 효과표 생성기 mock:effects(45 (block,variant) Δ(A1,A4), 2회 동일, ASM-134)
 - 2026-12-03 21:41 | M5-09 /assets·/fonts 라우트(두 호스트 공통, CORS *)·미리보기 폰트 서브셋 생성, next build 통과(ASM-133)
 - 2026-12-03 21:33 | verify:m4 5차 pass_blocked → m4-done(3f7f617, 태그 푸시 불가 → tags 맵). 다음: M5
@@ -188,4 +189,3 @@
 - 2026-12-02 03:54 | M5-06b 카피 패치(위반 덱 옵션만 교체→다른 index→템플릿, 재검사, ASM-131)
 - 2026-12-02 03:47 | M5-05/06b low_score Mock(CF-12 hero.centered+신규 eyebrow, 재호출 유지, 72조합 H<80, ASM-130)
 - 2026-12-02 03:41 | M5-09 S08 큰 미리보기 iframe·뷰포트 토글, dev:stack preview-proxy(:3001→:3000 Host 유지)
-- 2026-12-02 03:39 | M5-09 previewUrl 서명 발급·/render preview 호스트(Host 분기, 후보 = design_spec+tokens+tree, ASM-129)

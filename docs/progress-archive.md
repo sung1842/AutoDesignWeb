@@ -322,3 +322,4 @@
 - 2026-12-02 03:31 | M5-06c 전역 슬롯(워커 수×WORKER_GEN_CONCURRENCY)·하트비트·머신당 동시 2(ASM-127)
 - 2026-12-02 03:32 | 이번 세션 로그·ASM-123~127 시각 오기 정정(추정 → 실제 커밋 시각)
 - 2026-12-02 03:35 | M5-09 점진 노출(S5 뒤 확정 변형 즉시 INSERT·n_real 동시 갱신, ASM-128). S05 완료 표시
+- 2026-12-02 03:39 | M5-09 previewUrl 서명 발급·/render preview 호스트(Host 분기, 후보 = design_spec+tokens+tree, ASM-129)

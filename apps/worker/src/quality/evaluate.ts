@@ -4,13 +4,7 @@ import { createHash } from "node:crypto";
 import { getThresholds } from "@tastefit/config";
 import type { DesignData } from "@tastefit/design-spec";
 import { AXES as L1_AXES, toL1 } from "@tastefit/extractor";
-import {
-  copyOfTree,
-  lintAll,
-  treeLint,
-  type LintFinding,
-  type Snapshot,
-} from "@tastefit/linter";
+import { copyOfTree, lintAll, treeLint, type LintFinding, type Snapshot } from "@tastefit/linter";
 import {
   GATE_FNS,
   QualityReportSchema,
@@ -50,6 +44,8 @@ export interface EvaluateResult {
   report: QualityReport;
   measures: PageMeasure[];
   lint: LintFinding[];
+  /** 4.11.2 axis_gaps(tasteMatch, reliable 축만). */
+  axisGaps: { axis: string; target: number; actual: number; gap: number }[];
 }
 
 const oklab = (lch: unknown): [number, number, number] | null => {
@@ -226,5 +222,5 @@ export async function evaluateCandidate(
     hide_reason: null,
     warnings: taste.warnings,
   });
-  return { viewports, report, measures, lint };
+  return { viewports, report, measures, lint, axisGaps: taste.axisGaps };
 }
