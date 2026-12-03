@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@tastefit/api-contract": "workspace:^",
+    "@tastefit/assets": "workspace:^",
     "@tastefit/auth": "workspace:^",
     "@tastefit/compliance": "workspace:^",
     "@tastefit/config": "workspace:^",

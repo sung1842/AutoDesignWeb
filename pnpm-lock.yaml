@@ -52,6 +52,9 @@ importers:
       '@tastefit/api-contract':
         specifier: workspace:^
         version: link:../../packages/api-contract
+      '@tastefit/assets':
+        specifier: workspace:^
+        version: link:../../packages/assets
       '@tastefit/auth':
         specifier: workspace:^
         version: link:../../packages/auth

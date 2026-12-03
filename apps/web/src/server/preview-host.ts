@@ -4,6 +4,7 @@ import { findRepoRoot } from "@tastefit/config";
 import { q, type DbPort } from "@tastefit/db";
 import { loadDesignData } from "@tastefit/design-spec";
 import { handlePreview, type PreviewDeps } from "../lib/preview";
+import { ensureFonts, serveAsset } from "./static-assets";
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -51,11 +52,16 @@ export async function previewHost(
   const host = URL.canParse(o.env.PREVIEW_ORIGIN) ? new URL(o.env.PREVIEW_ORIGIN).host : null;
   if (!host || new URL(req.url).host !== host)
     return new Response("", { status: 404, headers: { "cache-control": "no-store" } });
+  const asset = serveAsset(req, { root: findRepoRoot() });
+  if (asset) return asset;
   const deps: PreviewDeps = {
     env: o.env,
     now: o.now ?? Date.now,
     loadCandidate: (id) => loadCandidate(o.db, id),
     data: data(),
+    onFonts: (plan) => {
+      ensureFonts(plan);
+    },
   };
   return handlePreview(req, deps);
 }

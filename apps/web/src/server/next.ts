@@ -4,7 +4,9 @@ import { createDbPort, webConnectionString } from "@tastefit/db";
 import { createFsStorage } from "@tastefit/storage";
 import { serverEnv } from "../server-env";
 import { handle, type Deps } from "./api";
+import { findRepoRoot } from "@tastefit/config";
 import { previewHost } from "./preview-host";
+import { serveAsset } from "./static-assets";
 
 /** APP_ENV=local의 RETENTION_NOW(`+25h`·`+31d`·ISO) → 시계(ASM-108 ①). */
 function relNow(raw: string): Date {
@@ -59,3 +61,7 @@ export const previewRoute = (req: Request): Promise<Response> => {
     },
   });
 };
+/** /assets/images/*·/fonts/* 라우트(6.11.4, ASM-133). 경로 밖·없음 = 404. */
+export const assetRoute = async (req: Request): Promise<Response> =>
+  serveAsset(req, { root: findRepoRoot() }) ??
+  new Response("", { status: 404, headers: { "cache-control": "no-store" } });

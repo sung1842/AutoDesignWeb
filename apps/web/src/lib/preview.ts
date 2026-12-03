@@ -22,6 +22,15 @@ export interface PreviewDeps {
   now: () => number;
   loadCandidate: (id: string) => Promise<{ ownerId: string; spec: unknown; tree: unknown } | null>;
   data: unknown;
+  /** 컴파일 폰트 계획을 받아 /fonts/ 서브셋을 준비한다(선택, ASM-133). */
+  onFonts?: (plan: { faces: readonly FontFaceLike[]; chars: string }) => void;
+}
+export interface FontFaceLike {
+  family: string;
+  file: string;
+  script: string;
+  classification: string;
+  weight: number;
 }
 
 /** 6.11.4 preview 호스트 응답 헤더(문자열 그대로, TC-S-07). */
@@ -76,7 +85,8 @@ export async function handlePreview(req: Request, deps: PreviewDeps): Promise<Re
   if (!sigOk(deps.env.PREVIEW_SIGNING_SECRET, kind, id, vp, exp, sig)) return deny(403);
   const c = await deps.loadCandidate(id);
   if (!c) return deny(404);
-  const { html } = compilePage(c.spec, c.tree, deps.data);
+  const { html, fonts } = compilePage(c.spec, c.tree, deps.data);
+  deps.onFonts?.(fonts);
   return new Response(html, {
     status: 200,
     headers: { "content-type": "text/html; charset=utf-8", ...previewHeaders(deps.env) },

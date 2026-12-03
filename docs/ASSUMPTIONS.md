@@ -937,3 +937,10 @@
 
 ## ASM-132 철회 · 2026-12-01T19:42Z
 - scripts/qa/trace.ts는 잠금 파일이라 수정을 되돌렸다(BLK-030, HALT). 수정안은 wip/blocked-qa-trace
+
+## ASM-133 · M5 · gap · 2026-12-03T12:40Z
+- 질문: preview 오리진의 `/assets/*`·`/fonts/*` 서빙 방식과 페이지 서브셋 woff2를 언제 만들지 정해지지 않았다(ASM-129 이월)
+- 근거 탐색: 06장 6.11.4(/assets 응답 헤더 ACAO *·immutable, sandbox opaque origin), 6.8.3(글꼴 /fonts/), 03장 3.7.5 서브셋, worker 하네스(요청 시 materializeFonts)
+- 선택: Next 라우트 `/assets/images/[...path]`(= data/images)·`/fonts/[...path]`(= `tmpdir()/tastefit-web-fonts`)를 두 호스트 공통으로 둔다(헤더: ACAO *·`public, max-age=31536000, immutable`·nosniff·CORP cross-origin, 폰트도 같은 규칙). 경로 탈출·숨김 파일·알 수 없는 확장자 = 404. 서브셋은 미리보기 렌더 때(handlePreview onFonts) 빠진 것만 materializeFonts로 만든다(같은 파일 이름 = 같은 글자 집합). `@tastefit/assets`는 import.meta.url로 py를 찾으므로 next `serverExternalPackages`. 편집 미리보기(WEB_ORIGIN srcdoc) 폰트 준비는 M6
+- 영향 범위: apps/web/src/server/{static-assets,preview-host,next}.ts·lib/preview.ts·app/{assets/images,fonts}/[...path]/route.ts, next.config.mjs, web package.json·tsconfig(assets 의존, 9.1.3 허용)
+- 되돌리기 비용: 낮음
