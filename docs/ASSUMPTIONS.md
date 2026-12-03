@@ -979,3 +979,10 @@
 - 선택: `{l2: 4.15.1 L2 경로 6개 → enum·ID·정수(scale_ratio는 문자열 enum), sections: {order, hidden, variants}, texts·images: 'slots.<섹션>.<슬롯>[.<i>]' → 값, ops ≤ 50}`. v1 대비 적용값만 담고 비면 v1 그대로. trigger → change_source 매핑(autosave→edit_autosave 등)
 - 영향 범위: packages/api-contract/src/edit.ts(+test), M6 버전 API·편집 화면·수용 테스트
 - 되돌리기 비용: 중간(저장된 edit_state 모양)
+
+## ASM-139 · M6 · gap · 2026-12-03T20:05Z
+- 질문: M6 버전 수용 테스트에 필요한 세 가지가 장에 없다 ① AC-04-32 "API 우회" 입력이 무엇인지(팔레트는 전부 사전 AA 통과) ② AC-01-53·04-33·06-41의 "넘침 픽스처" 내용 ③ 버전 render 잡의 워커 진입점 이름
+- 근거 탐색: 04장 4.15.1·4.15.2, 06장 6.4.3·D-0623, 07장 TC-D-02·04·06, 01장 1.8.6, 9.4.8 ②
+- 선택: ① 클라이언트가 비활성으로 막는 4.15.1 선택지 밖 값(다른 유형 팔레트)을 API로 보내면 422 `EDIT_GATE_FAILED`(failed는 `GATE_FAILED:G-xx` 형식만 검사) + 편집 텍스트 슬롯 피싱 문구 → `GATE_FAILED:G-13` ② hero 헤드라인(maxLength 24)을 끊김 없는 라틴 24자로 채운 EditState → 렌더 게이트 failed ③ `apps/worker/src/jobs/version-gate.ts`의 `runVersionGateJob({db}, versionId)`. 노출 시안이 0이면(BLK-008) 테스트가 ok 잡 후보로 mockups 행을 픽스처로 만든다(생성 게이트 판정은 바꾸지 않음)
+- 영향 범위: tests/acceptance/m6/versions.test.ts, M6 버전 API·워커
+- 되돌리기 비용: 낮음
