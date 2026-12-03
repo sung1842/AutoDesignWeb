@@ -97,6 +97,11 @@
 - 추가(M5 ui E2E 진단, 2026-12-03T18:10Z, 게이트 변경 없이 실행): flow ①·AC-01-58 ③ 잡의 후보 6개 모두 실패 게이트 = G-08 하나(H 100, schema ok) → 노출 0·폴백 경로가 30s·20s 안에 끝나지 않아 카드 0/3·mockups 0. 2코어에서 후보 6개 평가 ≈16s
 - 재현(M5 G-08): pnpm exec playwright test e2e/m5/flow.spec.ts --retries=0
 - 재현(M5 G-08): pnpm exec playwright test e2e/m5/screens.spec.ts --retries=0 -g "AC-01-58 ③"
+- 추가(verify:m5 2차, 2026-12-03T19:30Z, 게이트 변경 없음): 아래도 후보·폴백 전부 G-08 실패(slow는 120s에 SLO_ABORT 정상, 노출 0으로 NO_ELIGIBLE). e2e:m5 단계(playwright 직접)는 BLK 대조가 없어 이 항목이 풀리기 전에는 verify:m5가 pass_blocked가 될 수 없다
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "AC-06-56 ①②"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "usage_overrun: A11"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-06-40 slow"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-02 · AC-01-24"
 - 상태: open
 
 ## BLK-009 · M2 · locked-conflict · 2026-11-25T04:25Z
@@ -311,12 +316,15 @@
 - 재현: pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "cost_ramp"
 - 시도: (1) lowScoreTree를 후보 2~5에 적용 → diversity 2회(1 ok, 1 skip_repair)로 순서 붕괴 (2) 쌍의 둘째만 다른 hero → H 100으로 미달 아님. S7을 수정 루프 앞으로 옮기는 것(ASM-137)은 반영함
 - 제안(사람): ① 9.6.2 low-score-trees를 렌더 측정 조화(H1~H9)로 깎는 고정 트리로 마련하거나 ② cost_ramp에서 DIV-HERO를 면제할지 ③ 수정 대상을 변형당 1후보로 할지(4.11.2 "후보당" vs 6.2.3 "해당 변형만") 정해 주세요
+- 재현(e2e 브리지): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-58 ② e2e"
 - 상태: open
 
-## BLK-033 · M5 · needs-human · 2026-12-03T17:55Z
+## BLK-033 · M5 · locked-conflict · 2026-12-03T17:55Z
 - 대상: AC-01-26(e2e/m5/screens.spec.ts, 다른 브라우저 매직링크 → 임시본 복원·자동 제출) ↔ 06장 6.4.3 `GET /api/brief-drafts/:id`(anon 소유 또는 귀속 user)·6.5.3 attach_anon(그 브라우저 anon_id만)
 - 증상: 다른 브라우저 B에서 로그인하면 임시본·결과가 브라우저 A의 anon 소유로 남아 GET 404 → 빈 폼, `/g` 이동 없음. 01장 1.5.5.5 ③은 "다른 브라우저에서도 복원, 결과·임시본 귀속"이라 했지만 귀속 수단(무엇을 근거로 B의 계정에 붙이나)은 어느 장에도 없다
 - 재현: pnpm exec playwright test e2e/m5/screens.spec.ts --retries=0 -g "AC-01-26 "
 - 시도: 콜백에서 `next`의 `draft` UUID를 능력 토큰으로 보고 그 임시본(미귀속·미소비·미만료)과 결과의 진단 세션(미귀속)만 귀속 → 단독 E2E 통과. 다만 로그인·계정 귀속 보안 모델을 에이전트가 새로 정하는 일이라 반영하지 않고 되돌림(커밋 안 함)
 - 제안(사람): 귀속 근거를 정해 주세요 ① 임시본 UUID(next의 draft)만으로 귀속(위 시도, 단순) ② 매직링크 발급 시 요청 브라우저 anon_id를 토큰에 묶고 콜백에서 그 anon의 임시본만 귀속(더 좁음, 06장 AuthPort 변경) ③ 기타. 정해지면 06장 6.5.3에 단계 추가
+- 분류: 잠긴 01장 AC-01-26(테스트)이 요구하는 귀속 수단이 잠긴 06장 6.4.3·6.5.3에 없음 = 잠긴 장 사이 충돌(locked-conflict). 같은 브리지에 AC-01-58 ③(BLK-008)도 있음
+- 재현(e2e 브리지): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-01 · AC-01-26"
 - 상태: open

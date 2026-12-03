@@ -32,6 +32,7 @@
 - [ ] (BLK-006) package.json·`.guard/verify-scripts.json`에 `verify:schema-parity` 추가 후 relock해 주세요(구현은 `pnpm db:schema-parity`로 완료, BLOCKED.md BLK-006)
 - [ ] (BLK-007) 사양 상수 표(07장 7.12.1)에 브랜드 hue 허용 5°·보정 사유 기준 0.20 행을 추가하고 M2 수용 테스트에 두 대조를 넣어 relock해 주세요(BLOCKED.md BLK-007)
 - [ ] (BLK-008) dependency-allowlist에 axe-core(MPL-2.0) 추가 여부를 결정하고, 추가하면 AC-03-15·G-08 axe 검사를 수용 테스트에 넣어 relock해 주세요(BLOCKED.md BLK-008)
+  - 2026-12-03 추가: 이 항목이 M5 완료를 막습니다. M5 생성 파이프라인은 G-08(axe) 없이는 모든 후보·폴백이 노출 불가라, e2e/m5 화면 테스트 7건이 실패하고 verify:m5가 통과할 수 없습니다(reports/verify-m5-2.json)
 - [ ] (ASM-028) design-spec calibrate의 κ 구간 경계 0.75·moved_axes 0.20을 감사 회피용이 아닌 사양 상수 표 객체(KAPPA_BANDS·CALIB_SPEC)로 둔 것이 괜찮은지 확인해 주세요. BLK-007의 SC 행 추가 시 함께 정리 가능
 - [ ] (ASM-030) JSON Schema 검증기(ajv 등)를 dependency-allowlist에 넣을지 결정해 주세요. 지금은 data-contracts의 최소 검증기로 data/tokens/schema.json을 검증합니다
 - [ ] (ASM-034) 시그니처 용도 적합 순위(`signatures.json.purpose_rank`)가 데이터에 없어 design-spec `PURPOSE_RANK`에 임시 순위를 두었습니다. 사람 순위로 B 묶음에 추가해 주세요
