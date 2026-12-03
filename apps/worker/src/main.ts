@@ -7,6 +7,7 @@ import { createDbPort } from "@tastefit/db";
 import { PgBoss } from "pg-boss";
 import { runGenerationJob, openPipelineHarness } from "./jobs/generation.js";
 import { applyKillSwitch } from "./jobs/finish.js";
+import { runNextVersionGate } from "./jobs/version-gate.js";
 import { WORKER_BEAT_MS, beat, claimNext, workerConcurrency } from "./jobs/queue.js";
 
 /** health 서버 주소(ASM-001: 고정 포트, env 아님). */
@@ -71,9 +72,24 @@ const timer = setInterval(() => {
   })();
 }, POLL_MS);
 
+// 버전 렌더 게이트(06장 6.4.3 render 잡, D-0623): pending 버전을 1건씩 순서대로 판정(생성 잡과 하네스 공유)
+let gating = false;
+const gateTimer = setInterval(() => {
+  if (gating || !ready) return;
+  gating = true;
+  void runNextVersionGate({ db, harness })
+    .catch((e: unknown) =>
+      process.stderr.write(`[worker] version-gate: ${String((e as Error).stack ?? e)}\n`),
+    )
+    .finally(() => {
+      gating = false;
+    });
+}, POLL_MS);
+
 async function shutdown(): Promise<void> {
   ready = false;
   clearInterval(timer);
+  clearInterval(gateTimer);
   clearInterval(beatTimer);
   await harness.close();
   await db.close();

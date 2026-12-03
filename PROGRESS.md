@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T17:08Z, since: 2026-12-03T19:54Z}
+- lock: {owner: 2026-12-03T17:08Z, since: 2026-12-03T19:55Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-04 07:08  # 이 세션 시작(02:08 KST)+5h 추정
-- 마지막 갱신: 2026-12-04 04:54 KST (M6 버전 게이트)
+- 마지막 갱신: 2026-12-04 04:55 KST (M6 워커 버전 게이트 루프)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -169,7 +169,7 @@
 - M6 계획(9.4.8, AC: 00-09·10, 01-35~43·50·52~54·56·59, 04-31~35, 06-27·41·42·48·65, 08-17~23·27·28. M5는 BLK-008 등 사람 결정 대기, 9.5.3 독립 작업):
   - [ ] 01 M6 수용 테스트(tests/acceptance/m6, AD-031): [ ] a 편집·버전(저장 재검증 422·append-only·복원=새 버전; [x] a0 EditState·버전·내보내기 요청 스키마 api-contract/edit.ts, ASM-138; [x] a1 versions.test WIP(14건, 구현 전 red, ASM-139)) [ ] b 내보내기 3종(HTML zip 오프라인·React zip offline 빌드·DTCG)·LICENSES/CREDITS/styleguide [ ] c 공유·채택(mark_adopted 1회)·후속 시트·페이크 도어 [ ] d e2e/m6 스펙·ui 브리지 [ ] e test(acc) 단일 커밋·자체 잠금
   - [ ] 02 packages/exporter: [ ] a 정적 HTML+CSS zip [ ] b DTCG JSON [ ] c React+Tailwind 템플릿·offline 설치(허용 목록 확인) [ ] d LICENSES.md·CREDITS.md·styleguide.html
-  - [ ] 03 편집 API: [x] a select(v1)·GET mockup·restore(새 버전)·Next 라우트(versions.test 6/14) [x] b 버전 저장(EditState 적용·범위 G-12·토큰 대비·G-01·09·10·13·멱등·VERSION_CONFLICT, versions.test 12/14, ASM-140) [x] c 버전 게이트 잡(version-gate.ts runVersionGateJob)·내보내기 요청 API(409·멱등·GET)·G-12 jsonb 키 순서 무관 비교 → versions.test 13/14(남은 AC-06-41 = G-08 BLK-008) [ ] d 워커 루프에 버전 게이트 연결
+  - [ ] 03 편집 API: [x] a select(v1)·GET mockup·restore(새 버전)·Next 라우트(versions.test 6/14) [x] b 버전 저장(EditState 적용·범위 G-12·토큰 대비·G-01·09·10·13·멱등·VERSION_CONFLICT, versions.test 12/14, ASM-140) [x] c 버전 게이트 잡(version-gate.ts runVersionGateJob)·내보내기 요청 API(409·멱등·GET)·G-12 jsonb 키 순서 무관 비교 → versions.test 13/14(남은 AC-06-41 = G-08 BLK-008) [x] d 워커 루프에 버전 게이트 연결(1초 폴링, 하네스 공유)
   - [ ] 04 공유 링크·채택·내보내기 API·이벤트
   - [ ] 05 화면: S09 편집(스텝·후보 카드·즉시 미리보기)·내보내기·S14 /pricing·재검사 배너·채택 후속 시트
   - [ ] 06 verify:m6 → m6-done
@@ -181,6 +181,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 04:55 | M6-03d 워커 루프가 pending 버전을 판정(runNextVersionGate)
 - 2026-12-04 04:54 | M6-03c 버전 게이트 잡·내보내기 요청 API, versions.test 13/14(AC-06-41은 G-08 BLK-008)
 - 2026-12-04 04:50 | M6-03b 버전 저장 API(재적용·저장 게이트·멱등·충돌), versions.test 12/14(ASM-140). verify:fast unit:changed 10분 초과 → lint·tsc·관련 단위만
 - 2026-12-04 04:36 | M6-03a select·GET mockup·restore API(server/mockups.ts), versions.test 6/14 녹색
