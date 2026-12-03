@@ -32,6 +32,7 @@
     "@tastefit/renderer": "workspace:^",
     "@tastefit/scoring": "workspace:^",
     "@tastefit/storage": "workspace:^",
+    "@tastefit/taxonomy": "workspace:^",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

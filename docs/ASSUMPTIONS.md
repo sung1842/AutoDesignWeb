@@ -1042,3 +1042,10 @@
 - 선택: 새 /api 라우트를 만들지 않고(API 대조 6장 1:1 유지) `/pricing` 서버 액션 `registerInterest` → `paywallInterest()`가 같은 트랜잭션 서버 이벤트를 쓴다. 로그인 사용자는 계정 이메일로 알림(별도 저장 없음), 비로그인은 anon 이벤트 + "로그인하면 계정 이메일로 알려드려요" 안내. 마케팅 수신 동의 문서는 08장 동의 유형에 없어 받지 않는다(HUMAN_TODO 아님, 실제 발송은 P3). `paywall_view`는 클라이언트 `lib/track.ts`로 POST /api/events. 한도 도달 화면(placement quota_*) 연결은 S05·S06 화면 단위
 - 영향 범위: apps/web/src/app/pricing/*, apps/web/src/server/events.ts, apps/web/src/lib/track.ts, copy/ko.ts(pricing.*)
 - 되돌리기 비용: 낮음
+
+## ASM-148 · M6 · conflict · 2026-12-03T21:45Z
+- 질문: S09 편집 미리보기를 어디서 컴파일하나 — 01장 1.8.5·04장 4.15.1은 "브라우저에서 deriveTokens + isomorphic 컴파일러", 그러나 deriveTokens는 `@tastefit/config`(임계값 단일 원천, fs 읽기)에 묶여 있고 DesignData도 서버 파일이다. 선택지(4.15.1 "생성 시 고정")를 어디에 두나
+- 근거 탐색: 01장 1.8.3~1.8.5, 04장 4.15.1·4.15.2, 06장 6.4.3(편집 선택지·미리보기 라우트 없음), 09장 9.5.6(임계값은 getThresholds만), ASM-147(새 /api 대신 서버 액션)
+- 선택: ① 적용·판정 로직을 `server/edit.ts applyEdit` 하나로 모아 저장 게이트와 미리보기가 같은 함수를 쓴다(R-17 "같은 규칙" 보장) ② 미리보기는 `/edit/[mockupId]` 서버 액션이 applyEdit → compilePage → CSP meta(editCsp) → 조화 점수를 돌려주고, 브라우저는 srcdoc만 교체(postMessage 0, sandbox="", 스크립트 0 유지). LLM 호출 0. 서버 계산 p95는 단위 테스트에서 100ms 미만 확인, 최종 기준은 AC-01-36 e2e ③ 선택지(`edit-options.ts editOptions`)는 v1 명세·트리에서 결정적으로 계산(같은 입력 → 같은 선택지 = 고정). 서체 조합은 snapObjective J 증가량 오름차순 ≤4, 색 조합은 유형 팔레트 ≤3, 둘 다 inFeasible + 토큰 대비 AA 사전 통과. 섹션 variant 후보의 LT-05 비활성은 아직 미적용(저장 게이트 G-01이 막는다) ④ 목록 슬롯 텍스트: `{list:[…]}` 항목은 경로 `slots.<sec>.<slot>.<i>`(첫 줄)·`…<i>.sub`(둘째 줄)로 편집(SLOT_PATH 확장, `.sub`는 인덱스 뒤에서만 → hero `sub` 슬롯과 충돌 없음). 이미지 후보 태그 = 트리 슬롯 image.tag ⑤ AA 위반 auto_fix(텍스트 색 스냅)는 후보가 사전 통과라 발생 경로가 없어 미구현, 발생 시 조작 거부 + 01장 문구
+- 영향 범위: apps/web/src/server/{edit,edit-options,mockups}.ts, packages/api-contract/src/edit.ts(SLOT_PATH)
+- 되돌리기 비용: 중간(브라우저 컴파일로 바꾸려면 config 브라우저 진입점·DesignData 직렬화 필요)

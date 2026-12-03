@@ -15,8 +15,8 @@ export type EditL2Key = keyof typeof EDIT_L2;
 export const EDIT_L2_KEYS = Object.keys(EDIT_L2) as EditL2Key[];
 
 const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/;
-/** 트리 슬롯 경로: `slots.<sectionId|nav|footer>.<slot>[.<index>]`. */
-export const SLOT_PATH = /^slots\.[a-z][a-z0-9-]{1,23}\.[a-zA-Z_]{1,32}(\.\d{1,2})?$/;
+/** 트리 슬롯 경로: `slots.<sectionId|nav|footer>.<slot>[.<index>[.sub]]`(sub = 목록 항목 둘째 줄, ASM-148). */
+export const SLOT_PATH = /^slots\.[a-z][a-z0-9-]{1,23}\.[a-zA-Z_]{1,32}(\.\d{1,2}(\.sub)?)?$/;
 const ASSET_ID = /^[a-z0-9_.:-]{1,64}$/;
 
 const OpValue = z.union([

@@ -91,6 +91,9 @@ importers:
       '@tastefit/storage':
         specifier: workspace:^
         version: link:../../packages/storage
+      '@tastefit/taxonomy':
+        specifier: workspace:^
+        version: link:../../packages/taxonomy
       next:
         specifier: ^16.0.0
         version: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

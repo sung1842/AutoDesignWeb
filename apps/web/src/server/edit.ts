@@ -42,15 +42,35 @@ export interface Tree {
   [k: string]: unknown;
 }
 
-/** 슬롯 값의 표시 텍스트 노드(copy.text·link.label.text). 배열 슬롯은 인덱스로 고른다. */
-function textNode(slot: unknown, index: number | null): { text: string } | null {
-  const v = Array.isArray(slot) ? slot[index ?? 0] : slot;
+/** 텍스트 잎 참조(값 읽기·쓰기). `sub`는 목록 항목의 둘째 줄(copy.sub). */
+export interface TextRef {
+  text: string;
+  set(v: string): void;
+}
+/**
+ * 슬롯 값의 표시 텍스트(copy.text·link.label.text, 목록 `{list:[…]}`·배열은 인덱스로 고른다).
+ * sub = 목록 항목 copy.sub(경로 끝 `.sub`, ASM-148).
+ */
+export function textNodeOf(slot: unknown, index: number | null, sub = false): TextRef | null {
+  const list = Array.isArray(slot)
+    ? slot
+    : Array.isArray((slot as { list?: unknown } | null)?.list)
+      ? (slot as { list: unknown[] }).list
+      : null;
+  const v = list ? list[index ?? 0] : slot;
   if (!v || typeof v !== "object") return null;
   const o = v as Record<string, unknown>;
   const copy = (o.copy ?? (o.link as Record<string, unknown> | undefined)?.label) as
     { text?: unknown; copy?: { text?: unknown } } | undefined;
-  const leaf = (copy && "copy" in copy ? copy.copy : copy) as { text?: unknown } | undefined;
-  return leaf && typeof leaf.text === "string" ? (leaf as { text: string }) : null;
+  const leaf = (copy && "copy" in copy ? copy.copy : copy) as Record<string, unknown> | undefined;
+  const key = sub ? "sub" : "text";
+  if (!leaf || typeof leaf[key] !== "string") return null;
+  return {
+    text: leaf[key] as string,
+    set: (x: string) => {
+      leaf[key] = x;
+    },
+  };
 }
 
 /** EditState → v1 트리 사본에 적용. 경로가 트리에 없으면 G-01 위반. */
@@ -81,13 +101,16 @@ function applyTree(
     if (!s) violations.push({ gateId: "G-01", slotId: id, reason: "variant" });
     else s.variant = variant;
   }
-  const slotOf = (path: string): { node: { text: string } | null; holder: Slot | null } => {
-    const [, sec = "", slot = "", idx] = path.split(".");
+  const slotOf = (path: string): { node: TextRef | null; holder: Slot | null } => {
+    const parts = path.split(".");
+    const sub = parts.length === 5 && parts[4] === "sub";
+    if (sub) parts.pop();
+    const [, sec = "", slot = "", idx] = parts;
     const owner =
       sec === "nav" ? tree.nav : sec === "footer" ? tree.footer : (byId.get(sec) ?? null);
     const raw = owner?.slots?.[slot];
     return {
-      node: textNode(raw, idx === undefined ? null : Number(idx)),
+      node: textNodeOf(raw, idx === undefined ? null : Number(idx), sub),
       holder: (raw ?? null) as Slot | null,
     };
   };
@@ -95,8 +118,9 @@ function applyTree(
     const { node } = slotOf(path);
     if (!node) violations.push({ gateId: "G-01", slotId: path, reason: "slot" });
     else {
-      node.text = text.normalize("NFC");
-      edited.push(node.text);
+      const t = text.normalize("NFC");
+      node.set(t);
+      edited.push(t);
     }
   }
   for (const [path, assetId] of Object.entries(es.images)) {
