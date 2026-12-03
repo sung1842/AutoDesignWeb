@@ -1,0 +1,10 @@
+LicenseRef-TasteFit-Generated
+
+This asset (placeholder image, texture or temporary icon shape) was generated
+procedurally by the TasteFit project itself. It contains no third-party work.
+
+Permission is granted to use, copy, modify and redistribute this asset, with or
+without modification, for any purpose, including commercial use, without
+attribution and without warranty of any kind.
+
+(provenance: temp — 문구는 사람(법무) 확인 전 초안이다. HUMAN_TODO 참고)

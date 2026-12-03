@@ -47,7 +47,9 @@
     "presets:lint-matrix": "tsx scripts/data/presets-lint-matrix.ts",
     "sim:survey": "tsx scripts/sim/survey.ts",
     "llm:check": "tsx packages/llm/src/check.ts",
-    "prompts:lock": "tsx packages/llm/src/prompts-lock.ts"
+    "prompts:lock": "tsx packages/llm/src/prompts-lock.ts",
+    "assets:registry": "tsx scripts/data/build-asset-registry.ts",
+    "assets:verify": "tsx scripts/data/assets-verify.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

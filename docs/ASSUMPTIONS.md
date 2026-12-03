@@ -993,3 +993,10 @@
 - 선택: ① L2 편집값은 v1 명세 l2에 덮어 `inFeasible`(프리셋 허용·상충·용도 금지)로 검사, 밖이면 `GATE_FAILED:G-12` ② 통과하면 deriveTokens(브랜드 색 포함)로 전체 토큰 재생성, fg/bg·fg/surface·fg-muted/bg·on-primary/primary·fg-inverse/surface-inverse < contrastBodyMin이면 G-02 ③ 트리 경로 없음·고정 섹션 숨김·첫 섹션 이동은 G-01, 이어 G-01·G-09(treeLint)·G-10(hero·footer 트리 텍스트, nav는 렌더러 워드마크 = 브랜드명) ④ 편집된 텍스트만 judgeAbuse → G-13 ⑤ mockup_edit 이벤트는 저장 1회당 최근 op 10개(auto_fix·reset 제외). v1 게이트 상태: 노출 후보(eligible)·폴백은 passed, 그 밖(픽스처)은 pending
 - 영향 범위: apps/web/src/server/mockups.ts
 - 되돌리기 비용: 낮음
+
+## ASM-141 · M6 · gap · 2026-12-03T20:15Z
+- 질문: 8.4.1 자산 레지스트리(packages/assets/registry.json) temp를 무엇으로 채우나, asset_id 형식은
+- 근거 탐색: 08장 8.4.1·8.4.4, 09장 9.2(tmp_ 접두사·S-10 temp 규칙·Noto CJK temp 항목), 03장 3.9(BLK-011 임시 아이콘)
+- 선택: `pnpm assets:registry`가 B6·B8 temp 묶음에서 결정적으로 생성(226건). id = `tmp_font:<code>`·manifest id(`tmp_img:…`)·`tmp_icon-set:<set>`·`tmp_code-lib:<name>`. 임시 아이콘 도형은 자체 생성이라 `LicenseRef-TasteFit-Generated`(meta.intendedLicense MIT). temp 대체 원본 Noto Sans/Serif CJK KR(OFL) 등록, DejaVu Sans Mono(Bitstream Vera)는 허용 목록 밖이라 미등록 → mono 대체 서체를 쓴 시안 내보내기는 EXPORT_LICENSE_MISSING(B6 실제 파일 투입 시 해소). 라이선스 전문은 SPDX 데이터(spdx-license-list@6.12.0)에서 옮김, author는 "미확인(temp)"
+- 영향 범위: packages/assets/{registry.json,licenses/,src/registry.ts}, scripts/data/{build-asset-registry,assets-verify}.ts
+- 되돌리기 비용: 낮음
