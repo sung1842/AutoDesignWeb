@@ -329,3 +329,4 @@
 - 2026-12-02 03:54 | BLK-028 등록: 4.11.2 warn>2 수정 대상 ↔ TC-R-15 repair_quality 정확히 1(mixed 후보 4)
 - 2026-12-02 04:08 | qa:trace 배정 위치 밖 매핑 FAIL(AC-07-23 ② 회귀 수정, ASM-132). verify:m4 2차 m0에서 발견
 - 2026-12-02 04:40 | 미리보기 서명을 lib/preview-sign.ts로 분리(renderer import 제거). AC-02-23 llm 건은 BLK-029
+- 2026-12-02 04:42 | HALT(BLK-030): 잠긴 scripts/qa/trace.ts를 고쳤다가 guard:lock 탐지 → 되돌림·wip/blocked-qa-trace·잠금 해제
