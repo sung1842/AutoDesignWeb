@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T11:08Z, since: 2026-12-03T15:22Z}
+- lock: {owner: 2026-12-03T11:08Z, since: 2026-12-03T15:39Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -165,7 +165,7 @@
   - [~] 07 worker: [x] a quota_ledger reserve/refund·finishGenerationJob·applyKillSwitch·취소 API·JobBudget(packages/pipeline) [x] b JobBudget·finish 배선(budget_skipped·COST_CAP·A11, 스텁: ok 원가 0.23362 = C_base) [~] c [x] U-01 두 물결(카피 ∥ 후보 0 → t1 정산 → 1~5 예약, usage_overrun 거부 집합 = 6.9.4 ⑦ 표) [x] SLO 120s abort·호출 타임아웃 [x] 180s 강제 종료·취소 신호 abort(ASM-126, tests/worker 1/1)·GEN_MAX_CONCURRENT_JOBS(queue.ts 기존)
   - [~] 08 생성 API·폴링·이벤트: [x] a projects·generations·GET 폴링·ETag·멱등·attestation·retention brief_drafts [~] b [x] MockupCard 채우기 [x] cancel·generate_request 이벤트(기존) [x] GET /api/projects(:id)(ASM-123, tests/web 1/1) [x] DELETE /api/projects/:id(행만, 진행 중 409, 객체 삭제는 M7 deleteOwnedRenders, ASM-124)
   - [~] 09 화면: [x] S04·S05·S06·S07·S08 1차(서버 액션·검증 공유·자동 제출·폴링·취소 시트·카드), next build 통과 [x] 점진 노출(변형 확정 즉시 mockups·n_real, ASM-128)·[x] 미리보기 URL 발급·preview 호스트 라우트(ASM-129) [x] 3001 기동(dev:stack preview-proxy, Host 유지) [x] S08 큰 미리보기 iframe(sandbox=""·뷰포트 토글·전체 화면) [x] preview /assets·/fonts 서빙(서브셋 렌더 시 생성)·next build 확인(ASM-133) [ ] S08 선택(M6 연결)·Google 버튼(supabase needs_ci)
-  - [ ] 10 verify:m5 → m5-done: [x] 1차(20df52e, 104분, reports/verify-m5-1.json) fail: m4 AC-06-46 1건(단독 통과, 간헐), m5 비BLK 19건(pipeline 8·scenarios 8·ui 3). 대부분 G-08 axe 미실행(BLK-008)으로 노출 0 추정 → [ ] 진단: G-08 임시 통과 패치(워크트리 전용, 커밋 안 함)로 m5 재실행해 BLK-008 원인과 실제 버그 분리
+  - [ ] 10 verify:m5 → m5-done: [x] 1차(20df52e, 104분, reports/verify-m5-1.json) fail: m4 AC-06-46 1건(단독 통과, 간헐), m5 비BLK 19건(pipeline 8·scenarios 8·ui 3). 대부분 G-08 axe 미실행(BLK-008)으로 노출 0 추정 → [x] 진단(G-08 임시 통과, 워크트리 전용·되돌림): pipeline+scenarios 17 fail 중 10건 = G-08(BLK-008), 남은 7건 = 실제: [ ] a ok에 gen_layout 7(diversity 1 추가, AC-06-56)·mixed diversity [1,5](TC-R-15)·AC-09-07 [ ] b cost_ramp 순서(6≠8)·usage_overrun partial·거부 집합 [ ] c slow 노출 0(AC-06-40) [ ] d BLOCKED.md BLK-008 재현 줄에 G-08 원인 10건 추가
 - M7 이월: deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
 - [x] M0 [x] M1 [x] M2 [x] M3 [x] M4 [ ] M5 [ ] M6 [ ] M7 [ ] M8
