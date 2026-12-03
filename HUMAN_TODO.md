@@ -74,3 +74,6 @@
 - 에이전트가 잠긴 scripts/qa/trace.ts를 고쳐 커밋했다가 guard:lock이 잡아 9.5.3 규칙대로 HALT했습니다. 파일은 잠긴 내용으로 되돌려 guard는 녹색입니다.
 - 남은 문제: 잠긴 M0 테스트 AC-07-23 ②가 실패합니다(AC-06-09가 M5에서 매핑된 뒤 qa:trace 합집합 판정 때문). 수정안은 브랜치 `wip/blocked-qa-trace`(04041b4)에 있습니다.
 - 절차: 수정안 검토 → scripts/qa/trace.ts 반영 → config/lock/locked-hashes.json 해시 갱신 → PROGRESS.md status를 IN_PROGRESS로 바꾸면 다음 예약 세션이 이어서 진행합니다.
+
+## BLK-031 (M4) · 2026-12-03
+- 07장 사람 relock 절차의 `human-lock` 태그를 만들면 잠긴 AC-07-24 테스트 2건이 FAIL합니다(human-lock이 baseRef면 review-pass 대조를 건너뜀). 이번 BLK-030 relock은 태그 없이 처리했습니다(AD-037). 향후 human-lock을 쓸 계획이면 테스트·절차 중 어느 쪽을 맞출지 정해 주세요.
