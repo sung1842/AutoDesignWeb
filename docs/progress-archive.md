@@ -328,3 +328,4 @@
 - 2026-12-02 03:54 | M5-06b 카피 패치(위반 덱 옵션만 교체→다른 index→템플릿, 재검사, ASM-131)
 - 2026-12-02 03:54 | BLK-028 등록: 4.11.2 warn>2 수정 대상 ↔ TC-R-15 repair_quality 정확히 1(mixed 후보 4)
 - 2026-12-02 04:08 | qa:trace 배정 위치 밖 매핑 FAIL(AC-07-23 ② 회귀 수정, ASM-132). verify:m4 2차 m0에서 발견
+- 2026-12-02 04:40 | 미리보기 서명을 lib/preview-sign.ts로 분리(renderer import 제거). AC-02-23 llm 건은 BLK-029

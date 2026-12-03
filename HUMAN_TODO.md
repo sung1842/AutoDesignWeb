@@ -77,3 +77,6 @@
 
 ## BLK-031 (M4) · 2026-12-03
 - 07장 사람 relock 절차의 `human-lock` 태그를 만들면 잠긴 AC-07-24 테스트 2건이 FAIL합니다(human-lock이 baseRef면 review-pass 대조를 건너뜀). 이번 BLK-030 relock은 태그 없이 처리했습니다(AD-037). 향후 human-lock을 쓸 계획이면 테스트·절차 중 어느 쪽을 맞출지 정해 주세요.
+
+## BLK-032 (M5) · 2026-12-03
+- Mock `cost_ramp`(후보 2~5 조화 < 80)는 현재 조화 점수 구조상 hero.centered(CF-12)로만 만들 수 있어, 같은 변형 두 후보의 hero가 같아지고(4.8 위반) 다양성 재호출 비용 때문에 06장 6.9.4 ⑦ 기대 순서가 깨집니다. low-score 고정 트리 마련, cost_ramp에서 hero 다양성 면제, 또는 수정 대상 단위(후보당 vs 변형당 1회) 중 무엇을 택할지 정해 주세요. 상세: BLOCKED.md BLK-032

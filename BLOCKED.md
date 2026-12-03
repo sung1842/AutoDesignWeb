@@ -301,3 +301,11 @@
 - 처리: BLK-030 relock 때 만든 로컬 human-lock 태그 삭제(AD-037). 현재는 spec-lock baseRef로 guard 녹색(BLOCKED만)
 - 사람 판단: 향후 human-lock을 쓸 때 AC-07-24 테스트를 human-lock 상황에 맞게 고칠지 결정
 - 상태: open
+
+## BLK-032 · M5 · locked-conflict · 2026-12-03T17:05Z
+- 대상: tests/acceptance/m5/scenarios.test.ts "AC-06-61 · AC-04-37 ② cost_ramp"(잠금) ↔ 04장 4.8 같은 변형 두 후보 hero 다름 + ASM-130(워커 조화는 정적이라 H < 80은 CF-12 hero.centered로만 가능)
+- 증상: cost_ramp는 후보 2~5(v_fit·v_bal 4개)가 모두 H < 80이어야 하는데, Mock이 낼 수 있는 유일한 수단이 hero.centered(CF-12)라 같은 변형 두 후보 hero가 같아져 DIV-HERO diversity 재호출이 생긴다. 그 비용(est ≈ 0.0365)이 6.9.4 ⑦ 산술(0.24435 → 수정 1회 0.27477)에 없어 기대 순서(judge_vision 6 skip → repair ok → repair skip)가 깨진다. 또 현재 수정 대상은 후보 단위라 B·C 실패 후보 4개 중 3개를 시도해 skip 행이 2개가 된다(기대 1개 = 변형당 1회로 읽힘, 06장 6.2.3 "해당 변형만 재생성 1회")
+- 재현: pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "cost_ramp"
+- 시도: (1) lowScoreTree를 후보 2~5에 적용 → diversity 2회(1 ok, 1 skip_repair)로 순서 붕괴 (2) 쌍의 둘째만 다른 hero → H 100으로 미달 아님. S7을 수정 루프 앞으로 옮기는 것(ASM-137)은 반영함
+- 제안(사람): ① 9.6.2 low-score-trees를 렌더 측정 조화(H1~H9)로 깎는 고정 트리로 마련하거나 ② cost_ramp에서 DIV-HERO를 면제할지 ③ 수정 대상을 변형당 1후보로 할지(4.11.2 "후보당" vs 6.2.3 "해당 변형만") 정해 주세요
+- 상태: open
