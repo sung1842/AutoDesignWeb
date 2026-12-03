@@ -268,6 +268,10 @@ export async function runExportJob(
       registry: reg,
       readText: (p) => readFileSync(join(ROOT, p), "utf8"),
       tokens: JSON.parse(tokenFiles["tokens/tokens.json"] ?? "{}") as Record<string, unknown>,
+      tokenCss: {
+        tokens: tokenFiles["tokens/tokens.css"] ?? "",
+        theme: tokenFiles["tokens/theme.css"] ?? "",
+      },
       styleguideHtml: styleguideHtml(tokens, {
         brand: brandName,
         typeId: spec.type_id,

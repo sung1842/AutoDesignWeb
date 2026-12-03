@@ -101,7 +101,13 @@ beforeAll(async () => {
     }
     ms = await P.rows("select id, variant from mockups where job_id = $1", [j.jobId]);
   }
-  mockupId = String(ms.find((m) => m.variant === "v_true")?.id ?? ms[0]?.id);
+  // AC-08-19 주입 검사가 성립하도록 이미지 슬롯이 있는 시안을 고른다(없으면 v_true)
+  const withImg = await P.rows(
+    `select m.id from mockups m join candidates c on c.id = m.candidate_id
+      where m.job_id = $1 and c.layout_tree::text like '%tmp_img:%' order by m.variant limit 1`,
+    [j.jobId],
+  );
+  mockupId = String(withImg[0]?.id ?? ms.find((m) => m.variant === "v_true")?.id ?? ms[0]?.id);
   const s = await P.call(jar, "POST", `/api/mockups/${mockupId}/select`);
   expect([200, 201], JSON.stringify(s.body)).toContain(s.status);
   versionId = String(

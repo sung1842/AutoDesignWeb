@@ -1021,3 +1021,10 @@
 - 선택: ① 객체 경로는 `<owner_id>/<export_id>.zip`, 파일명 `<brand-slug>-<variant>-v<N>-<format>.zip`은 zip 메타(다운로드 이름)용. 슬러그 = 브랜드명 ASCII 영숫자·하이픈, 비면 `mockup-<id 앞 8자>` ② 워커 서버 이벤트(export_complete·export_failed·mockup_adopted)의 anon_id = 사용자 최근 identity_links.anon_id, 없으면 user_id 문자열, device desktop ③ styleguide.html 1차는 tokens 색 칩·HEX·타입·radius·space 표(대비 쌍·컴포넌트 샘플은 M6-02d) ④ mark_adopted는 같은 트랜잭션의 조건부 UPDATE(6.3.4 동작)
 - 영향 범위: apps/worker/src/jobs/export.ts, packages/exporter/src/styleguide.ts, apps/web/src/server/exports.ts(downloadUrl 5분 서명)
 - 되돌리기 비용: 낮음
+
+## ASM-145 · M6 · gap · 2026-12-03T21:05Z
+- 질문: react_zip의 블록 TSX 판(`packages/blocks/<block>/<variant>.tsx`, 사람 작성)이 없을 때 무엇으로 만드나
+- 근거 탐색: 04장 4.16.1 생성 방법·파일 트리, 4.16.2 E-08, 07장 TC-X-02, docs/dependency-allowlist.md
+- 선택: temp로 컴파일러 HTML을 JSX로 옮긴다(packages/exporter/src/react.ts: 속성명 변환·숫자 속성·중괄호 이스케이프·textarea defaultValue). `<section data-block data-variant>`마다 `components/sections/<Block><Variant>.tsx`(같은 이름은 번호), 나머지 골격은 app/page.tsx, html 속성·metadata.generator는 app/layout.tsx, CSS는 globals.css(`@import "tailwindcss"` + theme.css + 컴파일 CSS), 자산은 public/{fonts,images}. 템플릿 고정 파일은 packages/exporter/templates/react-tailwind(next 16.4.6·react 19.3.1·tailwindcss 4.3.5 고정, 빌드 도구 typescript·@types·eslint·eslint-config-next는 devDependencies). 2026-12-04 이 환경(npm 레지스트리 접속)에서 1회 `npm i && tsc --noEmit && next build && eslint .` 오류 0 확인(경고: no-img-element 4). 오프라인 캐시 빌드·픽셀 비교(E-02·E-08)는 야간 CI(needs_ci)
+- 영향 범위: packages/exporter/{src/react.ts,templates/react-tailwind/}
+- 되돌리기 비용: 중간(사람 TSX 판이 들어오면 react.ts를 그 판 조립으로 교체)

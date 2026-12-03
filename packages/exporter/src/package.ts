@@ -4,6 +4,7 @@ import { type AssetRegistry, type UsedAssets, resolveExportAssets } from "@taste
 import { withFontLicenses } from "./dtcg.js";
 import { creditsComment, creditsMd, licenseFiles, licensesMd } from "./licenses.js";
 import { README_IMAGES, README_TERMS, aiNoticeMd, readmeAiSection } from "./notice.js";
+import { buildReactFiles } from "./react.js";
 import { zipFiles } from "./zip.js";
 
 export type ExportFormat = "html_zip" | "react_zip" | "dtcg_json";
@@ -31,7 +32,21 @@ export interface ExportInput {
   tokens: Record<string, unknown>;
   /** formatGuide 기반 styleguide.html(T-32, M6-02d). */
   styleguideHtml: string;
+  /** design-spec exportTokens의 tokens/tokens.css·tokens/theme.css(react_zip @theme). */
+  tokenCss?: { tokens: string; theme: string };
 }
+
+/** react_zip 템플릿 고정 파일(packages/exporter/templates/react-tailwind). */
+export const REACT_TEMPLATE_DIR = "packages/exporter/templates/react-tailwind";
+export const REACT_TEMPLATE_FILES = [
+  ".gitignore",
+  "eslint.config.mjs",
+  "next-env.d.ts",
+  "next.config.ts",
+  "package.json",
+  "postcss.config.mjs",
+  "tsconfig.json",
+] as const;
 
 export type ExportResult =
   | { ok: true; fileName: string; zip: Buffer; files: Map<string, string | Uint8Array> }
@@ -191,7 +206,30 @@ export function buildExport(inp: ExportInput): ExportResult {
     files.set("html/index.html", html);
     files.set("html/styles.css", z.css);
   } else if (inp.format === "react_zip") {
-    problems.push("react_zip 템플릿 미구현(M6-02c)");
+    for (const p of referencedAssets(inp.html)) {
+      const bytes = inp.assetFiles.get(p);
+      if (!bytes) {
+        problems.push(`자산 파일 없음: ${p}`);
+        continue;
+      }
+      const rel = p.startsWith(SERVE_FONT)
+        ? `react/public/fonts/${p.slice(SERVE_FONT.length)}`
+        : `react/public/images/${p.slice(SERVE_IMG.length)}`;
+      files.set(rel, bytes);
+    }
+    const template = new Map(
+      REACT_TEMPLATE_FILES.map((f) => [f, inp.readText(`${REACT_TEMPLATE_DIR}/${f}`)] as const),
+    );
+    const react = buildReactFiles({
+      html: inp.html,
+      css: /<style>([\s\S]*?)<\/style>/.exec(inp.html)?.[1] ?? "",
+      tokensCss: inp.tokenCss?.tokens ?? "",
+      themeCss: inp.tokenCss?.theme ?? "",
+      title: /<title>([^<]*)<\/title>/.exec(inp.html)?.[1] ?? inp.brandSlug,
+      description: `${inp.brandSlug} — TasteFit 시안`,
+      template,
+    });
+    for (const [k, v] of react) files.set(k, v);
   }
 
   for (const [name, v] of files)
