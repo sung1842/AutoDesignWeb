@@ -7,25 +7,13 @@ import {
   IDEMPOTENCY_KEY,
   RestoreReqSchema,
   VersionSaveReqSchema,
-  type EditState,
 } from "@tastefit/api-contract";
-import { judgeAbuse } from "@tastefit/compliance";
-import { findRepoRoot, thresholdNumber } from "@tastefit/config";
 import { q, type Row, type Tx } from "@tastefit/db";
-import {
-  deriveTokens,
-  inFeasible,
-  loadDesignData,
-  presetOfType,
-  ratio2,
-  type DesignData,
-  type DesignSpec,
-} from "@tastefit/design-spec";
-import { treeLint } from "@tastefit/linter";
-import { GATE_FNS } from "@tastefit/scoring";
+import type { DesignSpec } from "@tastefit/design-spec";
 import type { Deps } from "./api";
 import { requireUser } from "./auth";
 import { serverEvent } from "./events";
+import { applyEdit } from "./edit";
 import { ApiError, ensureAnon, parsed, readJson, type Ctx } from "./http";
 import { currentSeason } from "./survey";
 
@@ -227,128 +215,6 @@ export async function restoreVersion(
   });
 }
 
-// ── 버전 저장(4.15.2 저장 게이트, D-0623, R-17) ─────────────────────────────────────────────
-
-/** 렌더 없이 판정하는 저장 게이트(D-0623). 실패 ID는 `GATE_FAILED:<id>`(R-13). */
-type SaveGateId = "G-01" | "G-02" | "G-09" | "G-10" | "G-12" | "G-13";
-interface Violation {
-  gateId: SaveGateId;
-  slotId?: string;
-  value?: string;
-  reason?: string;
-}
-
-const DESIGN = (): DesignData => (DESIGN_DATA ??= loadDesignData(findRepoRoot()));
-let DESIGN_DATA: DesignData | null = null;
-
-type Slot = Record<string, unknown>;
-interface Section {
-  id: string;
-  block: string;
-  variant: string;
-  hidden?: boolean;
-  slots: Record<string, Slot>;
-}
-interface Tree {
-  nav?: { variant: string; slots: Record<string, Slot> };
-  sections: Section[];
-  footer?: { variant: string; slots: Record<string, Slot> };
-  [k: string]: unknown;
-}
-
-/** 슬롯 값의 표시 텍스트 노드(copy.text·link.label.text). 배열 슬롯은 인덱스로 고른다. */
-function textNode(slot: unknown, index: number | null): { text: string } | null {
-  const v = Array.isArray(slot) ? slot[index ?? 0] : slot;
-  if (!v || typeof v !== "object") return null;
-  const o = v as Record<string, unknown>;
-  const copy = (o.copy ?? (o.link as Record<string, unknown> | undefined)?.label) as
-    { text?: unknown; copy?: { text?: unknown } } | undefined;
-  const leaf = (copy && "copy" in copy ? copy.copy : copy) as { text?: unknown } | undefined;
-  return leaf && typeof leaf.text === "string" ? (leaf as { text: string }) : null;
-}
-
-/** EditState → v1 트리 사본에 적용. 경로가 트리에 없으면 G-01 위반. */
-function applyTree(
-  v1: Tree,
-  es: EditState,
-): { tree: Tree; violations: Violation[]; edited: string[] } {
-  const tree = JSON.parse(JSON.stringify(v1)) as Tree;
-  const violations: Violation[] = [];
-  const edited: string[] = [];
-  const byId = new Map(tree.sections.map((s) => [s.id, s]));
-  const fixed = new Set(["hero"]);
-  if (es.sections.order) {
-    const ids = tree.sections.map((s) => s.id);
-    const same =
-      es.sections.order.length === ids.length && es.sections.order.every((x) => byId.has(x));
-    if (!same || es.sections.order[0] !== ids[0])
-      violations.push({ gateId: "G-01", reason: "section_order" });
-    else tree.sections = es.sections.order.map((x) => byId.get(x) as Section);
-  }
-  for (const id of es.sections.hidden ?? []) {
-    const s = byId.get(id);
-    if (!s || fixed.has(s.block)) violations.push({ gateId: "G-01", slotId: id, reason: "hide" });
-    else s.hidden = true;
-  }
-  for (const [id, variant] of Object.entries(es.sections.variants ?? {})) {
-    const s = byId.get(id);
-    if (!s) violations.push({ gateId: "G-01", slotId: id, reason: "variant" });
-    else s.variant = variant;
-  }
-  const slotOf = (path: string): { node: { text: string } | null; holder: Slot | null } => {
-    const [, sec = "", slot = "", idx] = path.split(".");
-    const owner =
-      sec === "nav" ? tree.nav : sec === "footer" ? tree.footer : (byId.get(sec) ?? null);
-    const raw = owner?.slots?.[slot];
-    return {
-      node: textNode(raw, idx === undefined ? null : Number(idx)),
-      holder: (raw ?? null) as Slot | null,
-    };
-  };
-  for (const [path, text] of Object.entries(es.texts)) {
-    const { node } = slotOf(path);
-    if (!node) violations.push({ gateId: "G-01", slotId: path, reason: "slot" });
-    else {
-      node.text = text.normalize("NFC");
-      edited.push(node.text);
-    }
-  }
-  for (const [path, assetId] of Object.entries(es.images)) {
-    const { holder } = slotOf(path);
-    const img = (holder as { image?: { asset_id?: string } } | null)?.image;
-    if (!img) violations.push({ gateId: "G-01", slotId: path, reason: "image" });
-    else img.asset_id = assetId;
-  }
-  return { tree, violations, edited };
-}
-
-/** 슬롯 텍스트 전부(G-10 위치별·G-13 전체). */
-function textsOf(x: unknown, out: string[] = []): string[] {
-  if (Array.isArray(x)) for (const v of x) textsOf(v, out);
-  else if (x && typeof x === "object")
-    for (const [k, v] of Object.entries(x as Record<string, unknown>))
-      if (k === "text" && typeof v === "string") out.push(v);
-      else textsOf(v, out);
-  return out;
-}
-
-/** 토큰 쌍 대비(4.15.2 저장 시 토큰 대비 검사, 03장 3.1.3 본문 쌍). */
-function tokenContrast(tokens: Record<string, unknown>): string[] {
-  const color = (tokens.color ?? {}) as Record<string, { $value?: { hex?: string } }>;
-  const hex = (n: string) => color[n]?.$value?.hex ?? "";
-  const body = thresholdNumber("generation.contrastBodyMin");
-  const pairs: [string, string][] = [
-    ["fg", "bg"],
-    ["fg", "surface"],
-    ["fg-muted", "bg"],
-    ["on-primary", "primary"],
-    ["fg-inverse", "surface-inverse"],
-  ];
-  return pairs
-    .filter(([a, b]) => hex(a) && hex(b) && ratio2(hex(a), hex(b)) < body)
-    .map(([a, b]) => `${a}/${b}`);
-}
-
 const sha = (x: unknown): string => createHash("sha256").update(JSON.stringify(x)).digest("hex");
 
 /**
@@ -410,58 +276,12 @@ export async function saveVersion(
     if (!spec) throw new ApiError("NOT_FOUND", "no spec");
     const brand = (job.rows[0]?.brand ?? {}) as { name?: string; brandColor?: string };
     const es = b.editState;
-    const violations: Violation[] = [];
-
-    // ① L2: 4.15.1 선택지(프리셋 허용·상충·용도 금지) 밖이면 G-12 명세 무결성
-    const data = DESIGN();
-    const l2: DesignSpec["l2"] = { ...spec.l2 };
-    for (const [k, v] of Object.entries(es.l2)) if (v !== undefined) l2[k] = String(v);
-    let tokens = v1.tokens as Record<string, unknown>;
-    if (Object.keys(es.l2).length) {
-      const ok = inFeasible(
-        l2,
-        { typeId: spec.type_id, purpose: spec.purpose, signatureId: spec.signature?.id },
-        data,
-      );
-      if (!ok) violations.push({ gateId: "G-12", reason: "edit_out_of_range" });
-      else {
-        const preset = presetOfType(spec.type_id, data);
-        tokens = deriveTokens(
-          {
-            presetId: preset.id,
-            l2,
-            // 생성 때와 같은 입력(명세의 브랜드 색 기록, 3.13)으로 다시 만든다(G-12 일치)
-            brand: spec.brand_color?.hex_in ? { hex: spec.brand_color.hex_in } : null,
-          },
-          data,
-        ).tokenSet;
-        for (const pair of tokenContrast(tokens))
-          violations.push({ gateId: "G-02", value: pair, reason: "contrast" });
-      }
-    }
-    // ② 트리: 섹션·텍스트·이미지
-    const t = applyTree(v1.layout_tree as Tree, es);
-    violations.push(...t.violations);
-    const g01 = GATE_FNS["G-01"]?.({ spec: { ...spec, l2 }, tree: t.tree });
-    if (g01 && !g01.pass) violations.push({ gateId: "G-01", reason: g01.violations.join("; ") });
-    const g09 = GATE_FNS["G-09"]?.({ lint: treeLint({ ...spec, l2 }, t.tree) });
-    if (g09 && !g09.pass) violations.push({ gateId: "G-09", reason: g09.violations.join("; ") });
-    const where = (blk: string): string[] =>
-      blk === "footer"
-        ? textsOf(t.tree.footer)
-        : textsOf(t.tree.sections.filter((s) => s.block === blk));
-    // nav 워드마크는 렌더러가 브랜드명으로 그린다(트리에 편집 슬롯 없음) → 정적 판정은 hero·footer 텍스트만 본다
-    const g10 = GATE_FNS["G-10"]?.({
-      brandName: brand.name ?? "",
-      nav: [brand.name ?? ""],
-      hero: where("hero"),
-      footer: where("footer"),
-    });
-    if (g10 && !g10.pass) violations.push({ gateId: "G-10", reason: g10.violations.join("; ") });
-    // ③ 편집 텍스트 슬롯 남용 판정(08장 8.9.2, S-24)
-    for (const a of judgeAbuse(t.edited))
-      violations.push({ gateId: "G-13", value: a.term, reason: a.reason });
-
+    const { tokens, tree, violations } = applyEdit(
+      spec,
+      { tokens: v1.tokens, layout_tree: v1.layout_tree },
+      es,
+      brand,
+    );
     if (violations.length) {
       const failed = [...new Set(violations.map((v) => `GATE_FAILED:${v.gateId}`))];
       throw new ApiError("EDIT_GATE_FAILED", "edit gate failed", { failed, violations });
@@ -471,8 +291,8 @@ export async function saveVersion(
       source: CHANGE_SOURCE_OF[b.trigger] ?? "edit_manual",
       editState: es,
       tokens,
-      layoutTree: t.tree,
-      renderHash: sha({ tokens, tree: t.tree }),
+      layoutTree: tree,
+      renderHash: sha({ tokens, tree }),
     });
     const body = { ...out, gateStatus: "pending" as const };
     await q(
