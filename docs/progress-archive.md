@@ -316,3 +316,5 @@
 - 2026-11-27 12:23 | M5-01h2 화면 E2E(screens.spec·ui 브리지, 11 AC)·ko.ts 누락 키 4. audit 리터럴 0
 - 2026-11-27 12:17 | M5-01h1 scenarios.test(9.6.2 전 시나리오·비용·시간 10 AC)·pipe 헬퍼. 현재 BLK-008로 잡 failed
 - 2026-11-27 12:08 | 잠금 회수(이전 23:52Z, 3h+). 새 컨테이너 복원(unshallow·태그·install·PG·seed·survey:build)
+- 2026-12-02 03:24 | M5-05 프롬프트 프런트매터·renderPrompt·prompts.lock·llm:check 대조(ASM-125). verify:m4 2차 백그라운드
+- 2026-12-02 03:21 | M5-08b DELETE /api/projects/:id(cascade·진행 중 409, 객체 삭제 M7 이월, ASM-124)
