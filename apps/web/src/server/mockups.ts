@@ -429,7 +429,8 @@ export async function saveVersion(
           {
             presetId: preset.id,
             l2,
-            brand: brand.brandColor ? { hex: brand.brandColor } : null,
+            // 생성 때와 같은 입력(명세의 브랜드 색 기록, 3.13)으로 다시 만든다(G-12 일치)
+            brand: spec.brand_color?.hex_in ? { hex: spec.brand_color.hex_in } : null,
           },
           data,
         ).tokenSet;

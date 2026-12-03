@@ -14,6 +14,7 @@ import { callback, me, saveConsents } from "./auth";
 import { createBriefDraft, getBriefDraft } from "./brief";
 import { cancelGeneration, createGeneration, getGeneration } from "./generations";
 import { redeemInvite } from "./invites";
+import { createExport, getExport } from "./exports";
 import { getMockup, restoreVersion, saveVersion, selectMockup } from "./mockups";
 import { createProject, deleteProject, getProject, listProjects } from "./projects";
 import { clientEvents } from "./events";
@@ -136,6 +137,19 @@ const R: [string, RegExp, Route][] = [
     "POST",
     /^\/api\/mockups\/([^/]+)\/restore$/,
     async (c, d, m) => json(c, 201, await restoreVersion(c, d, m[1] ?? "")),
+  ],
+  [
+    "POST",
+    /^\/api\/mockup-versions\/([^/]+)\/exports$/,
+    async (c, d, m) => {
+      const r = await createExport(c, d, m[1] ?? "");
+      return json(c, r.status, r.body);
+    },
+  ],
+  [
+    "GET",
+    /^\/api\/exports\/([^/]+)$/,
+    async (c, d, m) => json(c, 200, await getExport(c, d, m[1] ?? "")),
   ],
   ["GET", /^\/api\/me$/, async (c, d) => json(c, 200, await me(c, d))],
   [

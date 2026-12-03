@@ -102,6 +102,7 @@
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "usage_overrun: A11"
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-06-40 slow"
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-02 · AC-01-24"
+- 재현(M6 G-08, 버전 렌더 게이트): pnpm -s exec vitest run tests/acceptance/m6/versions.test.ts -t "AC-06-41"
 - 상태: open
 
 ## BLK-009 · M2 · locked-conflict · 2026-11-25T04:25Z

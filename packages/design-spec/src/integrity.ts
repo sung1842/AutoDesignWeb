@@ -100,7 +100,18 @@ export function specTokenDrift(spec: unknown, data: DesignData): string[] {
   } catch (e) {
     return [`deriveTokens 실패: ${(e as Error).message}`];
   }
-  const key = (t: Obj): string => JSON.stringify({ t: t.$type, v: t.$value });
+  // jsonb 왕복은 객체 키 순서를 바꾼다(저장된 버전 토큰, M6) → 키를 정렬해 비교한다
+  const stable = (x: unknown): unknown =>
+    Array.isArray(x)
+      ? x.map(stable)
+      : x !== null && typeof x === "object"
+        ? Object.fromEntries(
+            Object.keys(x as Obj)
+              .sort()
+              .map((k) => [k, stable((x as Obj)[k])]),
+          )
+        : x;
+  const key = (t: Obj): string => JSON.stringify(stable({ t: t.$type, v: t.$value }));
   const a = new Map(tokenLeaves(derived).map((x) => [x.path.join("."), key(x.tok)]));
   const b = new Map(tokenLeaves(s.tokens).map((x) => [x.path.join("."), key(x.tok)]));
   const out: string[] = [];
