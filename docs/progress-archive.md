@@ -300,3 +300,19 @@
 - 2026-11-27 07:32 | M5-04 brief-drafts·정규화·마스킹·고위험 판정(brief.test 8/8, AC-08-41)
 - 2026-11-27 07:25 | M5-01b brief.test WIP·fixtures/brands. verify:m4 백그라운드 진행 중
 - 2026-11-27 07:16 | M5-02 AuthPort local·mail local·콜백·me·consents(auth.test 7/7). BLK-026 재현
+- 2026-12-02 03:18 | M5-08b GET /api/projects·/:id(ProjectSummary·JobSummary·커서, ASM-123). 새 컨테이너 복원
+- 2026-12-02 03:08 | 잠금 회수(이전 2026-11-27T04:20Z, 4일+). 로그 15줄 정리
+- 2026-11-27 13:20 | 공유 생성·신고·권리 요청 최소 경로(AC-08-41d 2/2 녹색, ASM-122). m2 render 재확인 진행 중
+- 2026-11-27 13:17 | 4.9.4 이미지: 톤 규칙·업종 매칭 0 색면 대체(substituted)·portfolio placeholder, photoSubstituted 뷰·S08 문구(스텁 확인)
+- 2026-11-27 13:12 | M5-05 callLlm 재시도·폴백 모델 전환(스텁: rate_limit 2회·server_error 4회/후보, ok 13호출 유지)
+- 2026-11-27 13:10 | M5-07c U-01 두 물결·SLO abort(axe 스텁 로컬 확인: ok 13호출 succeeded, usage_overrun 0.53933 succeeded·A11). 남은: low-score-trees·재시도·폴백 모델
+- 2026-11-27 12:55 | 미리보기 /healthz, industryTags·maxCharsJob(design-spec)·워커 배선. 앞 로그·ASM 시각 오기 정정(실제 커밋 시각)
+- 2026-11-27 12:50 | M5-01 완료: test(acc) 5a742c9, 자체 잠금 18파일(tests/acceptance/m5·e2e/m5·_support/pipe.ts). ≤M5 매핑 누락 0
+- 2026-11-27 12:49 | e2e/m5 구조 수정: 시나리오 env·준비/확인 분리(30s 러너 기본 유지, ASM-121). scenarios.test 실행 단계 분리
+- 2026-11-27 12:39 | M5-01h3 deck.test·golden 보강(AC-04-44·46, ASM-120). qa:trace ≤M5 매핑 누락 0, audit 리터럴 0
+- 2026-11-27 12:32 | M5-01h3 access.test(AC-06-59 ①~⑦, 5/7 녹색, ⑥ healthz 미구현, ASM-119)
+- 2026-11-27 12:30 | M5-01h3 fallback.test(AC-04-25)·abuse.test(AC-08-41b·41d, ASM-117·118). 남은 매핑 04-44·04-46·06-59
+- 2026-11-27 12:26 | M5-01h3a golden.test(32×3 Mock, AC-01-30·32·04-16·24·08-25, ASM-116)·AC-01-28 manual
+- 2026-11-27 12:23 | M5-01h2 화면 E2E(screens.spec·ui 브리지, 11 AC)·ko.ts 누락 키 4. audit 리터럴 0
+- 2026-11-27 12:17 | M5-01h1 scenarios.test(9.6.2 전 시나리오·비용·시간 10 AC)·pipe 헬퍼. 현재 BLK-008로 잡 failed
+- 2026-11-27 12:08 | 잠금 회수(이전 23:52Z, 3h+). 새 컨테이너 복원(unshallow·태그·install·PG·seed·survey:build)
