@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T17:08Z, since: 2026-12-03T19:57Z}
+- lock:
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-04 07:08  # 이 세션 시작(02:08 KST)+5h 추정
-- 마지막 갱신: 2026-12-04 04:57 KST (M6 exporter DTCG)
+- 마지막 갱신: 2026-12-04 04:58 KST (M6 진행, 잠금 해제)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -181,6 +181,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 04:58 | 세션 종료·잠금 해제. 다음: M6-02b2 자산 레지스트리 temp → 02a HTML zip → 01b 내보내기 수용 테스트
 - 2026-12-04 04:57 | M6-02b exporter DTCG 검사·라이선스 확장 메타·AI 고지 문구(단위 5/5)
 - 2026-12-04 04:55 | M6-03d 워커 루프가 pending 버전을 판정(runNextVersionGate)
 - 2026-12-04 04:54 | M6-03c 버전 게이트 잡·내보내기 요청 API, versions.test 13/14(AC-06-41은 G-08 BLK-008)
@@ -195,16 +196,3 @@
 - 2026-12-04 02:56 | AC-01-26 원인: 다른 브라우저 임시본·결과 귀속 수단 부재 → BLK-033(needs-human, 보안 모델)
 - 2026-12-04 01:39 | ui E2E 3건 진단 메모(G-08 외 원인), 세션 종료·잠금 해제
 - 2026-12-04 01:32 | BLK-032 등록(cost_ramp H<80 ↔ 4.8 hero 다양성), HUMAN_TODO. 다음: ui E2E 3건 진단 → verify:m5 2차
-- 2026-12-04 01:31 | m5 재진단: 비BLK 남은 것 cost_ramp 1건(G-08 외), mixed 2건은 BLK-018·028
-- 2026-12-04 01:12 | 워커 S7 비전 채점을 수정 루프 앞으로(4.1 phase 순서, ASM-137)
-- 2026-12-04 00:59 | BLK-008에 verify:m5 G-08 원인 10건 재현 줄 추가(진단 근거), cost_ramp 메모
-- 2026-12-04 00:54 | M5 다양성: hero 종류 조건 대상·구체 힌트, Mock v_true 표준 밖 hero → ok diversity 0(ASM-136)
-- 2026-12-04 00:01 | verify:m5 1차 fail(m5 비BLK 19, AC-06-46 간헐). G-08 임시 통과 진단 실행 중
-- 2026-12-03 22:47 | M5-06b mixed@2·axis_gaps 수리(효과표)·워커 axis_gaps 피드백(ASM-135), BLK-028에 BLK-018 의존 추가
-- 2026-12-03 22:20 | M5-06b 효과표 생성기 mock:effects(45 (block,variant) Δ(A1,A4), 2회 동일, ASM-134)
-- 2026-12-03 21:41 | M5-09 /assets·/fonts 라우트(두 호스트 공통, CORS *)·미리보기 폰트 서브셋 생성, next build 통과(ASM-133)
-- 2026-12-03 21:33 | verify:m4 5차 pass_blocked → m4-done(3f7f617, 태그 푸시 불가 → tags 맵). 다음: M5
-- 2026-12-03 20:26 | 새 컨테이너 셋업(unshallow·태그·PG·seed·survey:build·폰트 캐시) 후 verify:m4 5차 시작
-- 2026-12-03 20:50 | verify:m4 4차: m0~m4 acceptance BLOCKED만, e2e/m4 quiz 1건 간헐 실패(단독 2회 통과). 5차 필요
-- 2026-12-03 18:45 | verify:m4 3차 fail(AC-07-24 human-lock·AC-03-33 콜드 캐시) → 태그 제거·캐시 데움, 4차 시작
-- 2026-12-03 16:30 | BLK-030 해소(소유자 승인): trace.ts 수정안 반영·human relock·human-lock 태그, IN_PROGRESS

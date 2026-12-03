@@ -330,3 +330,16 @@
 - 2026-12-02 04:08 | qa:trace 배정 위치 밖 매핑 FAIL(AC-07-23 ② 회귀 수정, ASM-132). verify:m4 2차 m0에서 발견
 - 2026-12-02 04:40 | 미리보기 서명을 lib/preview-sign.ts로 분리(renderer import 제거). AC-02-23 llm 건은 BLK-029
 - 2026-12-02 04:42 | HALT(BLK-030): 잠긴 scripts/qa/trace.ts를 고쳤다가 guard:lock 탐지 → 되돌림·wip/blocked-qa-trace·잠금 해제
+- 2026-12-04 01:31 | m5 재진단: 비BLK 남은 것 cost_ramp 1건(G-08 외), mixed 2건은 BLK-018·028
+- 2026-12-04 01:12 | 워커 S7 비전 채점을 수정 루프 앞으로(4.1 phase 순서, ASM-137)
+- 2026-12-04 00:59 | BLK-008에 verify:m5 G-08 원인 10건 재현 줄 추가(진단 근거), cost_ramp 메모
+- 2026-12-04 00:54 | M5 다양성: hero 종류 조건 대상·구체 힌트, Mock v_true 표준 밖 hero → ok diversity 0(ASM-136)
+- 2026-12-04 00:01 | verify:m5 1차 fail(m5 비BLK 19, AC-06-46 간헐). G-08 임시 통과 진단 실행 중
+- 2026-12-03 22:47 | M5-06b mixed@2·axis_gaps 수리(효과표)·워커 axis_gaps 피드백(ASM-135), BLK-028에 BLK-018 의존 추가
+- 2026-12-03 22:20 | M5-06b 효과표 생성기 mock:effects(45 (block,variant) Δ(A1,A4), 2회 동일, ASM-134)
+- 2026-12-03 21:41 | M5-09 /assets·/fonts 라우트(두 호스트 공통, CORS *)·미리보기 폰트 서브셋 생성, next build 통과(ASM-133)
+- 2026-12-03 21:33 | verify:m4 5차 pass_blocked → m4-done(3f7f617, 태그 푸시 불가 → tags 맵). 다음: M5
+- 2026-12-03 20:26 | 새 컨테이너 셋업(unshallow·태그·PG·seed·survey:build·폰트 캐시) 후 verify:m4 5차 시작
+- 2026-12-03 20:50 | verify:m4 4차: m0~m4 acceptance BLOCKED만, e2e/m4 quiz 1건 간헐 실패(단독 2회 통과). 5차 필요
+- 2026-12-03 18:45 | verify:m4 3차 fail(AC-07-24 human-lock·AC-03-33 콜드 캐시) → 태그 제거·캐시 데움, 4차 시작
+- 2026-12-03 16:30 | BLK-030 해소(소유자 승인): trace.ts 수정안 반영·human relock·human-lock 태그, IN_PROGRESS
