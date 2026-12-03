@@ -997,7 +997,7 @@
 ## ASM-141 · M6 · gap · 2026-12-03T20:15Z
 - 질문: 8.4.1 자산 레지스트리(packages/assets/registry.json) temp를 무엇으로 채우나, asset_id 형식은
 - 근거 탐색: 08장 8.4.1·8.4.4, 09장 9.2(tmp_ 접두사·S-10 temp 규칙·Noto CJK temp 항목), 03장 3.9(BLK-011 임시 아이콘)
-- 선택: `pnpm assets:registry`가 B6·B8 temp 묶음에서 결정적으로 생성(226건). id = `tmp_font:<code>`·manifest id(`tmp_img:…`)·`tmp_icon-set:<set>`·`tmp_code-lib:<name>`. 임시 아이콘 도형은 자체 생성이라 `LicenseRef-TasteFit-Generated`(meta.intendedLicense MIT). temp 대체 원본 Noto Sans/Serif CJK KR(OFL) 등록, DejaVu Sans Mono(Bitstream Vera)는 허용 목록 밖이라 미등록 → mono 대체 서체를 쓴 시안 내보내기는 EXPORT_LICENSE_MISSING(B6 실제 파일 투입 시 해소). 라이선스 전문은 SPDX 데이터(spdx-license-list@6.12.0)에서 옮김, author는 "미확인(temp)"
+- 선택: `pnpm assets:registry`가 B6·B8 temp 묶음에서 결정적으로 생성(226건). id = `tmp_font:<code>`·manifest id(`tmp_img:…`)·`tmp_icon-set:<set>`·`tmp_code-lib:<name>`. 임시 아이콘 도형은 자체 생성이라 `LicenseRef-TasteFit-Generated`(meta.intendedLicense MIT). temp 대체 원본 Noto Sans/Serif/Sans Mono CJK KR(OFL) 등록. mono 대체는 DejaVu Sans Mono(Bitstream Vera, 허용 목록 밖)에서 Noto Sans Mono CJK KR로 바꿈(subset_fonts.py). 라이선스 전문은 SPDX 데이터(spdx-license-list@6.12.0)에서 옮김, author는 "미확인(temp)"
 - 영향 범위: packages/assets/{registry.json,licenses/,src/registry.ts}, scripts/data/{build-asset-registry,assets-verify}.ts
 - 되돌리기 비용: 낮음
 
@@ -1013,4 +1013,11 @@
 - 근거 탐색: 08장 8.4.4·AC-08-18, 06장 mockup_versions·exports DDL·6.4.3 내보내기 잡, 07장 TC-X-05, BLK-008
 - 선택: ① used_assets는 내보내기 잡이 그 버전 컴파일 결과(폰트 계획·data-icon-set·이미지)에서 만들고 저장하지 않는다. temp 폰트는 선언 서체 + 실제 바이트 원본(Noto CJK)을 함께 넣는다 ② LICENSES.md 표에 `asset_id` 열(구분 다음) 추가 ③ html_zip code_libs = [](렌더러 CSS는 tailwind 빌드 산출이 아님), react_zip = next·react·tailwindcss, dtcg_json = 없음 ④ 수용 테스트는 v1 gate_status를 service 연결로 passed로 둔 픽스처(게이트 판정은 versions.test 소관, G-08 BLK-008)와 자산을 뺀 레지스트리 주입으로 AC-08-19 검사
 - 영향 범위: packages/exporter/src/licenses.ts, tests/acceptance/m6/exports.test.ts, apps/worker/src/jobs/export.ts(예정)
+- 되돌리기 비용: 낮음
+
+## ASM-144 · M6 · gap · 2026-12-03T20:45Z
+- 질문: 워커 내보내기 잡의 파일명 슬러그·서버 이벤트 anon_id·styleguide 범위
+- 근거 탐색: 04장 4.16.1(파일명), 06장 스토리지 표 exports(`<owner_id>/<export_id>.zip`), 00장 8.2 events(anon_id not null), 08장 8.4.4
+- 선택: ① 객체 경로는 `<owner_id>/<export_id>.zip`, 파일명 `<brand-slug>-<variant>-v<N>-<format>.zip`은 zip 메타(다운로드 이름)용. 슬러그 = 브랜드명 ASCII 영숫자·하이픈, 비면 `mockup-<id 앞 8자>` ② 워커 서버 이벤트(export_complete·export_failed·mockup_adopted)의 anon_id = 사용자 최근 identity_links.anon_id, 없으면 user_id 문자열, device desktop ③ styleguide.html 1차는 tokens 색 칩·HEX·타입·radius·space 표(대비 쌍·컴포넌트 샘플은 M6-02d) ④ mark_adopted는 같은 트랜잭션의 조건부 UPDATE(6.3.4 동작)
+- 영향 범위: apps/worker/src/jobs/export.ts, packages/exporter/src/styleguide.ts, apps/web/src/server/exports.ts(downloadUrl 5분 서명)
 - 되돌리기 비용: 낮음

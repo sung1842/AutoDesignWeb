@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T20:08Z, since: 2026-12-03T20:31Z}
+- lock: {owner: 2026-12-03T20:08Z, since: 2026-12-03T20:50Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -170,7 +170,7 @@
   - [ ] 01 M6 수용 테스트(tests/acceptance/m6, AD-031): [ ] a 편집·버전(저장 재검증 422·append-only·복원=새 버전; [x] a0 EditState·버전·내보내기 요청 스키마 api-contract/edit.ts, ASM-138; [x] a1 versions.test WIP(14건, 구현 전 red, ASM-139)) [~] b 내보내기 3종(HTML zip 오프라인·React zip offline 빌드·DTCG)·LICENSES/CREDITS/styleguide — exports.test WIP 7건(구현 전 red, ASM-143. 남음: React offline 빌드·styleguide E-14) [ ] c 공유·채택(mark_adopted 1회)·후속 시트·페이크 도어 [ ] d e2e/m6 스펙·ui 브리지 [ ] e test(acc) 단일 커밋·자체 잠금
   - [ ] 02 packages/exporter: [x] a 정적 HTML+CSS zip(buildExport·자체 zip·LICENSES/CREDITS/licenses·README·E-01, 단위 7/7, ASM-142. E-13 크기·S-40 extended 폰트 남음) [x] b DTCG 검사·잎 대조·폰트 라이선스 확장 + 8.6 고지 문구(exporter 단위 5/5) [x] b2 자산 레지스트리 temp(registry.json 226건·licenses/*.txt·assets:registry·assets:verify=temp, 단위 7/7, ASM-141) [ ] c React+Tailwind 템플릿·offline 설치(허용 목록 확인) [ ] d LICENSES.md·CREDITS.md·styleguide.html
   - [ ] 03 편집 API: [x] a select(v1)·GET mockup·restore(새 버전)·Next 라우트(versions.test 6/14) [x] b 버전 저장(EditState 적용·범위 G-12·토큰 대비·G-01·09·10·13·멱등·VERSION_CONFLICT, versions.test 12/14, ASM-140) [x] c 버전 게이트 잡(version-gate.ts runVersionGateJob)·내보내기 요청 API(409·멱등·GET)·G-12 jsonb 키 순서 무관 비교 → versions.test 13/14(남은 AC-06-41 = G-08 BLK-008) [x] d 워커 루프에 버전 게이트 연결(1초 폴링, 하네스 공유)
-  - [ ] 04 공유 링크·채택·내보내기 API·이벤트
+  - [~] 04 공유 링크·채택·내보내기 API·이벤트: [x] 내보내기 잡(runExportJob·used_assets·mark_adopted·export_complete/failed·downloadUrl 5분·워커 루프, ASM-144) → exports.test 5/9(남은 4 = react_zip 02c) [ ] 공유 링크·채택 후속
   - [ ] 05 화면: S09 편집(스텝·후보 카드·즉시 미리보기)·내보내기·S14 /pricing·재검사 배너·채택 후속 시트
   - [ ] 06 verify:m6 → m6-done
 - M7 이월: deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
@@ -181,6 +181,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 05:50 | M6-04a 워커 내보내기 잡·styleguide 1차·mono 대체 Noto Mono(OFL), exports.test 5/9(react 대기)
 - 2026-12-04 05:31 | M6-01b exports.test WIP(3형식·AC-08-18~21·27·00-10), LICENSES.md asset_id 열(ASM-143)
 - 2026-12-04 05:23 | M6-02a html_zip 조립·결정적 zip(node:zlib, jszip은 guard:deps 거부 ASM-142)
 - 2026-12-04 05:17 | M6-02b2 자산 레지스트리 temp 226건·라이선스 전문·assets:verify(temp, exit 2), ASM-141

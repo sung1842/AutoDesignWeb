@@ -58,17 +58,24 @@ export async function getExport(c: Ctx, d: Deps, id: string): Promise<Record<str
   const u = await requireUser(c, d);
   if (!UUID.test(id)) throw new ApiError("NOT_FOUND", "no export");
   const r = await d.db.withService((tx) =>
-    q(tx, "select status, format, bytes, error_code from exports where id = $1 and owner_id = $2", [
-      id,
-      u.id,
-    ]),
+    q(
+      tx,
+      "select status, format, bytes, error_code, object_path from exports where id = $1 and owner_id = $2",
+      [id, u.id],
+    ),
   );
   const e = r.rows[0];
   if (!e) throw new ApiError("NOT_FOUND", "no export");
+  // 다운로드 URL은 요청마다 5분 서명(6.4.3, 스토리지 표 exports)
+  const downloadUrl =
+    e.status === "succeeded" && e.object_path && d.storage
+      ? await d.storage.signedUrl("exports", String(e.object_path), 300)
+      : null;
   return {
     status: String(e.status),
     format: String(e.format),
     ...(e.bytes !== null && e.bytes !== undefined ? { bytes: Number(e.bytes) } : {}),
+    ...(downloadUrl ? { downloadUrl } : {}),
     ...(e.error_code ? { errorCode: String(e.error_code) } : {}),
   };
 }

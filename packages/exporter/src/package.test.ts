@@ -108,7 +108,9 @@ describe("html_zip(4.16.1, 8.4.4)", () => {
     );
     expect(externalRefs(html)).toEqual([]);
     const lic = z.get("LICENSES.md")?.toString("utf8") ?? "";
-    expect(lic).toContain("| icon_set | `tmp_icon-set:phosphor` | phosphor (temp 자체 도형) (2 icons) |");
+    expect(lic).toContain(
+      "| icon_set | `tmp_icon-set:phosphor` | phosphor (temp 자체 도형) (2 icons) |",
+    );
     const tok = JSON.parse(z.get("tokens/tokens.json")?.toString("utf8") ?? "{}") as {
       $extensions: { tastefit: { licenses: unknown[] } };
     };

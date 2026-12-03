@@ -48,6 +48,15 @@
     },
     {
       "path": "../../packages/pipeline"
+    },
+    {
+      "path": "../../packages/api-contract"
+    },
+    {
+      "path": "../../packages/exporter"
+    },
+    {
+      "path": "../../packages/storage"
     }
   ]
 }

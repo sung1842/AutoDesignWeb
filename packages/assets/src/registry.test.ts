@@ -22,7 +22,7 @@ const empty: UsedAssets = { fonts: [], icons: [], images: [], textures: [], code
 describe("asset registry temp(8.4.1)", () => {
   it("구조·허용 라이선스·전문 경로가 모두 맞다", () => {
     expect(registryIssues(reg, files)).toEqual([]);
-    expect(reg.items.filter((a) => a.type === "font").length).toBe(28);
+    expect(reg.items.filter((a) => a.type === "font").length).toBe(29);
     expect(reg.items.filter((a) => a.type === "image").length).toBe(180);
     expect(reg.items.filter((a) => a.type === "texture").length).toBe(12);
   });

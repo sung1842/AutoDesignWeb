@@ -92,10 +92,11 @@ export function buildRegistry(): AssetRegistry {
       },
     });
 
-  // temp 대체 원본(subset_fonts.py FAMILY). DejaVu Sans Mono(Bitstream Vera 계열)는 8.4.1 허용 목록 밖이라 등록하지 않는다(ASM-141).
+  // temp 대체 원본(subset_fonts.py FAMILY). mono도 Noto(OFL), DejaVu(Bitstream Vera)는 허용 목록 밖이라 쓰지 않는다(ASM-141).
   for (const [code, family, url] of [
     ["noto-sans-cjk-kr", "Noto Sans CJK KR", "https://github.com/notofonts/noto-cjk"],
     ["noto-serif-cjk-kr", "Noto Serif CJK KR", "https://github.com/notofonts/noto-cjk"],
+    ["noto-sans-mono-cjk-kr", "Noto Sans Mono CJK KR", "https://github.com/notofonts/noto-cjk"],
   ] as const)
     items.push({
       ...base,

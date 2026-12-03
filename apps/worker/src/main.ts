@@ -8,6 +8,8 @@ import { PgBoss } from "pg-boss";
 import { runGenerationJob, openPipelineHarness } from "./jobs/generation.js";
 import { applyKillSwitch } from "./jobs/finish.js";
 import { runNextVersionGate } from "./jobs/version-gate.js";
+import { runNextExport } from "./jobs/export.js";
+import { createFsStorage } from "@tastefit/storage";
 import { WORKER_BEAT_MS, beat, claimNext, workerConcurrency } from "./jobs/queue.js";
 
 /** health 서버 주소(ASM-001: 고정 포트, env 아님). */
@@ -86,10 +88,32 @@ const gateTimer = setInterval(() => {
     });
 }, POLL_MS);
 
+// 내보내기 잡(06장 6.4.3, 04장 4.16): queued 1건씩. fs 드라이버만(STORAGE_DRIVER=fs, 6.13.1). supabase 드라이버는 needs_ci
+const storage =
+  env.values.APP_ENV === "local" && env.values.STORAGE_DRIVER === "fs"
+    ? createFsStorage({
+        webOrigin: env.values.WEB_ORIGIN ?? "",
+        secret: env.values.LOCAL_JWT_SECRET ?? "",
+      })
+    : null;
+let exporting = false;
+const exportTimer = setInterval(() => {
+  if (exporting || !ready || !storage) return;
+  exporting = true;
+  void runNextExport({ db, storage })
+    .catch((e: unknown) =>
+      process.stderr.write(`[worker] export: ${String((e as Error).stack ?? e)}\n`),
+    )
+    .finally(() => {
+      exporting = false;
+    });
+}, POLL_MS);
+
 async function shutdown(): Promise<void> {
   ready = false;
   clearInterval(timer);
   clearInterval(gateTimer);
+  clearInterval(exportTimer);
   clearInterval(beatTimer);
   await harness.close();
   await db.close();

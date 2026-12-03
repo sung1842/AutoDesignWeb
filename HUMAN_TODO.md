@@ -84,4 +84,4 @@
 
 ## BLK-033 (M5) · 2026-12-03
 - AC-01-26(다른 브라우저에서 매직링크를 열어도 브리프 임시본 복원)을 위해, 로그인 콜백이 무엇을 근거로 다른 브라우저의 익명 임시본·진단 결과를 계정에 붙일지 정해 주세요. ① next의 임시본 UUID만으로 ② 매직링크 발급 브라우저의 anon_id를 토큰에 묶어서 ③ 기타. 보안 모델 결정이라 에이전트가 반영하지 않았습니다. 상세: BLOCKED.md BLK-033
-- [ ] (ASM-141, 2026-12-04 M6) 자산 레지스트리 `packages/assets/registry.json`(temp 226건) 사람 확인: 폰트 저작권자·저작권 문구·RFN, `packages/assets/licenses/*.txt` 원문 대조(SPDX 데이터에서 옮김), `LicenseRef-TasteFit-Generated.txt` 문구 법무 확인, Unsplash 사용 시 원문 추가. 확인 후 `verified_by`·`verified_at`은 사람이 채운다(에이전트 변경 금지, F18). temp mono 대체(DejaVu Sans Mono)는 허용 라이선스 밖이라 미등록
+- [ ] (ASM-141, 2026-12-04 M6) 자산 레지스트리 `packages/assets/registry.json`(temp 226건) 사람 확인: 폰트 저작권자·저작권 문구·RFN, `packages/assets/licenses/*.txt` 원문 대조(SPDX 데이터에서 옮김), `LicenseRef-TasteFit-Generated.txt` 문구 법무 확인, Unsplash 사용 시 원문 추가. 확인 후 `verified_by`·`verified_at`은 사람이 채운다(에이전트 변경 금지, F18). temp 대체 서체는 Noto Sans/Serif/Sans Mono CJK KR(OFL)

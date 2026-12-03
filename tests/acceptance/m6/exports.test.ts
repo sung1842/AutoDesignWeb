@@ -118,12 +118,17 @@ afterAll(async () => {
 });
 
 describe("M6 내보내기(4.16, 8.4.4)", () => {
-  it("AC-06-48 정상 3형식: succeeded, exports 버킷 객체, 공통 파일(AI_NOTICE·LICENSES·CREDITS) 포함", async () => {
-    for (const f of FORMATS) {
+  const OWN_DIR: Record<string, string | null> = {
+    html_zip: "html/index.html",
+    react_zip: "react/package.json",
+    dtcg_json: null,
+  };
+  for (const f of FORMATS)
+    it(`AC-06-48 정상 ${f}: succeeded, exports 버킷 객체, 공통 파일(AI_NOTICE·LICENSES·CREDITS) 포함`, async () => {
       const { exportId, st, row } = await exportOnce(f);
       expect(st, JSON.stringify(row)).toBe("succeeded");
       expect(row?.status).toBe("succeeded");
-      expect(String(row?.object_path)).toMatch(new RegExp(`-v1-${f}\\.zip$`));
+      expect(String(row?.object_path)).toMatch(new RegExp(`/${exportId}\\.zip$`));
       const obj = await storage.get("exports", String(row?.object_path));
       expect(obj, "exports 버킷 객체").not.toBeNull();
       expect(obj?.length).toBe(Number(row?.bytes));
@@ -131,19 +136,20 @@ describe("M6 내보내기(4.16, 8.4.4)", () => {
       zips[f] = z;
       for (const name of COMMON) expect(z.has(name), `${f}: ${name}`).toBe(true);
       expect([...z.keys()].some((k) => k.startsWith("licenses/"))).toBe(true);
+      const own = OWN_DIR[f];
+      if (own) expect([...z.keys()]).toContain(own);
+      const other = FORMATS.filter((x) => x !== f).map((x) => OWN_DIR[x]?.split("/")[0]);
+      for (const dir of other)
+        if (dir)
+          expect(
+            [...z.keys()].some((k) => k.startsWith(`${dir}/`)),
+            dir,
+          ).toBe(false);
       const g = await P.call(jar, "GET", `/api/exports/${exportId}`);
       expect(g.status).toBe(200);
       expect(g.body).toMatchObject({ status: "succeeded", format: f, bytes: Number(row?.bytes) });
       expect(String(g.body.downloadUrl ?? "")).toContain("/api/_storage/");
-    }
-    expect([...(zips.html_zip?.keys() ?? [])]).toContain("html/index.html");
-    expect([...(zips.react_zip?.keys() ?? [])]).toContain("react/package.json");
-    expect(
-      [...(zips.dtcg_json?.keys() ?? [])].some(
-        (k) => k.startsWith("html/") || k.startsWith("react/"),
-      ),
-    ).toBe(false);
-  }, 600_000);
+    });
 
   it("AC-08-27 내보내기 스냅샷: <head> 첫 줄 HTML 주석·generator 메타·AI_NOTICE·README AI 문구", () => {
     const html = zips.html_zip?.get("html/index.html")?.toString("utf8") ?? "";
@@ -232,7 +238,7 @@ describe("M6 내보내기(4.16, 8.4.4)", () => {
         .join("\n");
     expect(strip(z.get("LICENSES.md"))).toBe(strip(zips.html_zip?.get("LICENSES.md")));
     expect(strip(z.get("LICENSES.md")).length).toBeGreaterThan(50);
-  }, 600_000);
+  });
 
   it("AC-00-10 같은 시안 두 번 이상 내보내도 mockup_adopted 1건, adopted_via='export'", async () => {
     const ev = await P.rows(
@@ -243,11 +249,17 @@ describe("M6 내보내기(4.16, 8.4.4)", () => {
     expect(ev[0]?.props).toMatchObject({ mockup_id: mockupId, via: "export" });
     const m = await P.rows("select adopted_via, adopted_at from mockups where id = $1", [mockupId]);
     expect(m[0]?.adopted_via).toBe("export");
+    // export_complete 수 = 성공한 내보내기 행 수(2회 이상), 채택은 그중 처음 1회만
+    const ok = await P.rows(
+      "select count(*)::int as n from exports where version_id = $1 and status = 'succeeded'",
+      [versionId],
+    );
     const done = await P.rows(
       "select count(*)::int as n from events where name = 'export_complete' and props->>'mockup_id' = $1",
       [mockupId],
     );
-    expect(Number(done[0]?.n)).toBeGreaterThanOrEqual(4);
+    expect(Number(ok[0]?.n)).toBeGreaterThan(1);
+    expect(Number(done[0]?.n)).toBe(Number(ok[0]?.n));
   });
 
   it("AC-08-19·AC-06-48 레지스트리 미등록 이미지 → failed/EXPORT_LICENSE_MISSING, 객체 0", async () => {
@@ -275,5 +287,5 @@ describe("M6 내보내기(4.16, 8.4.4)", () => {
     expect(
       ev.some((e) => (e.props as { error_code?: string }).error_code === "EXPORT_LICENSE_MISSING"),
     ).toBe(true);
-  }, 600_000);
+  });
 });

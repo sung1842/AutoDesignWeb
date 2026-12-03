@@ -1,5 +1,5 @@
 """페이지 서브셋 woff2 생성(03장 3.7.5, ASM-051). 입력: stdin JSON {outDir, chars, faces:[{family, file, script, classification, weight, sources:[]}]}.
-temp(B6 files 없음): 시스템 Noto Sans/Serif CJK KR(serif 분류) · DejaVu Sans Mono(mono)로 대체(09장 9.2 B6).
+temp(B6 files 없음): 시스템 Noto Sans/Serif CJK KR(serif 분류) · Noto Sans Mono CJK KR(mono)로 대체(09장 9.2 B6. 모두 OFL, ASM-141 — DejaVu는 허용 라이선스 밖).
 결정론: 타임스탬프 재계산 없음, 이름 표를 CSS family(subsetFamily)로 바꿔 렌더 측정이 지정 서체로 보이게 한다.
 출력: stdout JSON [{file, bytes, source}]. 이미 있는 파일은 다시 만들지 않는다(같은 이름 = 같은 글자 집합)."""
 import json, os, subprocess, sys
@@ -15,9 +15,9 @@ from fontTools.ttLib import TTFont
 STYLES = {
     "sans": [(100, "Thin"), (300, "Light"), (350, "DemiLight"), (400, "Regular"), (500, "Medium"), (700, "Bold"), (900, "Black")],
     "serif": [(200, "ExtraLight"), (300, "Light"), (400, "Regular"), (500, "Medium"), (600, "SemiBold"), (700, "Bold"), (900, "Black")],
-    "mono": [(400, "Book"), (700, "Bold")],
+    "mono": [(400, "Regular"), (700, "Bold")],
 }
-FAMILY = {"sans": "Noto Sans CJK KR", "serif": "Noto Serif CJK KR", "mono": "DejaVu Sans Mono"}
+FAMILY = {"sans": "Noto Sans CJK KR", "serif": "Noto Serif CJK KR", "mono": "Noto Sans Mono CJK KR"}
 
 
 def pick_style(kind, w):
