@@ -15,10 +15,17 @@ import {
   exportTokens,
   loadDesignData,
   presetOfType,
+  ratio2,
   type DesignData,
   type DesignSpec,
 } from "@tastefit/design-spec";
-import { type ExportFormat, buildExport, styleguideHtml } from "@tastefit/exporter";
+import {
+  type ExportFormat,
+  type StyleguideInput,
+  buildExport,
+  colorHex,
+  styleguideHtml,
+} from "@tastefit/exporter";
 import { compilePage } from "@tastefit/renderer";
 import type { StoragePort } from "@tastefit/storage";
 import { facesOf } from "../render/harness.js";
@@ -129,6 +136,72 @@ export function collectAssets(
   }
   for (const lib of CODE_LIBS[format]) used.code_libs.push({ asset_id: `tmp_code-lib:${lib}` });
   return { used, files };
+}
+
+/** 3.1.3 본문 대비 쌍(저장 게이트와 같은 목록, ASM-140) — styleguide 표기용. */
+const CONTRAST_PAIRS: readonly [string, string][] = [
+  ["fg", "bg"],
+  ["fg", "surface"],
+  ["fg-muted", "bg"],
+  ["on-primary", "primary"],
+  ["fg-inverse", "surface-inverse"],
+];
+let PAIRING_NAMES: Map<string, string> | null = null;
+const pairingName = (code: string): string =>
+  (PAIRING_NAMES ??= new Map(
+    (
+      JSON.parse(readFileSync(join(ROOT, "data/fonts/pairings.json"), "utf8")) as {
+        items: { code: string; nameKo: string }[];
+      }
+    ).items.map((x) => [x.code, x.nameKo]),
+  )).get(code) ?? "";
+
+/** styleguide.html 입력(T-32): 그 버전 tokens·l2만. 앵커 프리셋은 "유형 기본값" 참고 행. */
+export function styleguideInput(
+  spec: DesignSpec,
+  D: DesignData,
+  m: { brand: string; presetId: string; versionNo: number },
+): StyleguideInput {
+  const color = (spec.tokens.color ?? {}) as Record<string, { $value?: unknown }>;
+  const hex = (role: string) => colorHex(color[role]?.$value) ?? "";
+  const preset = presetOfType(spec.type_id, D);
+  const sig = spec.signature;
+  const sigRow = sig
+    ? (D.signatures.find((x) => x.sourceKo === sig.id) as { nameKo?: string } | undefined)
+    : undefined;
+  return {
+    brand: m.brand,
+    typeId: spec.type_id,
+    variant: spec.variant,
+    presetId: m.presetId,
+    taxonomyVersion: spec.taxonomy_version,
+    versionNo: m.versionNo,
+    tokens: spec.tokens,
+    guide: {
+      pairingId: String(spec.l2["type.pairing_id"] ?? ""),
+      pairingName: pairingName(String(spec.l2["type.pairing_id"] ?? "")),
+      paletteId: String(spec.l2["color.palette_id"] ?? ""),
+      paletteHex: ["bg", "surface", "fg", "primary", "accent"].map(hex).filter(Boolean),
+      radiusFamily: String(spec.l2["shape.radius_family"] ?? ""),
+    },
+    pairs: CONTRAST_PAIRS.filter(([a, b]) => hex(a) && hex(b)).map(([a, b]) => ({
+      fg: a,
+      bg: b,
+      ratio: ratio2(hex(a), hex(b)),
+    })),
+    signature: sig
+      ? {
+          id: sig.id,
+          name: sigRow?.nameKo ?? sig.id,
+          rule: `강도 ${sig.intensity}, 적용 ${sig.apply_to.join("·")}`,
+        }
+      : null,
+    typeDefault: {
+      pairingId: String(preset.l2["type.pairing_id"] ?? ""),
+      paletteId: String(preset.l2["color.palette_id"] ?? ""),
+      radiusFamily: String(preset.l2["shape.radius_family"] ?? ""),
+    },
+  };
 }
 
 async function workerEvent(
@@ -272,14 +345,13 @@ export async function runExportJob(
         tokens: tokenFiles["tokens/tokens.css"] ?? "",
         theme: tokenFiles["tokens/theme.css"] ?? "",
       },
-      styleguideHtml: styleguideHtml(tokens, {
-        brand: brandName,
-        typeId: spec.type_id,
-        variant: String(row.variant),
-        presetId,
-        taxonomyVersion: spec.taxonomy_version,
-        versionNo,
-      }),
+      styleguideHtml: styleguideHtml(
+        styleguideInput(spec, D, {
+          brand: brandName,
+          presetId,
+          versionNo,
+        }),
+      ),
     });
     if (!r.ok) return await fail(r.code, r.problems);
 

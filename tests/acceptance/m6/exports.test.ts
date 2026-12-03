@@ -84,7 +84,21 @@ beforeAll(async () => {
   P.deps.storage = storage;
   W = (await import("../../../apps/worker/src/jobs/export.js")) as unknown as ExportMod;
   Z = (await import("../../../packages/exporter/src/zip.js")) as unknown as ZipMod;
-  const j = await P.job("ok");
+  // 사진이 그려지는 유형으로 고정(AC-08-19 주입 검사 성립, ASM-143): 골든 GS-22(T8, photo-led)의 취향을 주입(ASM-116과 같은 방식)
+  const gs = JSON.parse(readFileSync(join(ROOT, "data/golden/GS-22.json"), "utf8")) as {
+    persona: { thetaStar: unknown };
+    expected: { typeId: string };
+  };
+  const j = await P.job("ok", {
+    seed: 7,
+    beforeGenerate: async (projectId) => {
+      await P.rows(
+        `update projects set taste_snapshot = jsonb_set(jsonb_set(taste_snapshot, '{mu}', $2::jsonb), '{type_id}', to_jsonb($3::text))
+         where id = $1`,
+        [projectId, JSON.stringify(gs.persona.thetaStar), gs.expected.typeId],
+      );
+    },
+  });
   jar = j.jar;
   let ms = await P.rows("select id, variant from mockups where job_id = $1", [j.jobId]);
   if (ms.length === 0) {
@@ -101,23 +115,30 @@ beforeAll(async () => {
     }
     ms = await P.rows("select id, variant from mockups where job_id = $1", [j.jobId]);
   }
-  // AC-08-19 주입 검사가 성립하도록 이미지 슬롯이 있는 시안을 고른다(없으면 v_true)
-  const withImg = await P.rows(
-    `select m.id from mockups m join candidates c on c.id = m.candidate_id
-      where m.job_id = $1 and c.layout_tree::text like '%tmp_img:%' order by m.variant limit 1`,
+  // AC-08-19 주입 검사가 성립하도록 실제 사진이 그려지는 시안을 고른다: 이미지 슬롯이 있는 시안부터 v1을 만들어
+  // html_zip을 한 번 만들어 보고 html/assets/images/가 있으면 그 시안을 쓴다(이 탐색 내보내기도 그 시안의 정상 내보내기다).
+  const order = await P.rows(
+    `select m.id, (c.layout_tree::text like '%tmp_img:%') as has_slot from mockups m
+       join candidates c on c.id = m.candidate_id where m.job_id = $1 order by 2 desc, m.variant`,
     [j.jobId],
   );
-  mockupId = String(withImg[0]?.id ?? ms.find((m) => m.variant === "v_true")?.id ?? ms[0]?.id);
-  const s = await P.call(jar, "POST", `/api/mockups/${mockupId}/select`);
-  expect([200, 201], JSON.stringify(s.body)).toContain(s.status);
-  versionId = String(
-    (
-      await P.rows("select id from mockup_versions where mockup_id = $1 and version_no = 1", [
-        mockupId,
-      ])
-    )[0]?.id,
-  );
-  await P.rows("update mockup_versions set gate_status = 'passed' where id = $1", [versionId]);
+  for (const m of order) {
+    mockupId = String(m.id);
+    const s = await P.call(jar, "POST", `/api/mockups/${mockupId}/select`);
+    expect([200, 201], JSON.stringify(s.body)).toContain(s.status);
+    versionId = String(
+      (
+        await P.rows("select id from mockup_versions where mockup_id = $1 and version_no = 1", [
+          mockupId,
+        ])
+      )[0]?.id,
+    );
+    await P.rows("update mockup_versions set gate_status = 'passed' where id = $1", [versionId]);
+    const probe = await exportOnce("html_zip");
+    if (probe.st !== "succeeded") continue;
+    const z = Z.readZip((await storage.get("exports", String(probe.row?.object_path))) as Buffer);
+    if ([...z.keys()].some((k) => k.startsWith("html/assets/images/"))) break;
+  }
 }, 600_000);
 afterAll(async () => {
   await P?.close();
@@ -167,6 +188,30 @@ describe("M6 내보내기(4.16, 8.4.4)", () => {
       const z = zips[f];
       expect(z?.get("AI_NOTICE.md")?.toString("utf8")).toContain("생성형 AI를 이용해");
       expect(z?.get("README.md")?.toString("utf8")).toContain("생성형 AI를 이용해");
+    }
+  });
+
+  it("AC-04-34 E-14 styleguide: 팔레트 HEX·페어링 ID·radius 계열이 같은 zip tokens.json과 일치, 대비 쌍 표기, 외부 참조 0", () => {
+    for (const f of FORMATS) {
+      const z = zips[f];
+      const sg = z?.get("styleguide.html")?.toString("utf8") ?? "";
+      const tok = JSON.parse(z?.get("tokens/tokens.json")?.toString("utf8") ?? "{}") as {
+        color: Record<string, { $value: { hex?: string } | string }>;
+        $extensions: { "app.tastefit": { l2: Record<string, string> } };
+      };
+      const l2 = tok.$extensions["app.tastefit"].l2;
+      const hexOf = (r: string) => {
+        const v = tok.color[r]?.$value;
+        return (typeof v === "string" ? v : (v?.hex ?? "")).toUpperCase();
+      };
+      const palette = ["bg", "surface", "fg", "primary", "accent"].map(hexOf).filter(Boolean);
+      expect(sg, f).toContain(`data-palette-hex="${palette.join(",")}"`);
+      expect(sg, f).toContain(`data-palette-id="${l2["color.palette_id"]}"`);
+      expect(sg, f).toContain(`data-pairing-id="${l2["type.pairing_id"]}"`);
+      expect(sg, f).toContain(`data-radius-family="${l2["shape.radius_family"]}"`);
+      expect(sg.match(/data-contrast="\d+(\.\d+)?"/g)?.length ?? 0, f).toBeGreaterThan(0);
+      expect(sg.match(/(src|href)\s*=\s*["']?(https?:)?\/\//gi) ?? [], f).toEqual([]);
+      expect(sg, f).not.toMatch(/\sstyle="/);
     }
   });
 
