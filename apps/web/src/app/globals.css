@@ -287,3 +287,166 @@ button {
     height: calc(120px + env(safe-area-inset-bottom));
   }
 }
+
+/* S09 편집(01장 1.8.2): 패널 320px 고정, 미리보기 축소, 오버레이 점선(1.8.5) */
+.svc-edit-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--svc-border);
+  background: var(--svc-surface);
+}
+.svc-edit-body {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  height: calc(100vh - 64px);
+}
+.svc-edit--tablet .svc-edit-body {
+  grid-template-columns: 1fr;
+  position: relative;
+}
+.svc-edit--tablet .svc-edit-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 320px;
+  z-index: 2;
+  background: var(--svc-surface);
+}
+.svc-edit-panel {
+  overflow-y: auto;
+  padding: 16px;
+  border-right: 1px solid var(--svc-border);
+  background: var(--svc-surface);
+}
+.svc-edit-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.svc-edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  min-width: 88px;
+  border: 1px solid var(--svc-border);
+  border-radius: var(--svc-radius-md);
+  background: var(--svc-surface);
+  text-align: left;
+  cursor: pointer;
+}
+.svc-edit-card[aria-checked="true"] {
+  outline: 3px solid var(--svc-fg);
+  outline-offset: -1px;
+}
+.svc-edit-card__sample {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.svc-edit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+}
+.svc-edit-chip {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.svc-edit-swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--svc-border-strong);
+}
+.svc-edit-dots {
+  display: flex;
+  gap: 4px;
+}
+.svc-edit-dot {
+  flex: 1;
+  padding: 6px 4px;
+  border: 1px solid var(--svc-border);
+  background: var(--svc-surface);
+  font-size: 13px;
+  cursor: pointer;
+}
+.svc-edit-dot[data-current="true"] {
+  background: var(--svc-fg);
+  color: var(--svc-surface);
+}
+.svc-edit-dot:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.svc-edit-sections {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.svc-edit-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.svc-edit-field input {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--svc-border-strong);
+  border-radius: var(--svc-radius-sm);
+}
+.svc-edit-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 16px;
+  background: var(--svc-stage);
+}
+.svc-edit-stage {
+  flex: 1;
+  overflow: auto;
+}
+.svc-edit-canvas {
+  position: relative;
+  margin: 0 auto;
+}
+.svc-edit-frame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border: 0;
+  background: #fff;
+}
+.svc-edit-overlay {
+  position: absolute;
+  inset: 0;
+}
+.svc-edit-slot {
+  position: absolute;
+  border: 1px dashed transparent;
+  background: transparent;
+  cursor: text;
+}
+.svc-edit-slot:hover,
+.svc-edit-slot:focus-visible {
+  border-color: var(--svc-fg);
+}
+.svc-edit-slot[data-example="true"] {
+  border-bottom: 1px dashed var(--svc-fg-muted);
+}
+.svc-edit-measure {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  border: 0;
+}
+.svc-edit-banner {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--svc-band);
+}

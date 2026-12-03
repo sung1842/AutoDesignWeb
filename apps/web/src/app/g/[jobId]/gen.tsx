@@ -37,6 +37,12 @@ const PURPOSE_LABEL: Record<Purpose, CopyKey> = {
   local_business: "landing.purpose.local",
 };
 
+/** 1.7.3 [이 시안 다듬기]: select(v1, 재호출 200) → /edit/[mockupId]. */
+async function selectAndEdit(mockupId: string): Promise<void> {
+  const r = await fetch(`/api/mockups/${mockupId}/select`, { method: "POST" });
+  if (r.status === 200 || r.status === 201) window.location.assign(`/edit/${mockupId}`);
+}
+
 export function Gen({ jobId, purpose }: { jobId: string; purpose: Purpose | null }) {
   const [v, setV] = useState<GenerationView | null>(null);
   const [err, setErr] = useState<number | null>(null);
@@ -264,6 +270,14 @@ export function Gen({ jobId, purpose }: { jobId: string; purpose: Purpose | null
                   {m.screenshotUrl ? (
                     <img src={m.screenshotUrl} alt={KO[`variant.${variant}.label`]} />
                   ) : null}
+                  <button
+                    className="svc-btn svc-btn--primary"
+                    type="button"
+                    data-testid={`edit-${variant}`}
+                    onClick={() => void selectAndEdit(m.mockupId)}
+                  >
+                    {KO["drafts.edit"]}
+                  </button>
                   {m.previewUrl ? (
                     <button
                       className="svc-btn svc-btn--text"

@@ -14,7 +14,7 @@ import {
   type DesignSpec,
 } from "@tastefit/design-spec";
 import { compilePage, editCsp } from "@tastefit/renderer";
-import { harmonyScore } from "@tastefit/scoring";
+import { harmonyScore, loadHarmony } from "@tastefit/scoring";
 import { colorName } from "@tastefit/taxonomy";
 import { DESIGN, applyEdit, textNodeOf, tokenContrast, type Tree, type Violation } from "./edit";
 import { ensureFonts } from "./static-assets";
@@ -295,6 +295,15 @@ export function editOptions(
   return { original, steps, pairings, palettes, sections, texts, images, brandColor: brand };
 }
 
+let H_NAMES: Map<string, string> | null = null;
+/** 조화 항목 이름(harmony.json name, 배너 {규칙 이름}). */
+function harmonyName(id: string): string {
+  H_NAMES ??= new Map(
+    loadHarmony().items.map((i) => [String(i.id), String((i as { name?: unknown }).name ?? i.id)]),
+  );
+  return H_NAMES.get(id) ?? id;
+}
+
 export interface EditPreview {
   html: string;
   /** 토큰 대비 AA 위반 쌍(있으면 조작 거부, 01장 1.8.5). */
@@ -330,7 +339,7 @@ export function previewEdit(
     contrast: a.violations.filter((v) => v.gateId === "G-02").map((v) => String(v.value)),
     harmony: hs.score,
     harmonyFloor: thresholdNumber("generation.harmonyFloor"),
-    harmonyWorst: worst?.id ?? null,
+    harmonyWorst: worst ? harmonyName(worst.id) : null,
     violations: a.violations.filter((v) => v.gateId !== "G-02"),
   };
 }
