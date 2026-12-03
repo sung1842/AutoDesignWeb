@@ -83,6 +83,17 @@
 - 제안 수정안(사람): dependency-allowlist에 `axe-core`(MPL-2.0, apps/worker·e2e) 추가 → guard 라이선스 허용 목록에 MPL-2.0 → relock
 - 추가(M3, 2026-11-26T14:37Z): evaluateCandidate는 axe 실행기가 없으면 G-08을 fail "axe 미실행(BLK-008)"로 기록한다(통과로 꾸미지 않음). 그래서 9.4.5 ②·AC-04-25 폴백 72의 실패 게이트는 G-08 하나뿐(나머지 G-01~G-13·H ≥ 80 통과). 재현: pnpm -s exec vitest run tests/acceptance/m3/golden.test.ts -t "폴백"
 - 추가(M5, 2026-11-26T23:51Z): 생성 파이프라인 전 후보·폴백이 G-08 실패 → 노출 0 → 잡 failed. axe 스텁(G-08 통과)으로는 ok → succeeded(n_real 3, ASM-109). 재현: pnpm vitest run tests/acceptance/m5/pipeline.test.ts -t "AC-06-38" / pnpm exec playwright test e2e/m5
+- 추가(M5 verify 1차 진단, 2026-12-03T16:30Z): G-08만 임시 통과로 바꾼 워크트리(커밋 안 함)에서 아래 10건은 녹색, 나머지 7건은 별도 원인(PROGRESS M5-10)
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "AC-06-38 succeeded"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "AC-06-47 GenerationView"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "AC-04-01 1회차"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "TC-R-04 invalid_json@0"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "TC-R-06·14 lint_error"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "TC-R-06·14 low_score@*"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/pipeline.test.ts -t "TC-R-16 copy_schema_fail"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "① cost_spike"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-06-39 low_score@*"
+- 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "④ MOCK_LLM_LATENCY_MS=4000"
 - 상태: open
 
 ## BLK-009 · M2 · locked-conflict · 2026-11-25T04:25Z
