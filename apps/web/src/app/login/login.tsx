@@ -1,6 +1,7 @@
 "use client";
 // S04 로그인(01장 1.5.3): Google 버튼, 이메일 매직링크(Turnstile 통과 후 활성), 전송 후 60초 재전송 쿨다운.
 import { useEffect, useState } from "react";
+import { track } from "../../lib/track";
 import { KO, t } from "../../copy/ko";
 import { sendMagicLink } from "./actions";
 
@@ -15,6 +16,18 @@ export function Login(p: { next: string; error: string | null; localTurnstile: b
     p.error === "CLIENT_LINK_EXPIRED" ? KO["login.expired"] : null,
   );
   const token = p.localTurnstile ? "local-ok" : "";
+  useEffect(() => {
+    // 01장 1.16 login_prompt_view(진입 시, trigger = next 경로로 판정)
+    const n = p.next;
+    const trigger = n.startsWith("/brief")
+      ? "generate"
+      : n.startsWith("/edit")
+        ? "save"
+        : n.startsWith("/me")
+          ? "history"
+          : "generate";
+    void track("login_prompt_view", { trigger });
+  }, [p.next]);
   useEffect(() => {
     if (left <= 0) return;
     const id = setTimeout(() => setLeft(left - 1), 1000);

@@ -2,6 +2,7 @@
 // S03 결과(01장 1.5.2): ① 유형 헤더 ② 안내(서버 notice) ④ 5축 양극 막대 + 표 ⑤ 가이드 ⑥ 닮은 사이트 3곳 + 비제휴 고지 ⑦ 공감 평가 ⑨ CTA ⑩ 삭제.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { track } from "../../../../lib/track";
 import { AXIS_POLES, KO, t, type CopyKey } from "../../../../copy/ko";
 
 interface TypeBrief {
@@ -51,8 +52,17 @@ export function Result({ id }: { id: string }) {
   const [suggest, setSuggest] = useState<TypeBrief[]>([]);
   useEffect(() => {
     void fetch(`/api/surveys/${id}/result`).then(async (x) => {
-      if (x.ok) setR((await x.json()) as ResultView);
-      else setErr(true);
+      if (x.ok) {
+        const v = (await x.json()) as ResultView;
+        setR(v);
+        // 01장 1.16 result_view(렌더 1회, 소유자 보기)
+        void track("result_view", {
+          result_id: v.resultId,
+          type_id: v.type.id,
+          is_boundary: v.notice === "boundary",
+          is_shared_view: false,
+        });
+      } else setErr(true);
     });
   }, [id]);
   if (err) return <main className="svc-wrap">결과를 찾을 수 없어요</main>;

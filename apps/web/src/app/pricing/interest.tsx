@@ -8,7 +8,7 @@ import { registerInterest } from "./actions";
 export function Interest() {
   const [state, setState] = useState<"idle" | "busy" | "done" | "login">("idle");
   useEffect(() => {
-    track("paywall_view", { placement: "pricing" });
+    void track("paywall_view", { placement: "pricing" });
   }, []);
   if (state === "done" || state === "login")
     return (

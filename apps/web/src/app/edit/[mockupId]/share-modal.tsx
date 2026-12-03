@@ -11,10 +11,11 @@ async function call(
   path: string,
   body?: unknown,
 ): Promise<{ status: number; code: string }> {
+  // CSRF(6.4.1): 상태 변경 요청은 항상 JSON
   const r = await fetch(path, {
     method,
-    headers: body === undefined ? {} : { "content-type": "application/json" },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body ?? {}),
   });
   const b = (await r.json().catch(() => ({}))) as { error?: { code?: string } };
   return { status: r.status, code: b.error?.code ?? "" };

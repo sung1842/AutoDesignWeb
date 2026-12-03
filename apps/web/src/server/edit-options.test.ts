@@ -46,7 +46,9 @@ describe("S09 편집 선택지(04장 4.15.1, ASM-148)", () => {
     const o = editOptions(s, tree, data);
     const v1 = { tokens: s.tokens, layout_tree: tree };
     const p0 = previewEdit(s, v1, empty, { name: "" }, WEB, data);
-    expect(p0.html).toMatch(/^<!doctype html>[\s\S]*<head><meta http-equiv="Content-Security-Policy"/i);
+    expect(p0.html).toMatch(
+      /^<!doctype html>[\s\S]*<head><meta http-equiv="Content-Security-Policy"/i,
+    );
     expect(p0.html).not.toMatch(/<script/i);
     for (const pal of o.palettes.slice(1)) {
       const p = previewEdit(

@@ -1,8 +1,9 @@
 "use client";
 // S01 시작·이어하기(01장 1.4.9): POST /api/surveys → /d/[id]. 미완료 세션이 있으면 이어하기 배너.
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KO, t } from "../copy/ko";
+import { track } from "../lib/track";
 
 interface Current {
   id: string;
@@ -18,15 +19,19 @@ const PURPOSES: [string | null, string][] = [
 export function StartButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const landing = useRef<Promise<void> | null>(null);
   const [current, setCurrent] = useState<Current | null>(null);
   const [purpose, setPurpose] = useState<string | null>(null);
   useEffect(() => {
+    // 첫 방문: landing_view 응답이 anon_id 쿠키를 심은 뒤에 세션을 만든다(동시 발급 경합 방지)
+    landing.current = track("landing_view", { path: window.location.pathname });
     void fetch("/api/surveys/current").then(async (r) => {
       if (r.ok) setCurrent((await r.json()) as Current);
     });
   }, []);
   async function start(restart: boolean) {
     setBusy(true);
+    await landing.current;
     const r = await fetch("/api/surveys", {
       method: "POST",
       headers: { "content-type": "application/json" },

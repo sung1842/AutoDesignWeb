@@ -1091,3 +1091,10 @@
 - 선택: ① `/g/[jobId]` 서버 컴포넌트가 소유 잡의 변형별 diff 7키 값·유형 이름(`jobVariantPlain`)을 props로 넘긴다(API 계약은 그대로) ② 사전: radius_family·density는 값별 문구, depth는 shadow_level별(평평한 면·옅은 그림자·입체적인 그림자), pairing·palette·hero·signature는 "다른 서체 조합/다른 색 조합/다른 첫 화면 구성/다른 장식 요소" ③ 칩 문구는 `{축}을/를 {양 끝 라벨} 쪽으로`(받침으로 을/를, 축 이름·양 끝 = AXIS_POLES). 원문 표 문구와 문법만 다르다(정적 대조 대상 키 variant·drafts 아님) ④ S09 편집 허용 판정을 1.3.1 정의(`(pointer: fine)` 또는 `screen.width ≥ 768`, 마운트 1회)로 맞춤
 - 영향 범위: apps/web/src/app/g/[jobId]/*, apps/web/src/server/generations.ts, apps/web/src/copy/ko.ts, apps/web/src/app/edit/[mockupId]/editor.tsx
 - 되돌리기 비용: 낮음
+
+## ASM-155 · M6 · gap · 2026-12-04T00:50Z
+- 질문: AC-01-50 J1 이벤트 중 비어 있던 것 — `generate_complete`(서버)·`landing_view`·`result_view`·`login_prompt_view`·`mockup_view`(클라이언트)를 어디서 남기나. 첫 방문에서 landing_view와 세션 생성이 동시에 anon_id를 발급받으면 landing_view가 다른 익명 ID에 남는다
+- 근거 탐색: 01장 1.16 이벤트 표, 00장 8.3 props, 06장 6.3.4 finish_generation_job
+- 선택: ① generate_complete = `finishGenerationJob`이 상태 확정과 같은 트랜잭션에서 기록(n_shown = 시안 행 수, first_shown_ms = 첫 시안 행 − started_at, duration_ms = 종료 − queued_at, failed면 error_code). 워커 이벤트 함수는 `apps/worker/src/events.ts`로 옮겨 export·finish가 같이 쓴다 ② landing_view = S01 마운트 1회, [진단 시작]은 그 전송 응답(anon 쿠키 발급)을 기다린 뒤 세션 생성 ③ result_view = S03 결과 로드 1회(is_shared_view=false, 공개 보기는 /r 단위) ④ login_prompt_view trigger = next 경로(/brief → generate, /edit → save, /me → history, 그 밖 generate) ⑤ mockup_view = S08 미리보기에 처음 보인 변형마다 1회 ⑥ CSRF(6.4.1) 규약대로 S08 select·S11 DELETE도 JSON 본문으로 보냄
+- 영향 범위: apps/worker/src/{events.ts,jobs/finish.ts,jobs/export.ts}, apps/web/src/lib/track.ts, apps/web/src/app/{start-button,login/login,d/[id]/result/result,g/[jobId]/gen}.tsx, share-modal.tsx
+- 되돌리기 비용: 낮음

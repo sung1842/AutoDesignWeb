@@ -17,7 +17,8 @@ function device(): "mobile" | "tablet" | "desktop" {
   return w < 768 ? "mobile" : w < 1024 ? "tablet" : "desktop";
 }
 
-export function track(name: string, props: Record<string, unknown>): void {
+/** 전송 완료(응답 수신)까지 기다릴 수 있는 형태. 첫 방문 anon_id 쿠키 발급 경합을 피할 때 쓴다. */
+export function track(name: string, props: Record<string, unknown>): Promise<void> {
   const body = JSON.stringify({
     events: [
       {
@@ -30,10 +31,12 @@ export function track(name: string, props: Record<string, unknown>): void {
       },
     ],
   });
-  void fetch("/api/events", {
+  return fetch("/api/events", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body,
     keepalive: true,
-  }).catch(() => undefined);
+  })
+    .then(() => undefined)
+    .catch(() => undefined);
 }

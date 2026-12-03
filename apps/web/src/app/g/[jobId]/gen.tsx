@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GenerationView, Purpose } from "@tastefit/api-contract";
 import { AXIS_POLES, KO, t, type CopyKey } from "../../../copy/ko";
+import { track } from "../../../lib/track";
 import type { VariantPlain } from "../../../server/generations";
 
 const VARIANTS = ["v_true", "v_fit", "v_bal"] as const;
@@ -40,7 +41,11 @@ const PURPOSE_LABEL: Record<Purpose, CopyKey> = {
 
 /** 1.7.3 [이 시안 다듬기]: select(v1, 재호출 200) → /edit/[mockupId]. */
 async function selectAndEdit(mockupId: string): Promise<void> {
-  const r = await fetch(`/api/mockups/${mockupId}/select`, { method: "POST" });
+  const r = await fetch(`/api/mockups/${mockupId}/select`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
   if (r.status === 200 || r.status === 201) window.location.assign(`/edit/${mockupId}`);
 }
 
@@ -120,6 +125,20 @@ export function Gen({
       clearInterval(tick);
     };
   }, [jobId]);
+  // 01장 1.16 mockup_view: 변형 미리보기 최초 표시(변형별 1회)
+  const viewed = useRef(new Set<string>());
+  const shownCard =
+    v?.mockups.find((m) => m.variant === sel && m.previewUrl) ??
+    v?.mockups.find((m) => m.previewUrl);
+  useEffect(() => {
+    if (!shownCard || viewed.current.has(shownCard.mockupId)) return;
+    viewed.current.add(shownCard.mockupId);
+    void track("mockup_view", {
+      job_id: jobId,
+      mockup_id: shownCard.mockupId,
+      variant: shownCard.variant,
+    });
+  }, [shownCard, jobId]);
   if (err === 404 || err === 401) return <main className="svc-wrap">{String(err)}</main>;
   if (!v) return <main className="svc-wrap" aria-busy="true" />;
   const done = TERMINAL.has(v.status);

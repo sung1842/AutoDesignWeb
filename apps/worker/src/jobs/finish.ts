@@ -1,5 +1,6 @@
 // 06장 6.3.4 finish_generation_job·6.10.3 KS-2 동작의 TS 구현(ASM-110 ①). 한 트랜잭션, 사용자 잠금.
 import { flagValue, q, type DbPort, type Tx } from "@tastefit/db";
+import { workerEvent } from "../events.js";
 
 /** 4.12 R-15. 템플릿 덱이면 succeeded 대신 partial(S-12). */
 export function r15(nReal: number, nFallback: number, template = false): string {
@@ -46,6 +47,27 @@ export async function finishGenerationJob(
       ],
     );
     const refunded = REFUND.has(status) ? await refund(tx, j.owner_id, jobId, at) : false;
+    // 00장 8.3 generate_complete(서버, 같은 트랜잭션)
+    const ms = await q(
+      tx,
+      "select variant, created_at from mockups where job_id = $1 order by created_at",
+      [jobId],
+    );
+    const t0 = new Date(String(j.started_at ?? j.queued_at)).getTime();
+    const first = ms.rows[0]?.created_at ? new Date(String(ms.rows[0].created_at)).getTime() : null;
+    await workerEvent(tx, String(j.owner_id), "generate_complete", {
+      job_id: jobId,
+      status,
+      n_shown: ms.rows.length,
+      n_real: Number(j.n_real),
+      variants_shown: ms.rows.map((m) => String(m.variant)),
+      first_shown_ms: first === null ? 0 : Math.max(0, first - t0),
+      duration_ms: Math.max(0, Date.parse(at) - new Date(String(j.queued_at)).getTime()),
+      cost_usd: Number(j.cost_usd ?? 0),
+      ...(status === "failed" ? { error_code: o.errorCode ?? "NO_ELIGIBLE" } : {}),
+      regenerated: j.kind === "regenerate",
+      quota_refunded: refunded,
+    });
     return { status, refunded };
   });
 }

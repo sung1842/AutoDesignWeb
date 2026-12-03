@@ -2,15 +2,13 @@
 // 버전을 다시 컴파일해 used_assets(ASM-143)를 만들고 @tastefit/exporter로 zip을 조립해 exports 버킷
 // `<owner_id>/<export_id>.zip`에 둔다. 성공 시 mark_adopted(mockupId,'export')가 true면 mockup_adopted(00장 8.3).
 // 라이선스 대조 실패 = EXPORT_LICENSE_MISSING(재시도 없음, 객체 0), 그 밖의 오류 = EXPORT_ERROR.
-import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkEvent } from "@tastefit/api-contract";
 import { type AssetRegistry, type UsedAssets, registryIndex } from "@tastefit/assets";
 import { materializeFonts } from "@tastefit/assets/fonts-node";
 import { findRepoRoot } from "@tastefit/config";
-import { q, type DbPort, type Tx } from "@tastefit/db";
+import { q, type DbPort } from "@tastefit/db";
 import {
   exportTokens,
   loadDesignData,
@@ -29,10 +27,10 @@ import {
 import { compilePage } from "@tastefit/renderer";
 import type { StoragePort } from "@tastefit/storage";
 import { facesOf } from "../render/harness.js";
+import { workerEvent } from "../events.js";
 
 const ROOT = findRepoRoot();
 const FONT_DIR = join(tmpdir(), "tastefit-export-fonts");
-const APP_VERSION = process.env.APP_VERSION ?? "dev";
 const CODE_LIBS: Readonly<Record<ExportFormat, string[]>> = {
   html_zip: [],
   react_zip: ["next", "react", "tailwindcss"],
@@ -202,40 +200,6 @@ export function styleguideInput(
       radiusFamily: String(preset.l2["shape.radius_family"] ?? ""),
     },
   };
-}
-
-async function workerEvent(
-  tx: Tx,
-  userId: string,
-  name: string,
-  props: Record<string, unknown>,
-): Promise<void> {
-  const c = checkEvent(name, props, "server");
-  if (!c.ok) throw new Error(`workerEvent: ${c.issue}`);
-  const anon = await q(
-    tx,
-    "select anon_id from identity_links where user_id = $1 order by linked_at desc limit 1",
-    [userId],
-  );
-  const tv = await q(
-    tx,
-    "select version from taxonomy_releases where status = 'active' order by release_date desc, version desc limit 1",
-    [],
-  );
-  await q(
-    tx,
-    `insert into events (event_id, name, ts, anon_id, user_id, session_id, source, app_version, taxonomy_version, device, props)
-     values ($1, $2, now(), $3, $4, 'server', 'server', $5, $6, 'desktop', $7)`,
-    [
-      randomUUID(),
-      name,
-      String(anon.rows[0]?.anon_id ?? userId),
-      userId,
-      APP_VERSION,
-      String(tv.rows[0]?.version ?? "unknown"),
-      JSON.stringify(c.props),
-    ],
-  );
 }
 
 /** 내보내기 1건 처리. 이미 처리됐으면 그 상태를 돌려준다(멱등). */
