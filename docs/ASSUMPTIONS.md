@@ -944,3 +944,10 @@
 - 선택: Next 라우트 `/assets/images/[...path]`(= data/images)·`/fonts/[...path]`(= `tmpdir()/tastefit-web-fonts`)를 두 호스트 공통으로 둔다(헤더: ACAO *·`public, max-age=31536000, immutable`·nosniff·CORP cross-origin, 폰트도 같은 규칙). 경로 탈출·숨김 파일·알 수 없는 확장자 = 404. 서브셋은 미리보기 렌더 때(handlePreview onFonts) 빠진 것만 materializeFonts로 만든다(같은 파일 이름 = 같은 글자 집합). `@tastefit/assets`는 import.meta.url로 py를 찾으므로 next `serverExternalPackages`. 편집 미리보기(WEB_ORIGIN srcdoc) 폰트 준비는 M6
 - 영향 범위: apps/web/src/server/{static-assets,preview-host,next}.ts·lib/preview.ts·app/{assets/images,fonts}/[...path]/route.ts, next.config.mjs, web package.json·tsconfig(assets 의존, 9.1.3 허용)
 - 되돌리기 비용: 낮음
+
+## ASM-134 · M5 · gap · 2026-12-03T13:20Z
+- 질문: 9.6.2 효과표의 "standardTree 문맥"이 모든 block을 담지 않는다(standardTree 24개에 showcase·stats·process·pricing 없음), Δ의 기준점이 정해지지 않았다
+- 근거 탐색: 09장 9.6.2 수리 규칙·효과표 줄, Mock 수리 규칙(섹션 variant만 교체), fixtures/layouts 31(패턴 1~4 전부, standardTree와 같은 resolve 경로 fixturePage)
+- 선택: 문맥 = fixtures/layouts 이름 순으로 그 block이 처음 나오는 섹션(fixturePage = standardTree 명세 + resolveTree). 그 섹션 variant만 바꿔 1280에서 extractL1, Δ = L1(바꾼 것) − L1(원래)(원래 variant는 0). nav·footer는 Mock 수리 대상이 아니라 제외. 어떤 생성기에도 없는 pricing은 skipped(no_context). 소수 4자리, `--check`로 2회 바이트 동일 확인
+- 영향 범위: scripts/data/mock-effects.ts, package.json `mock:effects`, fixtures/llm/mock-variant-effects.json
+- 되돌리기 비용: 낮음

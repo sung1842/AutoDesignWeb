@@ -32,6 +32,7 @@
     "verify:m8": "tsx scripts/verify/run.ts m8",
     "data:validate": "tsx scripts/data/validate.ts",
     "seed:temp": "tsx scripts/data/seed-temp.ts",
+    "mock:effects": "tsx scripts/data/mock-effects.ts",
     "db:seed": "tsx scripts/data/db-seed.ts",
     "db:types": "tsx scripts/data/db-types.ts",
     "db:schema-parity": "tsx scripts/data/schema-parity.ts",
