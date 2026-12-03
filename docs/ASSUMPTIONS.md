@@ -1000,3 +1000,10 @@
 - 선택: `pnpm assets:registry`가 B6·B8 temp 묶음에서 결정적으로 생성(226건). id = `tmp_font:<code>`·manifest id(`tmp_img:…`)·`tmp_icon-set:<set>`·`tmp_code-lib:<name>`. 임시 아이콘 도형은 자체 생성이라 `LicenseRef-TasteFit-Generated`(meta.intendedLicense MIT). temp 대체 원본 Noto Sans/Serif CJK KR(OFL) 등록, DejaVu Sans Mono(Bitstream Vera)는 허용 목록 밖이라 미등록 → mono 대체 서체를 쓴 시안 내보내기는 EXPORT_LICENSE_MISSING(B6 실제 파일 투입 시 해소). 라이선스 전문은 SPDX 데이터(spdx-license-list@6.12.0)에서 옮김, author는 "미확인(temp)"
 - 영향 범위: packages/assets/{registry.json,licenses/,src/registry.ts}, scripts/data/{build-asset-registry,assets-verify}.ts
 - 되돌리기 비용: 낮음
+
+## ASM-142 · M6 · conflict · 2026-12-03T20:22Z
+- 질문: 내보내기 zip을 무엇으로 만드나 — 허용 목록(dependency-allowlist)의 jszip을 설치하면 guard:deps(잠금)가 jszip `(MIT OR GPL-3.0-or-later)`·pako `(MIT AND Zlib)`를 허용 밖으로 FAIL
+- 근거 탐색: docs/dependency-allowlist.md(jszip 이중 라이선스 MIT로 사용), 09장 F12, 06장 6.4.3 내보내기 잡, 04장 4.16
+- 선택: 의존성 없이 node:zlib(deflateRaw·crc32)로 결정적 zip 쓰기·읽기(packages/exporter/src/zip.ts, 경로 정렬·1980-01-01 고정 시각). jszip은 추가하지 않음. 함께: html_zip 조립(buildExport: <style>→styles.css, 자산 상대 경로, Credits 주석, 공통 파일·licenses/, E-01 외부 참조 검사). E-13(zip ≤15MB)은 thresholds 키가 없어 보류(BLK-003류)
+- 영향 범위: packages/exporter/src/{zip,package,licenses}.ts
+- 되돌리기 비용: 낮음(사람이 guard 라이선스 규칙을 고치면 jszip으로 교체 가능)

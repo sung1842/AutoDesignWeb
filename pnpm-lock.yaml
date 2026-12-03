@@ -238,7 +238,11 @@ importers:
         specifier: workspace:^
         version: link:../design-spec
 
-  packages/exporter: {}
+  packages/exporter:
+    dependencies:
+      '@tastefit/assets':
+        specifier: workspace:^
+        version: link:../assets
 
   packages/extractor: {}
 
