@@ -113,9 +113,8 @@ export function Editor({ view }: { view: EditorView }) {
   // 뷰포트 판정(1.8.2·1.8.7): ≥1024 wide, 768~1023 tablet(드로어), <768 1열, 터치 전용 소형 = 편집 불가
   useEffect(() => {
     // 편집 허용 판정은 마운트 때 1회(AC-01-56 ②), 배치(드로어·1열)는 폭 변화를 따른다
-    const touch = window.matchMedia(
-      "(pointer: coarse) and (hover: none) and (max-width: 767px)",
-    ).matches;
+    // 01장 1.3.1: 편집 허용 = (pointer: fine) 또는 screen.width ≥ 768. 아니면 터치 전용 소형 기기(읽기 전용)
+    const touch = !(window.matchMedia("(pointer: fine)").matches || window.screen.width >= 768);
     const narrow = window.matchMedia("(max-width: 767px)");
     const tablet = window.matchMedia("(max-width: 1023px)");
     const f = () =>

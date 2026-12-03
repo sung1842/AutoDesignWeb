@@ -1084,3 +1084,10 @@
 - 선택: `/me`는 서버 컴포넌트가 `mePage()`(MeView + 소유 프로젝트 10개·각 시안 최대 3·진행 중/최근 잡)를 직접 조회해 그린다(새 /api 없음). 시안 썸네일 이미지·진단 결과 목록(`GET /api/surveys?mine=1`)·프로젝트 삭제·탈퇴는 이 단위 밖(다음 S12 단위). 재검사 배너·채택 후속 시트는 1.11대로(localStorage `tf_retest_dismissed_{resultId}`, sessionStorage 방문 플래그 `tf_followup_shown`, 시트 브랜드명은 GET /api/projects/:id title)
 - 영향 범위: apps/web/src/app/me/*, apps/web/src/app/_components/followup-sheet.tsx, apps/web/src/server/me-page.ts
 - 되돌리기 비용: 낮음
+
+## ASM-154 · M6 · gap · 2026-12-04T00:15Z
+- 질문: S08 "취향 그대로와 다른 점"은 `l2.plain.<key>.<value>`인데 `MockupCard.diffFromTrue`는 키 목록뿐(06장 DiffKey[])이라 값이 없다. 또 7키 중 pairing·palette·hero·signature는 enum이 아닌 ID라 쉬운 말 사전이 없다. 보정 칩 {축}·{방향} 문법
+- 근거 탐색: 01장 1.7.1·1.15.3, 04장 4.4·S-32, 06장 6.4.3 MockupCard
+- 선택: ① `/g/[jobId]` 서버 컴포넌트가 소유 잡의 변형별 diff 7키 값·유형 이름(`jobVariantPlain`)을 props로 넘긴다(API 계약은 그대로) ② 사전: radius_family·density는 값별 문구, depth는 shadow_level별(평평한 면·옅은 그림자·입체적인 그림자), pairing·palette·hero·signature는 "다른 서체 조합/다른 색 조합/다른 첫 화면 구성/다른 장식 요소" ③ 칩 문구는 `{축}을/를 {양 끝 라벨} 쪽으로`(받침으로 을/를, 축 이름·양 끝 = AXIS_POLES). 원문 표 문구와 문법만 다르다(정적 대조 대상 키 variant·drafts 아님) ④ S09 편집 허용 판정을 1.3.1 정의(`(pointer: fine)` 또는 `screen.width ≥ 768`, 마운트 1회)로 맞춤
+- 영향 범위: apps/web/src/app/g/[jobId]/*, apps/web/src/server/generations.ts, apps/web/src/copy/ko.ts, apps/web/src/app/edit/[mockupId]/editor.tsx
+- 되돌리기 비용: 낮음

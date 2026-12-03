@@ -339,6 +339,44 @@ export async function jobPurpose(c: Ctx, d: Deps, jobId: string): Promise<Purpos
   return (PURPOSES as readonly string[]).includes(String(v)) ? (v as Purpose) : null;
 }
 
+/** S08 보정 칩·차이 행 보조(01장 1.7.1, S-32, ASM-154): 변형별 diffFromTrue 키의 값(쉬운 말 사전 조회용)·유형 이름. */
+export interface VariantPlain {
+  typeNameKo: string;
+  values: Record<string, string>;
+}
+let TYPE_NAMES: Map<string, string> | null = null;
+export async function jobVariantPlain(
+  c: Ctx,
+  d: Deps,
+  jobId: string,
+): Promise<Record<string, VariantPlain>> {
+  if (!/^[0-9a-f-]{36}$/i.test(jobId)) return {};
+  let uid: string;
+  try {
+    uid = (await requireUser(c, d)).id;
+  } catch {
+    return {};
+  }
+  const r = await d.db.withService((tx) =>
+    q(tx, "select design_spec from generation_jobs where id = $1 and owner_id = $2", [jobId, uid]),
+  );
+  const specs = (r.rows[0]?.design_spec ?? {}) as Record<string, unknown>;
+  TYPE_NAMES ??= new Map(
+    (
+      JSON.parse(readFileSync(join(findRepoRoot(), "data/taxonomy/types.json"), "utf8")) as {
+        items: { id: string; nameKo: string }[];
+      }
+    ).items.map((t) => [t.id, t.nameKo]),
+  );
+  const out: Record<string, VariantPlain> = {};
+  for (const [v, spec] of Object.entries(specs))
+    out[v] = {
+      typeNameKo: TYPE_NAMES.get(String(at(spec, "type_id") ?? "")) ?? "",
+      values: diffVector(spec),
+    };
+  return out;
+}
+
 /** POST /api/generations/:jobId/cancel(6.2.3 취소 처리 규칙, T-20). */
 export async function cancelGeneration(c: Ctx, d: Deps, jobId: string): Promise<Response> {
   const u = await requireUser(c, d);

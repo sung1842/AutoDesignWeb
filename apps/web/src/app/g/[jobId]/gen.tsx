@@ -4,7 +4,8 @@
 //   큰 미리보기 = 선택 변형 previewUrl iframe(sandbox="", 다른 등록 도메인, 1280·375 축소 표시, ASM-129).
 import { useEffect, useRef, useState } from "react";
 import type { GenerationView, Purpose } from "@tastefit/api-contract";
-import { KO, t, type CopyKey } from "../../../copy/ko";
+import { AXIS_POLES, KO, t, type CopyKey } from "../../../copy/ko";
+import type { VariantPlain } from "../../../server/generations";
 
 const VARIANTS = ["v_true", "v_fit", "v_bal"] as const;
 const STEPS: { phases: string[]; key: CopyKey }[] = [
@@ -43,7 +44,49 @@ async function selectAndEdit(mockupId: string): Promise<void> {
   if (r.status === 200 || r.status === 201) window.location.assign(`/edit/${mockupId}`);
 }
 
-export function Gen({ jobId, purpose }: { jobId: string; purpose: Purpose | null }) {
+/** 받침에 따라 을/를. */
+const obj = (w: string): string => {
+  const c = w.charCodeAt(w.length - 1);
+  const jong = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0;
+  return `${w}${jong ? "을" : "를"}`;
+};
+type Card = GenerationView["mockups"][number];
+/** 1.7.1 보정 칩(movedAxes ≤ 2, calib.*). */
+function calibChips(m: Card, purposeLabel: string, typeName: string): string[] {
+  return m.movedAxes.slice(0, 2).map((x) => {
+    const [name, lo, hi] = AXIS_POLES[x.axis] ?? [x.axis, "", ""];
+    const vars = {
+      purpose: purposeLabel,
+      type: typeName,
+      axisObj: obj(name),
+      dir: `${x.direction === "up" ? hi : lo} 쪽`,
+    };
+    return t(`calib.${x.reason}` as CopyKey, vars);
+  });
+}
+/** 1.7.1 "취향 그대로와 다른 점"(diffFromTrue 상위 2, l2.plain.*). */
+function diffWords(m: Card, values: Record<string, string>): string[] {
+  return m.diffFromTrue.slice(0, 2).map((k) => {
+    const v = values[k] ?? "";
+    const key =
+      k === "depth"
+        ? `l2.plain.depth.${v.split("|")[1] ?? ""}`
+        : k === "shape.radius_family" || k === "space.density"
+          ? `l2.plain.${k}.${v}`
+          : `l2.plain.${k}`;
+    return key in KO ? KO[key as CopyKey] : KO["l2.plain.signature"];
+  });
+}
+
+export function Gen({
+  jobId,
+  purpose,
+  plain = {},
+}: {
+  jobId: string;
+  purpose: Purpose | null;
+  plain?: Record<string, VariantPlain>;
+}) {
   const [v, setV] = useState<GenerationView | null>(null);
   const [err, setErr] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -263,6 +306,21 @@ export function Gen({ jobId, purpose }: { jobId: string; purpose: Purpose | null
                   ) : null}
                   {m.useSampleContent ? (
                     <span className="svc-badge">{KO["drafts.sample"]}</span>
+                  ) : null}
+                  {calibChips(
+                    m,
+                    purpose ? KO[PURPOSE_LABEL[purpose]] : "",
+                    plain[variant]?.typeNameKo ?? "",
+                  ).map((c) => (
+                    <span key={c} className="svc-badge" data-testid="calib-chip">
+                      {c}
+                    </span>
+                  ))}
+                  {variant !== "v_true" && m.diffFromTrue.length > 0 ? (
+                    <p className="svc-muted" data-testid="diff-row">
+                      {KO["drafts.diffTitle"]}:{" "}
+                      {diffWords(m, plain[variant]?.values ?? {}).join(" · ")}
+                    </p>
                   ) : null}
                   {m.photoSubstituted ? (
                     <p className="svc-muted">{KO["drafts.photoSubstituted"]}</p>
