@@ -42,6 +42,7 @@ function deps(): Deps {
     storage: fs
       ? createFsStorage({ webOrigin: v.WEB_ORIGIN ?? "", secret: v.LOCAL_JWT_SECRET ?? "" })
       : null,
+    ...(fs && v.LOCAL_JWT_SECRET ? { storageSecret: v.LOCAL_JWT_SECRET } : {}),
   };
   return D;
 }

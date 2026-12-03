@@ -26,6 +26,8 @@ export async function editableMockup(
             "select id from candidates where job_id = $1 and slot = $2 and origin = 'llm' and schema_valid order by created_at limit 1",
             [jobId, i * 2],
           );
+          // 노출 시안을 흉내 낸다: 생성 게이트 통과 기록(eligible) → select v1 = passed(BLK-008 해소 전 임시, ASM-150)
+          await q(tx, "update candidates set eligible = true where id = $1", [c.rows[0]?.id]);
           await q(
             tx,
             `insert into mockups (job_id, project_id, owner_id, candidate_id, variant, is_fallback)

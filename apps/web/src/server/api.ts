@@ -16,7 +16,7 @@ import {
 } from "@tastefit/api-contract";
 import type { AuthPort } from "@tastefit/auth";
 import type { DbPort } from "@tastefit/db";
-import { PUBLIC_BUCKETS, type StoragePort } from "@tastefit/storage";
+import { PUBLIC_BUCKETS, verifyFsSignature, type StoragePort } from "@tastefit/storage";
 import { callback, me, saveConsents } from "./auth";
 import { createBriefDraft, getBriefDraft } from "./brief";
 import { cancelGeneration, createGeneration, getGeneration } from "./generations";
@@ -67,6 +67,8 @@ export interface Deps {
   now?: () => Date;
   /** 미리보기 서명 URL(PREVIEW_ORIGIN·PREVIEW_SIGNING_SECRET, 6.11.4). 없으면 MockupCard.previewUrl = ""(ASM-129). */
   preview?: { origin: string; secret: string } | null;
+  /** fs 드라이버 서명 URL 검증 키(LOCAL_JWT_SECRET, 6.13.1). 없으면 비공개 버킷 서명 URL은 404. */
+  storageSecret?: string;
 }
 /** 6.7 공개 정적 데이터 캐시(1년 immutable). */
 const PUBLIC_CACHE = "public, max-age=31536000, immutable";
@@ -227,6 +229,39 @@ const R: [string, RegExp, Route][] = [
         headers: {
           "content-type": path.endsWith(".webp") ? "image/webp" : "application/octet-stream",
           "cache-control": PUBLIC_CACHE,
+        },
+      });
+    },
+  ],
+  [
+    // fs 드라이버 서명 URL(내보내기 zip 등 비공개 버킷, 5분 서명, 6.13.1·ASM-151). 첨부로 내려준다
+    "GET",
+    /^\/api\/_storage\/([A-Za-z0-9._-]+)\/(.+)$/,
+    async (c, d, m) => {
+      const [bucket = "", path = ""] = [m[1], decodeURIComponent(m[2] ?? "")];
+      const exp = Number(c.url.searchParams.get("exp"));
+      const sig = c.url.searchParams.get("sig") ?? "";
+      const nowS = Math.floor((d.now?.() ?? new Date()).getTime() / 1000);
+      if (
+        !d.storage ||
+        !d.storageSecret ||
+        !verifyFsSignature(d.storageSecret, bucket, path, exp, sig, nowS)
+      )
+        throw new ApiError("NOT_FOUND", "no object");
+      const b = await d.storage.get(bucket, path).catch(() => null);
+      if (!b) throw new ApiError("NOT_FOUND", "no object");
+      const name = path.split("/").pop() ?? "download";
+      return new Response(new Uint8Array(b), {
+        status: 200,
+        headers: {
+          "content-type": name.endsWith(".zip")
+            ? "application/zip"
+            : name.endsWith(".json")
+              ? "application/json"
+              : "application/octet-stream",
+          "content-disposition": `attachment; filename="${name.replace(/[^A-Za-z0-9._-]/g, "_")}"`,
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff",
         },
       });
     },

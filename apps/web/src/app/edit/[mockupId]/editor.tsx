@@ -21,6 +21,7 @@ import {
   type OpInput,
 } from "../../../lib/editor-state";
 import { previewAction } from "./actions";
+import { ExportModal } from "./export-modal";
 import { backupKey, readBackup, useSave, type SaveStatus } from "./use-save";
 
 const VIEWPORTS = [
@@ -74,6 +75,21 @@ export function Editor({ view }: { view: EditorView }) {
     stateKey: sk,
   });
   const [showGate, setShowGate] = useState(false);
+  const saveFn = saver.save;
+  const preExport = useCallback(() => saveFn("pre_export"), [saveFn]);
+  // 모달(?modal=export|share, 1.9·1.10.1)
+  const [modal, setModal] = useState<"export" | "share" | null>(null);
+  useEffect(() => {
+    const m = new URLSearchParams(window.location.search).get("modal");
+    if (m === "export" || m === "share") setModal(m);
+  }, []);
+  const openModal = (m: "export" | "share" | null) => {
+    setModal(m);
+    const u = new URL(window.location.href);
+    if (m) u.searchParams.set("modal", m);
+    else u.searchParams.delete("modal");
+    window.history.replaceState(null, "", u);
+  };
   const [tab, setTab] = useState<Tab>("style");
   const [narrowTab, setNarrowTab] = useState<"preview" | "edit">("preview");
   const [vw, setVw] = useState<Vw>(1280);
@@ -94,17 +110,18 @@ export function Editor({ view }: { view: EditorView }) {
   }, []);
   // 뷰포트 판정(1.8.2·1.8.7): ≥1024 wide, 768~1023 tablet(드로어), <768 1열, 터치 전용 소형 = 편집 불가
   useEffect(() => {
-    const touch = window.matchMedia("(pointer: coarse) and (hover: none) and (max-width: 767px)");
+    // 편집 허용 판정은 마운트 때 1회(AC-01-56 ②), 배치(드로어·1열)는 폭 변화를 따른다
+    const touch = window.matchMedia(
+      "(pointer: coarse) and (hover: none) and (max-width: 767px)",
+    ).matches;
     const narrow = window.matchMedia("(max-width: 767px)");
     const tablet = window.matchMedia("(max-width: 1023px)");
     const f = () =>
-      setMode(
-        touch.matches ? "touch" : narrow.matches ? "narrow" : tablet.matches ? "tablet" : "wide",
-      );
+      setMode(touch ? "touch" : narrow.matches ? "narrow" : tablet.matches ? "tablet" : "wide");
     f();
-    for (const m of [touch, narrow, tablet]) m.addEventListener("change", f);
+    for (const m of [narrow, tablet]) m.addEventListener("change", f);
     return () => {
-      for (const m of [touch, narrow, tablet]) m.removeEventListener("change", f);
+      for (const m of [narrow, tablet]) m.removeEventListener("change", f);
     };
   }, []);
   useEffect(() => {
@@ -746,13 +763,39 @@ export function Editor({ view }: { view: EditorView }) {
         {KO["edit.share"]}
       </button>
       {mode !== "touch" ? (
-        <button type="button" className="svc-btn svc-btn--primary" data-testid="export">
+        <button
+          type="button"
+          className="svc-btn svc-btn--primary"
+          data-testid="export"
+          onClick={() => openModal("export")}
+        >
           {KO["edit.export"]}
         </button>
       ) : null}
     </header>
   );
 
+  const modalEl =
+    modal === "export" && mode !== "touch" ? (
+      <ExportModal
+        versionId={saver.versionId}
+        status={saver.status}
+        dirty={saver.dirty}
+        examples={examples}
+        save={preExport}
+        onClose={() => openModal(null)}
+        onFix={() => {
+          openModal(null);
+          setTab("text");
+          setNarrowTab("edit");
+          setDrawer(true);
+        }}
+        onShowProblems={() => {
+          openModal(null);
+          setShowGate(true);
+        }}
+      />
+    ) : null;
   if (mode === "touch")
     return (
       <main className="svc-edit svc-edit--touch">
@@ -789,6 +832,7 @@ export function Editor({ view }: { view: EditorView }) {
           ))}
         </div>
         {narrowTab === "preview" ? preview : panel}
+        {modalEl}
       </main>
     );
   return (
@@ -798,6 +842,7 @@ export function Editor({ view }: { view: EditorView }) {
         {mode === "wide" || drawer ? panel : null}
         {preview}
       </div>
+      {modalEl}
     </main>
   );
 }
