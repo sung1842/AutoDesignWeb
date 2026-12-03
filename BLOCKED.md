@@ -281,3 +281,10 @@
 - 수정안(준비됨): 브랜치 `wip/blocked-qa-trace`(origin, 04041b4) — 배정 위치 밖 매핑 항목이 하나라도 있으면 FAIL. 현재 traceability ≤M5 268/268 PASS 유지, AC-07-23 ①②③ 녹색 확인
 - 사람 절차: 수정안 검토 → scripts/qa/trace.ts 반영 → config/lock/locked-hashes.json 해시 갱신 → PROGRESS status를 IN_PROGRESS로
 - 상태: closed — 2026-12-03 사람(저장소 소유자)이 대화에서 승인, 수정안 04041b4 반영·locked-hashes trace.ts entry human relock·human-lock 태그
+
+## BLK-031 · M4 · locked-conflict · 2026-12-03T08:40Z
+- 대상: 07장 7.12.3 사람 relock 절차(`git tag -f human-lock`, human-lock이 baseRef면 review-pass 대조 건너뜀) ↔ tests/acceptance/m0/spec-extract.test.ts AC-07-24 2건("guard 6단계가 FAIL", "review-pass 태그가 없으면 guard FAIL")
+- 증상: human-lock 태그가 있으면 tmpRepo가 태그를 복사해 guard가 review-pass를 보지 않아 위 2건 FAIL
+- 처리: BLK-030 relock 때 만든 로컬 human-lock 태그 삭제(AD-037). 현재는 spec-lock baseRef로 guard 녹색(BLOCKED만)
+- 사람 판단: 향후 human-lock을 쓸 때 AC-07-24 테스트를 human-lock 상황에 맞게 고칠지 결정
+- 상태: open
