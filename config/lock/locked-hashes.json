@@ -177,10 +177,10 @@
       "commit": "4cc1735"
     },
     "scripts/qa/trace.ts": {
-      "sha256": "b3c4e586277b1a001e1cca0087a4febcce94ba17ca3f9ecbd57f9ac532d9e092",
-      "lockedBy": "agent",
-      "lockedAt": "2026-11-19T14:41:47Z",
-      "commit": "4cc1735"
+      "sha256": "1b37fcff44298532bb92934f3184f9787b914043622b56457fd18f6fc92a2dc4",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-03T07:26:49Z",
+      "commit": "fe3aede"
     },
     "scripts/spec/extract.ts": {
       "sha256": "f3de1d7f38efb1a80cbdda6bedfaf764221b9c474b79ff847e845227f0f8354d",

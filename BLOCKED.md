@@ -280,4 +280,4 @@
 - 시도: 에이전트가 scripts/qa/trace.ts를 고쳐 커밋(04041b4)·푸시 → guard:lock F01(잠금 해시 불일치) = 에이전트 자신의 잠금 위반 → 9.5.3 HALT. 같은 세션에서 파일을 잠긴 내용으로 되돌림(guard 녹색)
 - 수정안(준비됨): 브랜치 `wip/blocked-qa-trace`(origin, 04041b4) — 배정 위치 밖 매핑 항목이 하나라도 있으면 FAIL. 현재 traceability ≤M5 268/268 PASS 유지, AC-07-23 ①②③ 녹색 확인
 - 사람 절차: 수정안 검토 → scripts/qa/trace.ts 반영 → config/lock/locked-hashes.json 해시 갱신 → PROGRESS status를 IN_PROGRESS로
-- 상태: open
+- 상태: closed — 2026-12-03 사람(저장소 소유자)이 대화에서 승인, 수정안 04041b4 반영·locked-hashes trace.ts entry human relock·human-lock 태그
