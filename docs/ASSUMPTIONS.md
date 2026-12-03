@@ -1060,6 +1060,6 @@
 ## ASM-150 · M6 · gap · 2026-12-03T22:20Z
 - 질문: e2e/m6(S09~S13)의 편집 대상 시안을 어떻게 얻나 — 지금 환경은 G-08(axe 미실행, BLK-008)로 노출 시안이 0개일 수 있다
 - 근거 탐색: BLOCKED BLK-008, tests/acceptance/m6/versions.test.ts(후보에서 mockups 행 생성), e2e/m5/helpers(userWithJob·waitDone)
-- 선택: e2e/m6/helpers `editableMockup`이 화면으로 로그인·동의 + API로 생성 → 잡 종료 대기 → 시안 행이 없으면 후보(llm·schema_valid, slot 0·2·4)로 mockups 행을 서비스 연결로 만든 뒤 POST select. 편집기 검사(편집·저장·내보내기)는 생성 게이트와 독립이라 BLK-008 해소 전에도 돌릴 수 있게 한다. BLK-008이 풀려 노출 시안이 있으면 그 행을 그대로 쓴다. 편집 e2e는 로그인 세션을 한 컨텍스트로 유지(serial)
+- 선택: e2e/m6/helpers `editableMockup`이 화면으로 로그인·동의 + API로 생성 → 잡 종료 대기 → 시안 행이 없으면 후보(llm·schema_valid, slot 0·2·4)로 mockups 행을 서비스 연결로 만든 뒤 POST select. 편집기 검사(편집·저장·내보내기)는 생성 게이트와 독립이라 BLK-008 해소 전에도 돌릴 수 있게 한다. BLK-008이 풀려 노출 시안이 있으면 그 행을 그대로 쓴다. 편집 e2e는 로그인 세션을 한 컨텍스트로 유지(serial). 넘침 픽스처(AC-01-53, 사양에 정의 없음): hero 헤드라인 라틴 24자는 렌더러 `overflow-wrap:anywhere`로 줄바꿈되어 G-04를 만들지 못한다 → 줄바꿈 없는(nowrap) 푸터 워드마크에 브랜드명 + 끊김 없는 라틴 40자(375에서 가로 넘침, G-10 통과). AC-06-41(versions.test, 잠금 전 WIP)의 헤드라인 픽스처는 지금 G-08로만 failed가 되므로 01e 잠금 전에 같은 픽스처로 맞춘다
 - 영향 범위: e2e/m6/*
 - 되돌리기 비용: 낮음

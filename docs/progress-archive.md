@@ -356,3 +356,4 @@
 - 2026-12-04 04:50 | M6-03b 버전 저장 API(재적용·저장 게이트·멱등·충돌), versions.test 12/14(ASM-140). verify:fast unit:changed 10분 초과 → lint·tsc·관련 단위만
 - 2026-12-04 04:54 | M6-03c 버전 게이트 잡·내보내기 요청 API, versions.test 13/14(AC-06-41은 G-08 BLK-008)
 - 2026-12-04 04:55 | M6-03d 워커 루프가 pending 버전을 판정(runNextVersionGate)
+- 2026-12-04 04:57 | M6-02b exporter DTCG 검사·라이선스 확장 메타·AI 고지 문구(단위 5/5)

@@ -132,3 +132,31 @@ test("AC-01-36 스타일 p95 ≤ perf.editStyleP95Ms, 구조 p95 ≤ perf.editSt
   await page.getByRole("button", { name: "되돌리기" }).click();
   await expect.poll(() => frontHtml(page), { timeout: 5_000 }).not.toBe(original);
 });
+
+test("1.8.6 저장: 텍스트 수정 → 5초 무입력 자동 저장 → 확인 중 → 결과, 새로고침 뒤 히스토리 유지(TC-N-06)", async () => {
+  test.setTimeout(180_000);
+  await page.goto(url);
+  await page.getByRole("tab", { name: "텍스트" }).click();
+  const field = page.locator('input[id$=".eyebrow"]').first();
+  await field.fill("새 머리말");
+  const status = page.getByTestId("save-status");
+  await expect(status).toHaveText("저장 중…");
+  await expect(status).toHaveText(/저장됨 · 확인 중|저장됨|확인에서 문제/, { timeout: 20_000 });
+  await expect(status).not.toHaveText("저장됨 · 확인 중", { timeout: 60_000 });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "되돌리기" })).toBeEnabled();
+});
+
+// 넘침 픽스처(ASM-150): 줄바꿈 없는(nowrap) 푸터 워드마크에 브랜드명 + 끊김 없는 라틴 40자 → 375에서 가로 넘침(G-04)
+test("AC-01-53 넘침 픽스처 저장 → 헤더 '확인에서 문제'·G-04 문구", async () => {
+  test.setTimeout(180_000);
+  await page.goto(url);
+  await page.getByRole("tab", { name: "텍스트" }).click();
+  const wm = page.locator('input[id$="footer.wordmark"]');
+  await wm.fill(`${await wm.inputValue()}${"W".repeat(40)}`);
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  const status = page.getByTestId("save-status");
+  await expect(status).toHaveText(/확인에서 문제 \d+건/, { timeout: 90_000 });
+  await status.click();
+  await expect(page.getByTestId("gate-list")).toContainText("화면 폭을 넘치는 요소가 있어요");
+});

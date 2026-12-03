@@ -12,6 +12,7 @@ import {
   initModel,
   pushOp,
   redo,
+  stateKey,
   toEditState,
   undo,
   valueOf,
@@ -20,6 +21,7 @@ import {
   type OpInput,
 } from "../../../lib/editor-state";
 import { previewAction } from "./actions";
+import { backupKey, readBackup, useSave, type SaveStatus } from "./use-save";
 
 const VIEWPORTS = [
   { w: 1280, key: "preview.desktop" },
@@ -60,6 +62,18 @@ export function Editor({ view }: { view: EditorView }) {
   const [model, setModel] = useState<EditModel>(() => initModel(orig, view.saved.editState));
   const [pv, setPv] = useState<EditPreview>(view.preview);
   const [banner, setBanner] = useState<CopyKey | null>(null);
+  const es = useMemo(() => toEditState(model), [model]);
+  const sk = useMemo(() => stateKey(es), [es]);
+  const saver = useSave({
+    mockupId: view.mockupId,
+    versionId: view.saved.versionId,
+    gateStatus: view.saved.gateStatus,
+    gateFailed: view.saved.gateFailed,
+    savedKey: useMemo(() => stateKey(view.saved.editState), [view.saved.editState]),
+    editState: es,
+    stateKey: sk,
+  });
+  const [showGate, setShowGate] = useState(false);
   const [tab, setTab] = useState<Tab>("style");
   const [narrowTab, setNarrowTab] = useState<"preview" | "edit">("preview");
   const [vw, setVw] = useState<Vw>(1280);
@@ -70,6 +84,14 @@ export function Editor({ view }: { view: EditorView }) {
   const modelRef = useRef(model);
   modelRef.current = model;
 
+  // 로컬 백업 복원(같은 기준 버전의 미저장 변경, 1.8.6 ①)
+  useEffect(() => {
+    const b = readBackup(view.mockupId);
+    if (!b || b.baseVersionId !== view.saved.versionId) return;
+    if (stateKey(b.editState) === stateKey(view.saved.editState)) return;
+    void commit(initModel(orig, b.editState));
+    // 마운트 1회
+  }, []);
   // 뷰포트 판정(1.8.2·1.8.7): ≥1024 wide, 768~1023 tablet(드로어), <768 1열, 터치 전용 소형 = 편집 불가
   useEffect(() => {
     const touch = window.matchMedia("(pointer: coarse) and (hover: none) and (max-width: 767px)");
@@ -501,25 +523,23 @@ export function Editor({ view }: { view: EditorView }) {
         const path = `slots.${slotId}`;
         const x = o.texts.find((t0) => t0.path === path);
         if (!x) return [];
-        return rs
-          .slice(0, 1)
-          .map((r, i) => (
-            <button
-              key={`${slotId}-${i}`}
-              type="button"
-              className="svc-edit-slot"
-              data-slot={slotId}
-              data-example={x.example}
-              aria-label={t("edit.slotA11y", { section: x.sectionNameKo, slot: x.slotLabel })}
-              style={{
-                left: r.x * scale,
-                top: r.y * scale,
-                width: r.w * scale,
-                height: r.h * scale,
-              }}
-              onClick={() => focusSlot(path)}
-            />
-          ));
+        return rs.slice(0, 1).map((r, i) => (
+          <button
+            key={`${slotId}-${i}`}
+            type="button"
+            className="svc-edit-slot"
+            data-slot={slotId}
+            data-example={x.example}
+            aria-label={t("edit.slotA11y", { section: x.sectionNameKo, slot: x.slotLabel })}
+            style={{
+              left: r.x * scale,
+              top: r.y * scale,
+              width: r.w * scale,
+              height: r.h * scale,
+            }}
+            onClick={() => focusSlot(path)}
+          />
+        ));
       });
 
   const preview = (
@@ -541,6 +561,68 @@ export function Editor({ view }: { view: EditorView }) {
         <p role="status" className="svc-edit-banner">
           {KO[banner]}
         </p>
+      ) : null}
+      {saver.status === "error" ? (
+        <p role="alert" className="svc-edit-banner" data-testid="save-error">
+          {KO["edit.saveFailed"]}{" "}
+          <button type="button" className="svc-btn svc-btn--text" onClick={saver.retry}>
+            {KO["edit.retry"]}
+          </button>
+        </p>
+      ) : null}
+      {saver.status === "conflict" ? (
+        <p role="alert" className="svc-edit-banner" data-testid="save-conflict">
+          {KO["edit.conflict"]}{" "}
+          <button
+            type="button"
+            className="svc-btn svc-btn--text"
+            onClick={() => {
+              if (!window.confirm(KO["edit.conflict.warn"])) return;
+              try {
+                window.localStorage.removeItem(backupKey(view.mockupId));
+              } catch {
+                // 저장소 불가
+              }
+              window.location.reload();
+            }}
+          >
+            {KO["edit.conflict.reload"]}
+          </button>
+        </p>
+      ) : null}
+      {showGate && saver.failed.length > 0 ? (
+        <section
+          className="svc-edit-banner"
+          data-testid="gate-list"
+          aria-label={KO["edit.gateList"]}
+        >
+          <ul>
+            {saver.failed.map((f, i) => {
+              const id = f.code.replace(/^GATE_FAILED:/, "");
+              const key = `edit.gate.${id}` as CopyKey;
+              const sec = f.sectionId ? secById.get(f.sectionId) : undefined;
+              return (
+                <li key={i} data-code={f.code}>
+                  {key in KO ? KO[key] : KO["edit.gate.other"]}
+                  {f.viewport ? ` · ${f.viewport}` : ""}
+                  {sec ? ` · ${sec.nameKo} ` : " "}
+                  {id === "G-04" || id === "G-05" ? (
+                    <span className="svc-muted">{KO["edit.gate.hint"]}</span>
+                  ) : null}
+                  {sec ? (
+                    <button
+                      type="button"
+                      className="svc-btn svc-btn--text"
+                      onClick={() => scrollTo(sec.id)}
+                    >
+                      {KO["edit.gate.goto"]}
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ) : null}
       {harmonyLow && !comparing ? (
         <p role="status" className="svc-edit-banner" data-testid="harmony-low">
@@ -598,9 +680,22 @@ export function Editor({ view }: { view: EditorView }) {
         ← {KO["edit.back"]}
       </a>
       <strong>{view.brandName}</strong>
-      <span data-testid="save-status" className="svc-muted">
-        {KO["edit.saved"]}
-      </span>
+      <SaveLabel
+        status={saver.status}
+        dirty={saver.dirty}
+        n={saver.failed.length}
+        onShow={() => setShowGate((x) => !x)}
+      />
+      {mode !== "touch" ? (
+        <button
+          type="button"
+          className="svc-btn svc-btn--text"
+          disabled={!saver.dirty}
+          onClick={() => void saver.save("manual")}
+        >
+          {KO["edit.save"]}
+        </button>
+      ) : null}
       <span className="svc-badge" aria-label="AI로 생성된 시안">
         {KO["drafts.aiBadge"]}
       </span>
@@ -739,5 +834,31 @@ function TextField(props: {
         {v.length}/{props.maxLength}
       </span>
     </label>
+  );
+}
+
+/** 헤더 저장 상태(1.8.6). failed는 눌러서 문제 목록을 연다. */
+function SaveLabel(p: { status: SaveStatus; dirty: boolean; n: number; onShow: () => void }) {
+  if (p.status === "failed" && !p.dirty)
+    return (
+      <button
+        type="button"
+        className="svc-btn svc-btn--text"
+        data-testid="save-status"
+        onClick={p.onShow}
+      >
+        {t("edit.failedN", { n: p.n })}
+      </button>
+    );
+  const key: CopyKey =
+    p.status === "saving" || p.dirty
+      ? "edit.saving"
+      : p.status === "pending"
+        ? "edit.checking"
+        : "edit.saved";
+  return (
+    <span data-testid="save-status" data-status={p.status} className="svc-muted" role="status">
+      {KO[key]}
+    </span>
   );
 }
