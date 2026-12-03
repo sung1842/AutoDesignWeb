@@ -3,7 +3,13 @@
 import { createHash, randomInt } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GenerationReqSchema, IDEMPOTENCY_KEY, type GenerationView } from "@tastefit/api-contract";
+import {
+  GenerationReqSchema,
+  IDEMPOTENCY_KEY,
+  PURPOSES,
+  type GenerationView,
+  type Purpose,
+} from "@tastefit/api-contract";
 import { findRepoRoot } from "@tastefit/config";
 import { q, type Row, type Tx } from "@tastefit/db";
 import { LLM_ROLES, loadModels, parseMode, parseScenario } from "@tastefit/llm";
@@ -310,6 +316,27 @@ export async function getGeneration(c: Ctx, d: Deps, jobId: string): Promise<Res
   const res = json(c, 200, v);
   res.headers.set("etag", etag);
   return res;
+}
+
+/** S08 카드 v_fit 설명의 {용도 라벨}(01장 1.7.1·1.15.3 variant.v_fit.desc). 소유 잡이 아니면 null. */
+export async function jobPurpose(c: Ctx, d: Deps, jobId: string): Promise<Purpose | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(jobId)) return null;
+  let uid: string;
+  try {
+    uid = (await requireUser(c, d)).id;
+  } catch {
+    return null;
+  }
+  const r = await d.db.withService((tx) =>
+    q(
+      tx,
+      `select p.purpose from generation_jobs g join projects p on p.id = g.project_id
+        where g.id = $1 and g.owner_id = $2`,
+      [jobId, uid],
+    ),
+  );
+  const v = r.rows[0]?.purpose;
+  return (PURPOSES as readonly string[]).includes(String(v)) ? (v as Purpose) : null;
 }
 
 /** POST /api/generations/:jobId/cancel(6.2.3 취소 처리 규칙, T-20). */

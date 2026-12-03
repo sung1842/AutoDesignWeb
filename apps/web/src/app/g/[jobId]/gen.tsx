@@ -3,7 +3,7 @@
 // S08(1.7): 노출 시안 카드(변형 라벨·설명·AI 생성 배지·기본 구성 배지), 부분 성공·폴백·템플릿 문구 안내,
 //   큰 미리보기 = 선택 변형 previewUrl iframe(sandbox="", 다른 등록 도메인, 1280·375 축소 표시, ASM-129).
 import { useEffect, useRef, useState } from "react";
-import type { GenerationView } from "@tastefit/api-contract";
+import type { GenerationView, Purpose } from "@tastefit/api-contract";
 import { KO, t, type CopyKey } from "../../../copy/ko";
 
 const VARIANTS = ["v_true", "v_fit", "v_bal"] as const;
@@ -30,7 +30,14 @@ const SLOW_S = 90;
 const mmss = (s: number): string =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export function Gen({ jobId }: { jobId: string }) {
+/** 1.15.3 variant.v_fit.desc의 {용도 라벨} = S06 용도 칩과 같은 문구. */
+const PURPOSE_LABEL: Record<Purpose, CopyKey> = {
+  saas: "landing.purpose.saas",
+  portfolio: "landing.purpose.portfolio",
+  local_business: "landing.purpose.local",
+};
+
+export function Gen({ jobId, purpose }: { jobId: string; purpose: Purpose | null }) {
   const [v, setV] = useState<GenerationView | null>(null);
   const [err, setErr] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -235,7 +242,11 @@ export function Gen({ jobId }: { jobId: string }) {
               data-ready={m ? "true" : "false"}
             >
               <h2>{KO[`variant.${variant}.label`]}</h2>
-              <p className="svc-muted">{t(`variant.${variant}.desc`, { purpose: "" })}</p>
+              <p className="svc-muted">
+                {t(`variant.${variant}.desc`, {
+                  purpose: purpose ? KO[PURPOSE_LABEL[purpose]] : "",
+                })}
+              </p>
               {m ? (
                 <>
                   <span className="svc-badge" aria-label="AI로 생성된 시안">

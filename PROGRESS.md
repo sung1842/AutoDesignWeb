@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-03T17:08Z, since: 2026-12-03T18:12Z}
+- lock: {owner: 2026-12-03T17:08Z, since: 2026-12-03T18:35Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-04 07:08  # 이 세션 시작(02:08 KST)+5h 추정
-- 마지막 갱신: 2026-12-04 03:12 KST (ui E2E 진단 완료)
+- 마지막 갱신: 2026-12-04 03:35 KST (S08 v_fit 용도 라벨)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -174,6 +174,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 03:35 | S08 v_fit 설명 {용도 라벨} 빈 값 수정(page가 소유 잡의 project.purpose 조회)
 - 2026-12-04 03:12 | ui E2E flow ①·AC-01-58 ③: 후보 실패 게이트 G-08뿐 → BLK-008 재현 줄. 다음: verify:m5 2차
 - 2026-12-04 02:56 | AC-01-26 원인: 다른 브라우저 임시본·결과 귀속 수단 부재 → BLK-033(needs-human, 보안 모델)
 - 2026-12-04 01:39 | ui E2E 3건 진단 메모(G-08 외 원인), 세션 종료·잠금 해제
