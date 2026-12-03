@@ -73,6 +73,9 @@ importers:
       '@tastefit/diagnosis':
         specifier: workspace:^
         version: link:../../packages/diagnosis
+      '@tastefit/linter':
+        specifier: workspace:^
+        version: link:../../packages/linter
       '@tastefit/llm':
         specifier: workspace:^
         version: link:../../packages/llm
@@ -82,6 +85,9 @@ importers:
       '@tastefit/renderer':
         specifier: workspace:^
         version: link:../../packages/renderer
+      '@tastefit/scoring':
+        specifier: workspace:^
+        version: link:../../packages/scoring
       '@tastefit/storage':
         specifier: workspace:^
         version: link:../../packages/storage

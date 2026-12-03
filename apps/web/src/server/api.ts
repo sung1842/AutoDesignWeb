@@ -14,7 +14,7 @@ import { callback, me, saveConsents } from "./auth";
 import { createBriefDraft, getBriefDraft } from "./brief";
 import { cancelGeneration, createGeneration, getGeneration } from "./generations";
 import { redeemInvite } from "./invites";
-import { getMockup, restoreVersion, selectMockup } from "./mockups";
+import { getMockup, restoreVersion, saveVersion, selectMockup } from "./mockups";
 import { createProject, deleteProject, getProject, listProjects } from "./projects";
 import { clientEvents } from "./events";
 import {
@@ -126,6 +126,11 @@ const R: [string, RegExp, Route][] = [
     "GET",
     /^\/api\/mockups\/([^/]+)$/,
     async (c, d, m) => json(c, 200, await getMockup(c, d, m[1] ?? "")),
+  ],
+  [
+    "POST",
+    /^\/api\/mockups\/([^/]+)\/versions$/,
+    async (c, d, m) => json(c, 201, await saveVersion(c, d, m[1] ?? "")),
   ],
   [
     "POST",

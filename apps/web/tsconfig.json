@@ -51,6 +51,12 @@
     },
     {
       "path": "../../packages/design-spec"
+    },
+    {
+      "path": "../../packages/linter"
+    },
+    {
+      "path": "../../packages/scoring"
     }
   ]
 }

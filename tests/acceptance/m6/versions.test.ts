@@ -98,7 +98,12 @@ describe("버전 저장(4.15.2 저장 게이트, D-0623)", () => {
   it("허용 단계 변경 저장 → 201 {versionNo:2, gateStatus:'pending'}, 전체 tokens·layout_tree 스냅샷, change_source=edit_manual", async () => {
     const id = mockupIds.v_true as string;
     // 여백 스텝(4.15.1): 현재와 다른 단계 중 허용되는 첫 값. 허용 밖이면 422이므로 201이 나올 때까지 시도
-    const cur = String(((v1.edit_state as Row)?.l2 as Row | undefined)?.["space.density"] ?? "");
+    const spec = await P.rows(
+      "select g.design_spec->m.variant->'l2'->>'space.density' as d from mockups m join generation_jobs g on g.id = m.job_id where m.id = $1",
+      [id],
+    );
+    const cur = String(spec[0]?.d ?? "");
+    expect(cur).not.toBe("");
     let r = { status: 0, body: {} as Row };
     for (const next of ["airy", "regular", "compact"].filter((x) => x !== cur)) {
       r = await save(id, {

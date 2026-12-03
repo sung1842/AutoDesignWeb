@@ -986,3 +986,10 @@
 - 선택: ① 클라이언트가 비활성으로 막는 4.15.1 선택지 밖 값(다른 유형 팔레트)을 API로 보내면 422 `EDIT_GATE_FAILED`(failed는 `GATE_FAILED:G-xx` 형식만 검사) + 편집 텍스트 슬롯 피싱 문구 → `GATE_FAILED:G-13` ② hero 헤드라인(maxLength 24)을 끊김 없는 라틴 24자로 채운 EditState → 렌더 게이트 failed ③ `apps/worker/src/jobs/version-gate.ts`의 `runVersionGateJob({db}, versionId)`. 노출 시안이 0이면(BLK-008) 테스트가 ok 잡 후보로 mockups 행을 픽스처로 만든다(생성 게이트 판정은 바꾸지 않음)
 - 영향 범위: tests/acceptance/m6/versions.test.ts, M6 버전 API·워커
 - 되돌리기 비용: 낮음
+
+## ASM-140 · M6 · gap · 2026-12-03T19:55Z
+- 질문: 저장 게이트(D-0623: G-01·02·03·09·10·12)를 렌더 없이 어떻게 판정하나 — 범위 밖 값의 게이트 ID, 토큰 대비 쌍, 렌더러가 그리는 nav 워드마크의 G-10
+- 근거 탐색: 04장 4.15.1·4.15.2, 06장 6.4.3 버전 저장 처리·EDIT_GATE_FAILED 상세, 03장 3.1.3, design-spec inFeasible·editChoices(AC-03-43)
+- 선택: ① L2 편집값은 v1 명세 l2에 덮어 `inFeasible`(프리셋 허용·상충·용도 금지)로 검사, 밖이면 `GATE_FAILED:G-12` ② 통과하면 deriveTokens(브랜드 색 포함)로 전체 토큰 재생성, fg/bg·fg/surface·fg-muted/bg·on-primary/primary·fg-inverse/surface-inverse < contrastBodyMin이면 G-02 ③ 트리 경로 없음·고정 섹션 숨김·첫 섹션 이동은 G-01, 이어 G-01·G-09(treeLint)·G-10(hero·footer 트리 텍스트, nav는 렌더러 워드마크 = 브랜드명) ④ 편집된 텍스트만 judgeAbuse → G-13 ⑤ mockup_edit 이벤트는 저장 1회당 최근 op 10개(auto_fix·reset 제외). v1 게이트 상태: 노출 후보(eligible)·폴백은 passed, 그 밖(픽스처)은 pending
+- 영향 범위: apps/web/src/server/mockups.ts
+- 되돌리기 비용: 낮음
