@@ -1056,3 +1056,10 @@
 - 선택: 편집 상태를 "경로 → 값" 평면 맵(v1과 같은 값은 뺌)으로 들고, 복원 시 저장값에서 ops를 before로 거꾸로 풀어 base를 구한다. ops에 reset이 있으면 마지막 reset 뒤 op만 히스토리로 되살린다(그 전 상태는 저장값으로 알 수 없음 → reset 자체는 새로고침 뒤 undo 불가, 이전 저장본 복원으로 대체). reset op는 path "*", before·after "". 같은 값으로 바꾸는 조작은 op를 만들지 않는다. 이미지 교체 op 경로는 `slots.<sec>.<slot>`(kind candidate), 섹션 숨김·variant는 `sections[<id>].hidden|variant`, 순서는 `sections.order`
 - 영향 범위: apps/web/src/lib/editor-state.ts
 - 되돌리기 비용: 낮음
+
+## ASM-150 · M6 · gap · 2026-12-03T22:20Z
+- 질문: e2e/m6(S09~S13)의 편집 대상 시안을 어떻게 얻나 — 지금 환경은 G-08(axe 미실행, BLK-008)로 노출 시안이 0개일 수 있다
+- 근거 탐색: BLOCKED BLK-008, tests/acceptance/m6/versions.test.ts(후보에서 mockups 행 생성), e2e/m5/helpers(userWithJob·waitDone)
+- 선택: e2e/m6/helpers `editableMockup`이 화면으로 로그인·동의 + API로 생성 → 잡 종료 대기 → 시안 행이 없으면 후보(llm·schema_valid, slot 0·2·4)로 mockups 행을 서비스 연결로 만든 뒤 POST select. 편집기 검사(편집·저장·내보내기)는 생성 게이트와 독립이라 BLK-008 해소 전에도 돌릴 수 있게 한다. BLK-008이 풀려 노출 시안이 있으면 그 행을 그대로 쓴다. 편집 e2e는 로그인 세션을 한 컨텍스트로 유지(serial)
+- 영향 범위: e2e/m6/*
+- 되돌리기 비용: 낮음

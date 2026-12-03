@@ -155,6 +155,11 @@ export function Editor({ view }: { view: EditorView }) {
   const pending = useRef<string | null>(null);
   useEffect(() => {
     if (bufs[front] === shown.html) return;
+    // 뒤 버퍼가 이미 같은 문서면(A→B→A) load가 다시 오지 않는다 → 바로 교대
+    if (bufs[1 - front] === shown.html) {
+      setFront(1 - front);
+      return;
+    }
     pending.current = shown.html;
     setBufs((b) => (front === 0 ? [b[0], shown.html] : [shown.html, b[1]]));
   }, [shown.html, bufs, front]);
@@ -186,6 +191,10 @@ export function Editor({ view }: { view: EditorView }) {
     }
     setRects(out);
   };
+  // SSR된 srcdoc은 하이드레이션 전에 load가 끝날 수 있다 → 마운트 때 한 번 직접 잰다
+  useEffect(() => {
+    if (measure.current?.contentDocument?.readyState === "complete") void onMeasure();
+  }, []);
   const stage = useRef<HTMLDivElement | null>(null);
   const [stageW, setStageW] = useState(1000);
   useEffect(() => {
