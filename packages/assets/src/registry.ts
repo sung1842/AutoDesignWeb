@@ -98,6 +98,9 @@ export function verifyStatus(
   opts: { release: boolean },
 ): { status: "pass" | "temp" | "fail"; temp: number } {
   const temp = reg.items.filter((a) => a.verified_by === "temp-agent" || !a.verified_at).length;
+  // 사람 확인자로 적혔는데 확인 일시가 없으면 어느 모드에서든 fail(S-10)
+  if (reg.items.some((a) => a.verified_by !== "temp-agent" && !a.verified_at))
+    return { status: "fail", temp };
   if (temp === 0) return { status: "pass", temp };
   return { status: opts.release ? "fail" : "temp", temp };
 }
@@ -167,4 +170,98 @@ export function registryIndex(reg: AssetRegistry): {
     }
   }
   return { iconSet, fontFamily };
+}
+
+/** 렌더 DOM에서 모은 자산 참조(harness.domAssets, AC-08-17). url은 같은 오리진 경로(/fonts/…, /assets/…) 또는 원문. */
+export interface DomAssets {
+  /** computed font-family 값(요소마다, 중복 제거). */
+  fontFamilies: string[];
+  /** 문서의 @font-face 규칙: family와 src 항목 원문. */
+  fontFaces: { family: string; src: string[] }[];
+  iconSets: string[];
+  /** img src·srcset·CSS url()(스타일시트·인라인). */
+  urls: string[];
+}
+
+/** CSS 일반 글꼴군 키워드(자산 아님). */
+const GENERIC_FAMILIES = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+  "ui-serif",
+  "ui-sans-serif",
+  "ui-monospace",
+  "ui-rounded",
+  "emoji",
+  "math",
+  "fangsong",
+  "inherit",
+  "initial",
+  "unset",
+]);
+const unquote = (s: string): string =>
+  s
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim();
+/** `a, "b c", serif` → ["a", "b c", "serif"]. */
+export function splitFamilies(v: string): string[] {
+  return v
+    .split(",")
+    .map(unquote)
+    .filter((x) => x !== "");
+}
+
+/**
+ * AC-08-17(08장 8.4.1): 렌더 DOM의 서체·아이콘 세트·이미지·CSS url()이 레지스트리 `commercial_use = true` 항목인가.
+ * 위반 문자열 목록(빈 배열 = 통과). 예외(ASM-158): CSS 일반 글꼴군, src가 전부 local()인 @font-face(사용자 기기 서체를
+ * 가리키는 메트릭 폴백 — 파일을 싣지 않는다).
+ */
+export function domAssetViolations(dom: DomAssets, reg: AssetRegistry): string[] {
+  const ix = registryIndex(reg);
+  const out = new Set<string>();
+  const localOnly = new Set(
+    dom.fontFaces
+      .filter((f) => f.src.length > 0 && f.src.every((s) => /^\s*local\(/i.test(s)))
+      .map((f) => f.family),
+  );
+  const shipped = new Set(
+    dom.fontFaces.filter((f) => !localOnly.has(f.family)).map((f) => f.family),
+  );
+  const okAsset = (a: Asset | undefined): boolean => a !== undefined && a.commercial_use;
+  for (const v of dom.fontFamilies)
+    for (const fam of splitFamilies(v)) {
+      if (GENERIC_FAMILIES.has(fam.toLowerCase())) continue;
+      if (localOnly.has(fam) && !shipped.has(fam)) continue;
+      const a = ix.fontFamily.get(fam);
+      if (!a) out.add(`font-family:${fam} 미등록`);
+      else if (!okAsset(a)) out.add(`font-family:${fam} 상업 이용 불가(${a.asset_id})`);
+    }
+  for (const s of dom.iconSets) {
+    const a = ix.iconSet.get(s);
+    if (!a) out.add(`icon-set:${s} 미등록`);
+    else if (!okAsset(a)) out.add(`icon-set:${s} 상업 이용 불가(${a.asset_id})`);
+  }
+  const byPath = new Map(
+    reg.items.filter((a) => typeof a.meta.path === "string").map((a) => [String(a.meta.path), a]),
+  );
+  for (const raw of dom.urls) {
+    const u = unquote(raw);
+    if (u === "" || u.startsWith("#")) continue;
+    const font = /^\/fonts\/(.+?)-\d{3}-[0-9a-f]+\.woff2$/.exec(u);
+    const img = /^\/assets\/images\/(.+)$/.exec(u);
+    if (font) {
+      const a = ix.fontFamily.get(`tf-${font[1] ?? ""}`);
+      if (!a) out.add(`url:${u} 미등록 서체 파일`);
+      else if (!okAsset(a)) out.add(`url:${u} 상업 이용 불가(${a.asset_id})`);
+    } else if (img) {
+      const a = byPath.get(`data/images/${decodeURIComponent(img[1] ?? "")}`);
+      if (!a) out.add(`url:${u} 미등록`);
+      else if (!okAsset(a)) out.add(`url:${u} 상업 이용 불가(${a.asset_id})`);
+    } else out.add(`url:${u} 레지스트리 밖 경로`);
+  }
+  return [...out].sort();
 }

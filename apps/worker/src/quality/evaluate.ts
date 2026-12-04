@@ -1,7 +1,10 @@
 // 후보 1개 평가(04장 4.10: 렌더 5뷰포트 + 추출 + 린트 + 게이트 + 조화 + TM → QualityReport, ASM-080 ④·ASM-085).
 // 파이프라인(M5)·골든·폴백 검증이 같은 함수를 쓴다.
 import { createHash } from "node:crypto";
-import { getThresholds } from "@tastefit/config";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { domAssetViolations, type AssetRegistry } from "@tastefit/assets";
+import { findRepoRoot, getThresholds } from "@tastefit/config";
 import type { DesignData } from "@tastefit/design-spec";
 import { AXES as L1_AXES, toL1 } from "@tastefit/extractor";
 import { copyOfTree, lintAll, treeLint, type LintFinding, type Snapshot } from "@tastefit/linter";
@@ -26,6 +29,12 @@ const TM_AXES = ["A1", "A2", "A3", "A4", "A5"] as const;
 /** 린터 D 단계를 돌릴 뷰포트(4.13.2 AIL-24: 375·1280). */
 const LINT_VIEWPORTS = [375, 1280] as const;
 const L1_VW = 1280;
+/** 08장 8.4 자산 레지스트리(G-11 G5(a), AC-08-17). 프로세스당 1회 읽는다. */
+let ASSET_REG: AssetRegistry | null = null;
+const assetRegistry = (): AssetRegistry =>
+  (ASSET_REG ??= JSON.parse(
+    readFileSync(join(findRepoRoot(), "packages/assets/registry.json"), "utf8"),
+  ) as AssetRegistry);
 const FIRST_VIEW = { w: 1280, h: 800 } as const;
 
 export interface EvaluateOptions {
@@ -128,6 +137,7 @@ export async function evaluateCandidate(
     refs,
     cfg,
   );
+  const assetViolations = domAssetViolations(await h.domAssets(c.html, L1_VW), assetRegistry());
   const s1280 = snaps.find((s) => s.vw === L1_VW) ?? snaps[0];
   const reg = s1280?.regions;
   const brandName =
@@ -150,7 +160,7 @@ export async function evaluateCandidate(
       hero: [reg?.hero ?? ""],
       footer: [reg?.footer ?? ""],
     },
-    "G-11": { originality },
+    "G-11": { originality, assets: assetViolations },
     "G-13": { texts: copy.map((x) => x.text) },
   };
   const hard = GATE_IDS.map((id) => {

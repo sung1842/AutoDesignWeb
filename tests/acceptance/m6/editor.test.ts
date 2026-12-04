@@ -67,7 +67,7 @@ function randomOp(r: () => number, o: EditOptions, m: EditModel): OpInput {
       return { kind: "candidate", path: "type.pairing_id", after: pick(r, o.pairings).id };
     } else if (k === "palette" && o.palettes.length) {
       return { kind: "candidate", path: "color.palette_id", after: pick(r, o.palettes).id };
-    } else if (k === "order" && o.sections.length >= 2) {
+    } else if (k === "order" && o.sections[1] !== undefined) {
       const ord = [...(toEditState(m).sections.order ?? o.sections.map((s) => s.id))];
       const i = Math.floor(r() * (ord.length - 1));
       [ord[i], ord[i + 1]] = [ord[i + 1] as string, ord[i] as string];
@@ -123,7 +123,10 @@ describe("AC-01-35 · AC-01-37 편집 상태(01장 1.8.6)", () => {
       const o = editOptions(spec as DesignSpec, tree, data);
       const r = rng(0x135 + seq);
       let m = initModel(origOf(o));
-      for (let i = 0; i < 60; i += 1) m = pushOp(m, randomOp(r, o, m), randomUUID(), ts());
+      m = Array.from({ length: 60 }).reduce<EditModel>(
+        (acc) => pushOp(acc, randomOp(r, o, acc), randomUUID(), ts()),
+        m,
+      );
       const es = toEditState(m);
       expect(EditStateSchema.safeParse(es).success, `${t}·${p}`).toBe(true);
       const nums = numbersOf({ ...es, ops: undefined }, "$");
@@ -177,7 +180,7 @@ describe("AC-01-38 속성 기반: 1,000 조작 시퀀스 → 저장 상태 텍�
     });
     const bad: string[] = [];
     const r = rng(0x138);
-    for (let n = 0; n < N; n += 1) {
+    for (const n of Array.from({ length: N }, (_, i) => i)) {
       const c = prepared[n % prepared.length];
       if (!c) continue;
       let m = initModel(origOf(c.o));
@@ -313,11 +316,11 @@ describe("AC-01-39 편집기 조작 중 LLM 호출 0", () => {
         },
         { "idempotency-key": `k_${randomUUID().replace(/-/g, "")}` },
       );
-      expect(r.status).toBeLessThan(500);
+      expect([200, 201, 400, 409, 422], JSON.stringify(r.body)).toContain(r.status);
       if (r.status === 201 && r.body.versionId) base = String(r.body.versionId);
     }
     const rs = await P.call(jar, "POST", `/api/mockups/${mockupId}/restore`, { versionId: v1 });
-    expect(rs.status).toBeLessThan(500);
+    expect([200, 201], JSON.stringify(rs.body)).toContain(rs.status);
     expect(await count()).toBe(n0);
   });
 });

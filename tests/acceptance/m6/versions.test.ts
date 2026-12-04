@@ -205,7 +205,7 @@ describe("버전 저장(4.15.2 저장 게이트, D-0623)", () => {
 });
 
 describe("복원·append-only(AC-04-33)", () => {
-  it("v1 복원 → 201 새 버전(change_source=restore), tokens·layout_tree = v1, 기존 행 불변", async () => {
+  it("AC-04-33 v1 복원 → 201 새 버전(change_source=restore), tokens·layout_tree = v1, 기존 행 불변", async () => {
     const id = mockupIds.v_true as string;
     const before = await versions(id);
     const v1 = before[0] ?? {};
@@ -219,7 +219,7 @@ describe("복원·append-only(AC-04-33)", () => {
     expect(JSON.stringify(nv.layout_tree)).toBe(JSON.stringify(v1.layout_tree));
     expect(JSON.stringify(after.slice(0, before.length))).toBe(JSON.stringify(before));
   });
-  it("DB 권한: 사용자 역할로 mockup_versions UPDATE 불가", async () => {
+  it("AC-04-33 DB 권한: 사용자 역할로 mockup_versions UPDATE 불가", async () => {
     const id = mockupIds.v_true as string;
     let blocked = false;
     try {

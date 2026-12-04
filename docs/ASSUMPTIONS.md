@@ -1099,7 +1099,7 @@
 - 영향 범위: apps/worker/src/{events.ts,jobs/finish.ts,jobs/export.ts}, apps/web/src/lib/track.ts, apps/web/src/app/{start-button,login/login,d/[id]/result/result,g/[jobId]/gen}.tsx, share-modal.tsx
 - 되돌리기 비용: 낮음
 
-## ASM-156 · M6 · gap · 2026-12-04T01:50Z
+## ASM-156 · M6 · gap · 2026-12-04T01:25Z
 - 질문: M6 화면 AC(e2e/m6)를 수용 테스트로 어떻게 묶고, AC-06-42(srcdoc 교체 → load, 구간 네트워크 0)의 "load"와 "캐시 적중"을 어떻게 판정하나. AC-00-09 핵심 12개 이벤트는 어디서 확인하나
 - 근거 탐색: 06장 AC-06-42, 01장 1.8.5, 00장 AC-00-09, 01장 1.16 J1 표, ASM-113·115(m5 브리지)
 - 선택: ① `tests/acceptance/m6/ui.test.ts` = m5 브리지와 같은 실행기(직렬 스펙은 "준비:" 테스트를 함께 grep) ② AC-06-42 표시 완료 = max(현재 표시 iframe이 지금 srcdoc으로 load된 시각, 그 iframe이 표시로 바뀐 시각) — 더블 버퍼가 이미 load된 iframe을 앞으로 바꾸면 load가 새로 나지 않기 때문. load는 document 캡처로 받는다 ③ 네트워크 = Chromium CDP requestWillBeSent 중 requestServedFromCache·fromDiskCache·fromPrefetchCache가 아닌 것 ④ AC-00-09 12개 ⊂ J1 14개 → j1.spec 한 번 실행으로 확인
@@ -1107,9 +1107,16 @@
 - 영향 범위: tests/acceptance/m6/ui.test.ts, e2e/m6/edit.spec.ts·j1.spec.ts
 - 되돌리기 비용: 낮음
 
-## ASM-157 · M6 · gap · 2026-12-04T02:30Z
+## ASM-157 · M6 · gap · 2026-12-04T01:35Z
 - 질문: AC-01-35·37·38·39를 무엇으로 판정하나 — 조작 시퀀스 생성기, "원본 해시", 속성 테스트 라이브러리(허용 목록에 fast-check 없음), "MockProvider 호출 카운터"
 - 근거 탐색: 01장 1.8.3~1.8.6, 04장 4.15.1·4.15.3, 07장 TC-D-05, ASM-148·149, docs/dependency-allowlist.md
 - 선택: ① 조작 = 편집기 선택지(editOptions, 비활성 스텝·숨김 불가 섹션 제외)에서 시드 고정 mulberry32로 뽑은 8종(step·서체·팔레트·순서·숨김·variant·텍스트·이미지), 유형 8 × 용도 3 순환 ② AC-01-37 원본 = stateKey(빈 편집) + applyEdit 결과 tokens·layout_tree JSON 동일. auto_fix는 발생 경로 없음(ASM-148 ⑤)이라 원인 op 묶음 취소는 단위 테스트(editor-state.test)만 ③ AC-01-38 = 1,000 시퀀스(길이 1~12) 적용 결과 G-02·G-12 위반 0, tokenContrast 0(라이브러리 없이 시드 PRNG) ④ AC-01-39 = llm_calls 행 수(게이트웨이가 모든 호출을 기록)가 선택·저장 5회·복원 동안 불변 + 편집 계산 모듈 4개의 import 그래프에 @tastefit/llm 0. 화면·서버 액션 파일은 공용 appDeps를 거쳐 모든 패키지에 정적으로 닿아 그래프 판정에서 뺀다
 - 영향 범위: tests/acceptance/m6/editor.test.ts
+- 되돌리기 비용: 낮음
+
+## ASM-158 · M6 · gap · 2026-12-04T01:45Z
+- 질문: AC-08-17(렌더 DOM 자산 ↔ 레지스트리)을 어느 게이트·함수로 판정하고, 메트릭 폴백 서체(`tf-fb-*`, src가 local()뿐)와 서체 파일 url은 어떻게 대응시키나. AC-08-22 RFN 검사 위치, AC-08-23 "어느 모드에서든 fail", AC-08-28 골든 실행 방식은
+- 근거 탐색: 08장 8.3.2 G5(a)·8.4.1·AC-08-17·22·23·28, 04장 4.10.2 G-11("08장 8.3 G1·G2·G3·G5"), 04장 AIL-21, 03장 3.7.5 서브셋
+- 선택: ① `@tastefit/assets domAssetViolations(dom, reg)` + `harness.domAssets(html, vw)`(computed font-family 전 요소, @font-face family·src, data-icon-set, img src·srcset, 스타일시트·인라인 CSS url()). 위반은 G-11 입력 `assets`로 넣어 `GATE_FAILED:G-11 G5 …`(하드 게이트, evaluate 1280 한 번) ② 예외 = CSS 일반 글꼴군, src가 전부 local()인 @font-face(사용자 기기 서체 참조, 파일을 싣지 않음 → 자산 아님) ③ `/fonts/<slug>-<weight>-<hash>.woff2` → `tf-<slug>` subsetFamily로 레지스트리 서체, `/assets/images/<rel>` → meta.path `data/images/<rel>`, 그 밖 경로는 위반 ④ RFN = 서브셋 스크립트(subset_fonts.py)가 face.reservedNames(레지스트리 B6 reservedFontName → [family])와 출력 family를 대소문자·공백·_- 무시로 비교해 같으면 종료 코드 4(캐시 파일이 있어도) ⑤ verifyStatus: verified_by≠temp-agent && verified_at=null이면 release 여부와 무관하게 fail ⑥ AC-08-28 = 골든 32 케이스를 각 1회(ok 시나리오, 케이스 brand·purpose, 취향 주입 없음 — 카피 사실성은 취향과 무관) 실행해 llm·schema_valid 후보 트리 전부의 copyOfTree를 검사. 숫자+단위 정규식은 장 문장(명·%·건·년 연속·위)에서 직접 쓰고(린터 AIL-21 파라미터와 독립), 후기 = proof 블록 목록 항목(.item)
+- 영향 범위: packages/assets/src/{registry.ts,fonts-node.ts}, packages/assets/py/subset_fonts.py, packages/scoring/src/gate-fns.ts(G-11), apps/worker/src/{render/harness.ts,quality/evaluate.ts}, tests/acceptance/m6/assets.test.ts
 - 되돌리기 비용: 낮음

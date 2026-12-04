@@ -44,7 +44,24 @@ def resolve(face):
     return path, int(idx or 0), f"temp:{FAMILY[kind]} {style}"
 
 
+def rfn_key(s):
+    return "".join(ch for ch in s.lower() if ch not in " _-")
+
+
+class ReservedNameError(Exception):
+    pass
+
+
+def check_rfn(face):
+    """08장 AC-08-22: RFN(Reserved Font Name)이 있는 서체를 원래 이름으로 수정본(서브셋)을 만들 수 없다(OFL 1.1 조건 3)."""
+    fam = rfn_key(face["family"])
+    for n in face.get("reservedNames") or []:
+        if rfn_key(n) == fam:
+            raise ReservedNameError(f"Reserved Font Name 위반(RFN): '{face['family']}'은 예약 이름 '{n}' — 다른 패밀리명(tf-…)으로 서브셋해야 한다")
+
+
 def build(face, chars, out_path):
+    check_rfn(face)
     src, idx, how = resolve(face)
     opts = subset.Options()
     opts.flavor = "woff2"
@@ -88,6 +105,11 @@ def main():
     req = json.load(sys.stdin)
     res = []
     for f in req["faces"]:
+        try:
+            check_rfn(f)  # 캐시된 파일이 있어도 막는다
+        except ReservedNameError as e:
+            sys.stderr.write(f"{e}\n")
+            sys.exit(4)
         out = os.path.join(req["outDir"], f["file"].lstrip("/"))
         how = "cached"
         if not os.path.exists(out):

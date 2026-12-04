@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { materializeFonts, type FaceIn } from "@tastefit/assets/fonts-node";
+import type { DomAssets } from "@tastefit/assets";
 import type { Browser, Page, Route } from "playwright";
 import {
   AXES,
@@ -59,6 +60,8 @@ export interface Harness {
   parentProbe(html: string): Promise<{ xss: boolean; contentDocumentNull: boolean }>;
   /** 04장 4.13.1 린터 단계 D·P 입력(ASM-077 ③ 계약 확장). spec이 있으면 AIL-17 토큰 집합을 붙인다. */
   lintSnapshot(html: string, vw: number, opts?: { spec?: unknown }): Promise<Snapshot>;
+  /** 렌더 DOM의 자산 참조(computed font-family·@font-face·data-icon-set·img·CSS url(), 08장 AC-08-17). */
+  domAssets(html: string, vw: number): Promise<DomAssets>;
   close(): Promise<void>;
 }
 
@@ -76,8 +79,10 @@ const viewH = (vw: number): number => FIRST_VIEW_H[vw] ?? 900;
 
 interface RegistryFont {
   subsetFamily: string;
+  family: string;
   classification: string;
   script: string;
+  reservedFontName?: boolean;
 }
 let REG: Map<string, RegistryFont> | null = null;
 function registry(): Map<string, RegistryFont> {
@@ -106,6 +111,8 @@ export function facesOf(html: string): { faces: FaceIn[]; chars: string } {
       weight: Number(m[3]),
       script: reg?.script ?? "hangul",
       classification: reg?.classification ?? "sans_neo_grotesque",
+      // RFN 서체면 원래 패밀리명으로 서브셋하지 못하게 스크립트가 막는다(08장 AC-08-22)
+      reservedNames: reg?.reservedFontName ? [reg.family] : [],
     });
   }
   const body = html.slice(html.indexOf("<body"));
@@ -537,6 +544,75 @@ export async function openHarness(): Promise<Harness> {
             }
         });
         return await lintSnapshotOf(s.page, vw, opts?.spec);
+      } finally {
+        await closeS(s);
+      }
+    },
+    async domAssets(html, vw) {
+      const s = await openPage(browser, html, vw);
+      try {
+        return await s.page.evaluate((origin: string) => {
+          const fams = new Set<string>();
+          for (const el of Array.from(document.querySelectorAll("body, body *")))
+            fams.add(getComputedStyle(el).fontFamily);
+          const urls = new Set<string>();
+          const path = (u: string): string => {
+            try {
+              const x = new URL(u, origin);
+              return x.origin === origin ? decodeURIComponent(x.pathname) : u;
+            } catch {
+              return u;
+            }
+          };
+          const cssUrls = (text: string): void => {
+            for (const m of text.matchAll(/url\(\s*(["']?)([^"')]+)\1\s*\)/g))
+              urls.add(path(m[2] ?? ""));
+          };
+          const faces: { family: string; src: string[] }[] = [];
+          const walk = (rules: CSSRuleList): void => {
+            for (const r of Array.from(rules)) {
+              if (r instanceof CSSFontFaceRule) {
+                const src = r.style.getPropertyValue("src");
+                faces.push({
+                  family: r.style.getPropertyValue("font-family").replace(/^["']|["']$/g, ""),
+                  src: src
+                    .split(/,(?![^(]*\))/)
+                    .map((x) => x.trim())
+                    .filter(Boolean),
+                });
+                cssUrls(src);
+              } else if (r instanceof CSSStyleRule) cssUrls(r.style.cssText);
+              else if ("cssRules" in r) walk((r as CSSGroupingRule).cssRules);
+            }
+          };
+          for (const sh of Array.from(document.styleSheets))
+            try {
+              walk(sh.cssRules);
+            } catch {
+              urls.add(sh.href ?? "stylesheet");
+            }
+          for (const el of Array.from(document.querySelectorAll("[style]")))
+            cssUrls(el.getAttribute("style") ?? "");
+          for (const img of Array.from(document.querySelectorAll("img"))) {
+            const src = img.getAttribute("src");
+            if (src) urls.add(path(src));
+            for (const part of (img.getAttribute("srcset") ?? "").split(","))
+              if (part.trim()) urls.add(path(part.trim().split(/\s+/)[0] ?? ""));
+          }
+          for (const src of Array.from(document.querySelectorAll("source[srcset], image[href]")))
+            urls.add(path(src.getAttribute("srcset") ?? src.getAttribute("href") ?? ""));
+          const iconSets = new Set(
+            Array.from(document.querySelectorAll("[data-icon-set]")).map(
+              (e) => e.getAttribute("data-icon-set") ?? "",
+            ),
+          );
+          return {
+            fontFamilies: [...fams].sort(),
+            fontFaces: faces,
+            iconSets: [...iconSets].sort(),
+            urls: [...urls].filter((u) => u !== "").sort(),
+          };
+        }, HARNESS_ORIGIN);
       } finally {
         await closeS(s);
       }

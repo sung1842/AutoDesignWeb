@@ -84,17 +84,18 @@ export const GATE_FNS: Readonly<Record<string, (input: unknown) => GateResult>> 
         v.push(`${where}에 브랜드명 없음`);
     return result("G-10", v);
   },
-  // 입력 = {originality: OriginalityReport}(08장 8.3.3)
+  // 입력 = {originality: OriginalityReport, assets?: string[]}(08장 8.3.3 + 8.3.2 G5(a) 자산 레지스트리, AC-08-17)
   "G-11": (input) => {
     const o =
       isObj(input) && isObj(input.originality)
         ? (input.originality as unknown as OriginalityReport)
         : null;
     if (!o) return result("G-11", ["OriginalityReport 없음"]);
-    return result(
-      "G-11",
-      o.passed === true ? [] : (o.violated ?? []).map((g) => `GATE_FAILED:G-11 ${g}`),
-    );
+    const assets = isObj(input) ? strs(input.assets) : [];
+    return result("G-11", [
+      ...(o.passed === true ? [] : (o.violated ?? []).map((g) => `GATE_FAILED:G-11 ${g}`)),
+      ...assets.map((a) => `GATE_FAILED:G-11 G5 ${a}`),
+    ]);
   },
   "G-12": measured("G-12"),
   // 입력 = {texts: string[]}(최종 트리의 모든 텍스트)

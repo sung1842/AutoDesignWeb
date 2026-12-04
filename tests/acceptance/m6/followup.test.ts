@@ -61,7 +61,7 @@ afterAll(async () => {
 });
 
 describe("AC-06-65 채택 후속(T-22)", () => {
-  it("① 7일 지난 미응답 채택 시안 중 가장 오래된 것 = A", async () => {
+  it("AC-06-65 ① 7일 지난 미응답 채택 시안 중 가장 오래된 것 = A", async () => {
     const v = await me();
     expect(v.adoptionFollowup).toMatchObject({ mockupId: ids.A });
     const f = v.adoptionFollowup as { projectId?: string; adoptedAt?: string; variant?: string };
@@ -70,7 +70,7 @@ describe("AC-06-65 채택 후속(T-22)", () => {
     expect(VARIANTS as readonly string[]).toContain(f.variant);
   });
 
-  it("② A에 deployed → 204·이벤트 1행, 같은 요청 → 409 FOLLOWUP_ALREADY_ANSWERED", async () => {
+  it("AC-06-65 ② A에 deployed → 204·이벤트 1행, 같은 요청 → 409 FOLLOWUP_ALREADY_ANSWERED", async () => {
     const r = await follow(jar, ids.A ?? "", "deployed");
     expect(r.status, JSON.stringify(r.body)).toBe(204);
     const ev = await answerEvents();
@@ -81,7 +81,7 @@ describe("AC-06-65 채택 후속(T-22)", () => {
     expect((again.body.error as { code?: string }).code).toBe("FOLLOWUP_ALREADY_ANSWERED");
   });
 
-  it("③ 다음은 B, B dismissed → 204·이벤트 추가 0, 이후 null(3일 시안 C는 대상 아님)", async () => {
+  it("AC-06-65 ③ 다음은 B, B dismissed → 204·이벤트 추가 0, 이후 null(3일 시안 C는 대상 아님)", async () => {
     expect((await me()).adoptionFollowup).toMatchObject({ mockupId: ids.B });
     expect((await follow(jar, ids.B ?? "", "dismissed")).status).toBe(204);
     expect(await answerEvents()).toHaveLength(1);
@@ -94,7 +94,7 @@ describe("AC-06-65 채택 후속(T-22)", () => {
     expect((await me()).adoptionFollowup).toBeNull();
   });
 
-  it("④ 남의 시안·미채택 시안 → 404, 허용 밖 answer → 400", async () => {
+  it("AC-06-65 ④ 남의 시안·미채택 시안 → 404, 허용 밖 answer → 400", async () => {
     const other = await P.user();
     expect((await follow(other.jar, ids.C ?? "", "deployed")).status).toBe(404);
     await P.rows("update mockups set adopted_at = null, adopted_via = null where id = $1", [ids.C]);
@@ -111,7 +111,7 @@ describe("AC-06-65 ⑤ retest.eligible(T-22 ②)", () => {
       [ownerId, days],
     );
   };
-  it("최신 결과 completedAt = now−6d·now−14d → true, now−5d·now−15d → false", async () => {
+  it("AC-06-65 ⑤ 최신 결과 completedAt = now−6d·now−14d → true, now−5d·now−15d → false", async () => {
     for (const [days, want] of [
       [6, true],
       [14, true],
@@ -129,7 +129,7 @@ describe("AC-06-65 ⑤ retest.eligible(T-22 ②)", () => {
       expect(typeof r?.resultId).toBe("string");
     }
   });
-  it("그 뒤 결과가 있으면 false(최신 결과 기준)", async () => {
+  it("AC-06-65 ⑤ 그 뒤 결과가 있으면 false(최신 결과 기준)", async () => {
     await setCompleted(10);
     expect(((await me()).retest as { eligible: boolean }).eligible).toBe(true);
     const s = await P.rows(

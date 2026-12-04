@@ -12,6 +12,8 @@ export interface FaceIn {
   classification: string;
   weight: number;
   sources?: string[];
+  /** Reserved Font Name(OFL RFN). family가 이 중 하나와 같으면 서브셋 스크립트가 실패한다(08장 AC-08-22). */
+  reservedNames?: string[];
 }
 export interface FaceOut {
   file: string;
