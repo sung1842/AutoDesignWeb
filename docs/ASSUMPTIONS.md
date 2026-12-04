@@ -1274,3 +1274,10 @@
 - 선택: ① 해당 수치는 테스트 파일 머리의 이름 있는 상수 객체(AC_05_13, T)로 두고 AC 번호를 주석으로 단다. 비전 태깅 리포트는 같은 값을 `targets`로 내고 테스트가 toEqual로 고정한다 ② thresholds 키가 있는 값(H·TM·S_free 하한, perf, 비용 상한·평균)은 thresholdNumber로 읽는다 ③ 시나리오 구성 인덱스(i < n 등)는 비교 기준이 아니므로 비교 연산 없이 표현한다(upto·among) ④ 사람 확인: 05장 수치를 thresholds(release.reference.*) 또는 SC 표에 올릴지 결정(HUMAN_TODO)
 - 영향 범위: tests/acceptance/m7/{ingest,ref-data,golden-eval,kpi,privacy,eval-tools,contracts,ratelimit}.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-181 · M7 · gap · 2026-12-04T07:26Z
+- 질문: AC-08-46·47 검사 방법(클라이언트 훅 화면은 Next 밖에서 렌더 불가), 법무 문서 temp 본문 구조, 프로덕션 Turnstile 위젯
+- 근거 탐색: 08장 8.11.1~8.11.6, 01장 1.3.2 푸터 표, 06장 6.13.1 TurnstilePort
+- 선택: ① `apps/web/scripts/render-page.ts`는 서버 컴포넌트만 쓰는 S14 문서(/terms·/privacy·/sources·/licenses)를 renderToStaticMarkup으로 렌더한다. S01·S14 /support처럼 클라이언트 훅을 쓰는 화면은 공용 `SiteFooter` 사용을 정적 확인하고 실제 화면은 e2e로 본다 ② legal/*.md는 frontmatter(version·effective_date·previous_versions·provenance: temp) + 8.11.2(15)·8.11.3(조항)·8.11.4(6) 헤딩을 갖춘 임시 문안(사람 확정, HUMAN_TODO B17) ③ /privacy 6번 절 표는 processors.yaml approved:true만(data-processor 속성), 지금은 전부 false라 "승인 업체 없음" 문구 ④ /support 양식은 local에서 토큰 "local-ok", NEXT_PUBLIC_TURNSTILE_SITE_KEY가 있으면 위젯 토큰이 필요하다(위젯 연결은 supabase/prod 프로파일 needs_ci)
+- 영향 범위: apps/web/src/app/{_components/site-footer,_components/legal-doc,terms,privacy,sources,licenses,support}/*, apps/web/scripts/render-page.ts, legal/*.md, apps/web/src/lib/terms.ts
+- 되돌리기 비용: 낮음

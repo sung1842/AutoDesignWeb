@@ -19,6 +19,8 @@ const REDACT_KEYS = new Set([
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const PHONE = /(?:\+?82[-.\s]?)?0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/g;
 const IPV4 = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+/** 리댁션 재귀 상한. */
+const MAX_DEPTH = 10;
 const LEVELS: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
 type Sink = (line: string) => void;
@@ -35,7 +37,7 @@ export function scrubText(s: string): string {
 }
 /** 리댁션 키는 값 전체를, 나머지 문자열은 정규식 치환을 적용한 사본. */
 export function redact(v: unknown, depth = 0): unknown {
-  if (depth > 6) return "[depth]";
+  if (depth > MAX_DEPTH) return "[depth]";
   if (typeof v === "string") return scrubText(v);
   if (Array.isArray(v)) return v.map((x) => redact(x, depth + 1));
   if (v && typeof v === "object") {

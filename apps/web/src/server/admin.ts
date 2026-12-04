@@ -6,10 +6,14 @@ import type { Deps } from "./api";
 import { requireAdmin } from "./auth";
 import { ApiError, json, noContent, readJson, type Ctx } from "./http";
 import { ipHmac } from "./limits";
+import { addBusinessDays } from "./support";
+import { z } from "zod";
 
 type Route = [string, RegExp, (c: Ctx, d: Deps, m: RegExpExecArray) => Promise<Response>];
 type Obj = Record<string, unknown>;
 
+/** 감사 사본 재귀 상한(순환·과대 객체 방지). */
+const MAX_DEPTH = 10;
 const PII_KEYS = new Set([
   "email",
   "brand",
@@ -21,7 +25,7 @@ const PII_KEYS = new Set([
 ]);
 /** 6.11.2: 감사 before/after는 PII 키를 뺀 사본(6.12.1 리댁션과 같은 키 + 본문). */
 export function stripPii(v: unknown, depth = 0): unknown {
-  if (depth > 6) return null;
+  if (depth > MAX_DEPTH) return null;
   if (Array.isArray(v)) return v.map((x) => stripPii(x, depth + 1));
   if (v && typeof v === "object") {
     const out: Obj = {};
@@ -96,21 +100,12 @@ const FLAG_TYPES: Record<string, "boolean" | "number"> = {
   JUDGE_VISION_MODE: "number",
 };
 
-const KST_MS = 9 * 3_600_000;
-/** 영업일(KST 월~금, 공휴일 미반영, ASM-170 ⑤) 수. */
-function businessDaysBetween(from: Date, to: Date): number {
-  let n = 0;
-  const d = new Date(from.getTime() + KST_MS);
-  d.setUTCHours(0, 0, 0, 0);
-  const end = new Date(to.getTime() + KST_MS);
-  for (d.setUTCDate(d.getUTCDate() + 1); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
-    const wd = d.getUTCDay();
-    if (wd !== 0 && wd !== 6) n++;
-  }
-  return n;
-}
-/** 문의 응답 기한: 접수 후 영업일 3일. */
+/** 문의 응답 기한 = 접수 후 영업일 3일(KST 월~금, 공휴일 미반영, ASM-170 ⑤). */
 const SUPPORT_DUE_BUSINESS_DAYS = 3;
+const dueOf = (created: Date): Date => addBusinessDays(created, SUPPORT_DUE_BUSINESS_DAYS);
+/** 5.7.2 사람 라벨 척도(1~5). */
+const LIKERT = [1, 2, 3, 4, 5];
+const BrandName = z.string().min(1).max(80);
 
 // ---- ADM-01 지표(00장 8.5 kpi_* 함수, ASM-178) ----
 async function metricsFor(tx: Tx, from: string, to: string): Promise<Obj> {
@@ -441,7 +436,7 @@ export const ADMIN_ROUTES: Route[] = [
             ...x,
             overdue:
               x.first_response_at === null &&
-              businessDaysBetween(new Date(String(x.created_at)), now) > SUPPORT_DUE_BUSINESS_DAYS,
+              now.getTime() > dueOf(new Date(String(x.created_at))).getTime(),
           })),
         };
       });
@@ -584,7 +579,7 @@ export const ADMIN_ROUTES: Route[] = [
         if (
           !axes ||
           axes.length !== 5 ||
-          !axes.every((x) => typeof x === "number" && x >= 1 && x <= 5)
+          !axes.every((x) => typeof x === "number" && LIKERT.includes(x))
         )
           throw bad("axes");
         const r = await one(
@@ -733,7 +728,7 @@ export const ADMIN_ROUTES: Route[] = [
       const a = await requireAdmin(c, d);
       const b = await body(c);
       const name = typeof b.name === "string" ? b.name.trim() : "";
-      if (!name || name.length > 80) throw bad("name");
+      if (!BrandName.safeParse(name).success) throw bad("name");
       const out = await d.db.withService(async (tx) => {
         const r = await one(
           tx,

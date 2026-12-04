@@ -19,9 +19,23 @@ nav a{margin-right:8px}
 iframe{display:block;border:1px solid #c8c8c8;background:#fff;margin:12px auto;width:100%}
 .cta{display:inline-block;margin:16px 0;padding:12px 20px;background:#b83a16;color:#fff;text-decoration:none}`;
 
+/** 01장 1.3.2 S13 푸터(SiteFooter와 같은 링크, 개인정보처리방침 굵게). */
+const FOOTER = `<footer data-testid="site-footer"><nav aria-label="사이트 정보">${(
+  [
+    ["/terms", KO["footer.terms"], false],
+    ["/privacy", KO["footer.privacy"], true],
+    ["/sources", KO["footer.sources"], false],
+    ["/licenses", KO["footer.licenses"], false],
+    ["/pricing", KO["footer.pricing"], false],
+    ["/support", KO["footer.support"], false],
+  ] as const
+)
+  .map(([h, t, b]) => `<a href="${h}">${b ? `<strong>${esc(t)}</strong>` : esc(t)}</a>`)
+  .join(" · ")}</nav></footer>`;
+
 function page(status: number, body: string, headers: Record<string, string> = {}): Response {
   const frame = serverEnv().values.PREVIEW_ORIGIN ?? "'none'";
-  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(KO["share.p.title"])}</title><style>${CSS}</style></head><body>${body}</body></html>`;
+  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(KO["share.p.title"])}</title><style>${CSS}</style></head><body>${body}${FOOTER}</body></html>`;
   return new Response(html, {
     status,
     headers: {

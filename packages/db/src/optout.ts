@@ -55,25 +55,18 @@ export async function runOptout(
       removed++;
     }
   if (refs.length) await q(tx, "delete from reference_sites where id = any($1::uuid[])", [refs]);
-  const presets = await q(
-    tx,
-    "select id, provenance from presets where provenance->'domains' ? $1",
-    [d],
-  );
+  const presets = await q(tx, "select id from presets where provenance->'domains' ? $1", [d]);
   const review: string[] = [];
   for (const p of presets.rows) {
-    const doms = ((p.provenance as { domains?: string[] } | null)?.domains ?? []).filter(
-      (x) => x !== d,
-    );
-    await q(
+    // 남은 도메인 수 판정은 DB에서(기준 수 = 파라미터)
+    const r = await q(
       tx,
-      "update presets set provenance = jsonb_set(provenance, '{domains}', $2::jsonb) where id = $1",
-      [p.id, JSON.stringify(doms)],
+      `update presets set provenance = jsonb_set(provenance, '{domains}', (provenance->'domains') - $2),
+              status = case when jsonb_array_length((provenance->'domains') - $2) < $3 then 'needs_review' else status end
+        where id = $1 returning status`,
+      [p.id, d, PRESET_MIN_DOMAINS],
     );
-    if (doms.length < PRESET_MIN_DOMAINS) {
-      await q(tx, "update presets set status = 'needs_review' where id = $1", [p.id]);
-      review.push(String(p.id));
-    }
+    if (r.rows[0]?.status === "needs_review") review.push(String(p.id));
   }
   if (o.requestId)
     await q(

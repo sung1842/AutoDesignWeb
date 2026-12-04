@@ -52,6 +52,10 @@ export function addBusinessDays(from: Date, n: number): Date {
   return new Date(k.getTime() - KST_MS);
 }
 const SUPPORT_DUE_BUSINESS_DAYS = 3;
+/** 00장 10.3·AC-08-43b: 7일 안 dismissed가 이 수 이상인 ip_hmac의 사칭·피싱 신고는 자동 비공개하지 않는다. */
+const ABUSER_DISMISSED_MIN = 4;
+/** AC-00-22: 저작권·상표 신고는 서로 다른 ip_hmac 이 수부터 자동 비공개. */
+const RIGHTS_DISTINCT_IPS = 3;
 
 const SupportReqSchema = z
   .object({
@@ -128,21 +132,22 @@ export async function shouldAutoHide(
   ipHmac: string,
   now: Date,
 ): Promise<boolean> {
+  // 판정은 DB에서(기준 수는 파라미터): 사칭·피싱은 같은 ip_hmac의 7일 dismissed가 4건 미만일 때, 저작권·상표는 서로 다른 ip_hmac 3개부터
   if (reason === "impersonation" || reason === "phishing") {
-    const dismissed = await q(
+    const r = await q(
       tx,
-      `select count(*)::int n from reports where ip_hmac = $1 and status = 'dismissed' and handled_at > $2::timestamptz - interval '7 days'`,
-      [ipHmac, now.toISOString()],
+      `select count(*) < $3 as hide from reports where ip_hmac = $1 and status = 'dismissed' and handled_at > $2::timestamptz - interval '7 days'`,
+      [ipHmac, now.toISOString(), ABUSER_DISMISSED_MIN],
     );
-    return Number(dismissed.rows[0]?.n ?? 0) < 4;
+    return r.rows[0]?.hide === true;
   }
   if (reason === "copyright" || reason === "trademark") {
-    const ips = await q(
+    const r = await q(
       tx,
-      `select count(distinct ip_hmac)::int n from reports where share_id = $1 and reason in ('copyright','trademark') and status in ('open','hidden')`,
-      [shareId],
+      `select count(distinct ip_hmac) >= $2 as hide from reports where share_id = $1 and reason in ('copyright','trademark') and status in ('open','hidden')`,
+      [shareId, RIGHTS_DISTINCT_IPS],
     );
-    return Number(ips.rows[0]?.n ?? 0) >= 3;
+    return r.rows[0]?.hide === true;
   }
   return false;
 }

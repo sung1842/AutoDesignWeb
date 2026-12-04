@@ -425,13 +425,18 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const res = await dispatch(c, req, deps);
   // 6.12.1: 요청마다 1줄. 4xx는 warn(404·429는 info), 5xx는 error
   const s = res.status;
-  LOG.log(s >= 500 ? "error" : s >= 400 && s !== 404 && s !== 429 ? "warn" : "info", "request", {
-    requestId: c.requestId,
-    method: req.method,
-    route: c.url.pathname,
-    status: s,
-    durationMs: Math.round(performance.now() - c.t0),
-  });
+  const cls = String(s).charAt(0);
+  LOG.log(
+    cls === "5" ? "error" : cls === "4" && s !== 404 && s !== 429 ? "warn" : "info",
+    "request",
+    {
+      requestId: c.requestId,
+      method: req.method,
+      route: c.url.pathname,
+      status: s,
+      durationMs: Math.round(performance.now() - c.t0),
+    },
+  );
   return res;
 }
 
