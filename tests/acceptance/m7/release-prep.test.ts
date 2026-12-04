@@ -171,7 +171,8 @@ describe("라우트·번들·푸터(08장)", () => {
   });
 
   it("AC-08-47 푸터가 있는 화면(S01·S03·S13·S14)의 푸터에 /terms·/privacy·/sources·/licenses 4개 링크", async () => {
-    for (const p of ["/", "/support", "/terms"]) {
+    // 서버 렌더 가능한 S14 문서 화면은 HTML 푸터를 직접 본다(render-page, ASM-181)
+    for (const p of ["/terms", "/privacy", "/sources", "/licenses"]) {
       const r = await run(
         "pnpm",
         ["-s", "--filter", "./apps/web", "exec", "tsx", "scripts/render-page.ts", p],
@@ -181,6 +182,14 @@ describe("라우트·번들·푸터(08장)", () => {
       const footer = (/<footer[\s\S]*?<\/footer>/.exec(r.out) ?? [""])[0];
       for (const href of ["/terms", "/privacy", "/sources", "/licenses"])
         expect(footer, `${p} ${href}`).toContain(`href="${href}"`);
+      // 개인정보처리방침 링크는 굵게(8.11.1)
+      expect(footer, p).toMatch(
+        /<(strong|b)[^>]*>[^<]*개인정보처리방침|font-weight:\s*(700|bold)[^>]*>개인정보처리방침/,
+      );
+    }
+    // 클라이언트 훅을 쓰는 S01·S14 /support는 공용 SiteFooter를 렌더한다(정적 확인, 실제 화면은 e2e/m7/footer.spec)
+    for (const f of ["apps/web/src/app/page.tsx", "apps/web/src/app/support/page.tsx"]) {
+      expect(readFileSync(join(ROOT, f), "utf8"), f).toMatch(/<SiteFooter\b/);
     }
     // S03 공개 보기·S13 공유 페이지는 공용 레이아웃 Footer를 쓴다(정적 확인)
     for (const f of [

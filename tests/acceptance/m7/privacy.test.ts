@@ -309,18 +309,23 @@ describe("고지 문서(8.11, AC-08-36·46·55)", () => {
   };
   it("AC-08-46 /terms·/privacy·/sources·/licenses 200, privacy 15개·terms 조항·sources 6개 헤딩 포함", async () => {
     const spec = readFileSync(join(ROOT, "docs/spec/FINAL/08_legal.md"), "utf8").split("\n");
+    // 8.11.2·8.11.4는 "1. 이름(설명)" 또는 "1. 이름: 설명" 번호 목록, 8.11.3은 " / " 구분 한 줄(괄호 설명 제외)
+    const name = (x: string) => (x.split(/[(:]/)[0]?.trim() ?? "").replace(/\.$/, "");
     const heads = (start: string) => {
       const a = spec.findIndex((l) => l.startsWith(start));
-      const b = spec.findIndex((l, i) => i > a && /^#{2,4} /.test(l) && !l.startsWith(start));
-      return spec.slice(a + 1, b).flatMap((l) => {
-        const m = /^\s*(?:\d+\.|-)\s+\*\*([^*]+)\*\*/.exec(l);
-        return m ? [(m[1] ?? "").trim()] : [];
+      const b = spec.findIndex((l, i) => i > a && /^#{2,4} /.test(l));
+      const body = spec.slice(a + 1, b).filter((l) => l.trim());
+      const nums = body.flatMap((l) => {
+        const m = /^\s*\d+\.\s+(.+)$/.exec(l);
+        return m ? [name(m[1] ?? "")] : [];
       });
+      if (nums.length) return nums;
+      return (body[0] ?? "").split(" / ").map(name).filter(Boolean);
     };
     const want: Record<string, string[]> = {
-      "/privacy": heads("#### 8.11.2"),
-      "/terms": heads("#### 8.11.3"),
-      "/sources": heads("#### 8.11.4"),
+      "/privacy": heads("### 8.11.2"),
+      "/terms": heads("### 8.11.3"),
+      "/sources": heads("### 8.11.4"),
       "/licenses": [],
     };
     expect(want["/privacy"]?.length).toBe(15);
