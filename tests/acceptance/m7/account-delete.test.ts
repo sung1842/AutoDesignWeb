@@ -26,7 +26,7 @@ interface DelMod {
 }
 
 const KEY = randomBytes(32).toString("base64url");
-const hmac = (s: string) => createHmac("sha256", KEY).update(s).digest("base64url");
+const hmac = (s: string) => createHmac("sha256", KEY).update(s).digest("hex");
 const IMG = Buffer.from("RIFF0000WEBPVP8 del");
 let P: Pipe;
 let storage: StoragePort;
