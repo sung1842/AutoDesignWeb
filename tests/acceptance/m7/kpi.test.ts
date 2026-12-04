@@ -41,7 +41,7 @@ async function buildFixture(): Promise<void> {
     return id;
   };
   await P.rows(
-    "insert into invites (code, max_uses, expires_at) values ('KPI-INV', 100, now() + interval '30 days') on conflict do nothing",
+    "insert into invites (code, max_uses, expires_at) values ('KPIINV01', 100, now() + interval '30 days') on conflict do nothing",
     [],
   );
   for (const i of upto(10)) {
@@ -68,7 +68,7 @@ async function buildFixture(): Promise<void> {
       if (among(i, 5)) {
         INVITED.add(user);
         await P.rows(
-          "insert into invite_redemptions (code, user_id, redeemed_at) values ('KPI-INV', $1, now())",
+          "insert into invite_redemptions (code, user_id, redeemed_at) values ('KPIINV01', $1, now())",
           [user],
         );
       }
