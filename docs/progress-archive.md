@@ -369,3 +369,4 @@
 - 2026-12-04 07:10 | M6-04c 채택 후속 API·MeView retest·adoptionFollowup, followup.test 6/6(AC-06-65)
 - 2026-12-04 07:30 | 세션 종료·잠금 해제. 다음: M6-05 화면(S09 편집·S10·S11·S13) → 01d e2e/m6 → 01e test(acc) 잠금 → verify:m6
 - 2026-12-04 06:19 | M6-05a 편집 선택지·미리보기 컴파일(applyEdit 공용), 목록 .sub 경로, 단위 6/6, ASM-148
+- 2026-12-04 06:20 | M6-05b 편집 상태 모델(평면 맵·undo/redo 50·auto_fix 묶음·reset·복원), 단위 5/5, ASM-149
