@@ -106,6 +106,22 @@ const dueOf = (created: Date): Date => addBusinessDays(created, SUPPORT_DUE_BUSI
 /** 5.7.2 사람 라벨 척도(1~5). */
 const LIKERT = [1, 2, 3, 4, 5];
 const BrandName = z.string().min(1).max(80);
+/** 08장 8.9.2 고위험 브랜드 범주(DDL CHECK). 지정이 없으면 public. */
+const BRAND_CATEGORIES = [
+  "bank",
+  "card",
+  "securities",
+  "insurance",
+  "payment",
+  "crypto",
+  "telecom",
+  "portal",
+  "commerce",
+  "delivery",
+  "logistics",
+  "government",
+  "public",
+];
 
 // ---- ADM-01 지표(00장 8.5 kpi_* 함수, ASM-178) ----
 async function metricsFor(tx: Tx, from: string, to: string): Promise<Obj> {
@@ -732,12 +748,13 @@ export const ADMIN_ROUTES: Route[] = [
       const out = await d.db.withService(async (tx) => {
         const r = await one(
           tx,
-          `insert into blocked_brands (canonical, aliases, category, domains) values ($1, $2, $3, $4) returning id`,
+          `insert into blocked_brands (id, canonical, aliases, category, domains) values ($5, $1, $2, $3, $4) returning id`,
           [
             name,
             Array.isArray(b.aliases) ? b.aliases.map(String) : [],
-            String(b.category ?? "other"),
+            BRAND_CATEGORIES.includes(String(b.category)) ? String(b.category) : "public",
             Array.isArray(b.domains) ? b.domains.map(String) : [],
+            `adm-${randomBytes(4).toString("hex")}`,
           ],
         );
         await audit(
@@ -762,7 +779,7 @@ export const ADMIN_ROUTES: Route[] = [
     async (c, d, m) => {
       const a = await requireAdmin(c, d);
       const id = m[1] ?? "";
-      if (!UUID.test(id)) throw new ApiError("NOT_FOUND", "no brand");
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new ApiError("NOT_FOUND", "no brand");
       await d.db.withService(async (tx) => {
         const before = await one(
           tx,

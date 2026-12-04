@@ -24,11 +24,13 @@ const MAX_DEPTH = 10;
 const LEVELS: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
 type Sink = (line: string) => void;
-let sink: Sink | null = null;
+// src·dist 두 모듈 인스턴스가 섞여도(테스트) 같은 싱크를 쓰도록 전역 심볼에 둔다
+const KEY = Symbol.for("tastefit.logSink");
+const g = globalThis as unknown as Record<symbol, Sink | null | undefined>;
 
 /** 테스트용: 모든 로그 줄을 받는다. null이면 기본(stdout). */
 export function setLogSink(fn: Sink | null): void {
-  sink = fn;
+  g[KEY] = fn;
 }
 
 /** 문자열 안의 이메일·전화·IPv4를 치환한다. */
@@ -60,6 +62,7 @@ export interface Logger {
 export function createLogger(service: LogService): Logger {
   const min = (): number => LEVELS[(process.env.LOG_LEVEL as LogLevel) ?? "info"] ?? LEVELS.info;
   const log = (level: LogLevel, msg: string, fields: LogFields = {}): void => {
+    const sink = g[KEY] ?? null;
     if (LEVELS[level] < min() && !sink) return;
     const rec = {
       ts: new Date().toISOString(),
