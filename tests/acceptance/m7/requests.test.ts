@@ -263,7 +263,7 @@ describe("AC-00-21 문의", () => {
     const old = String(
       (
         await P.rows(
-          `insert into support_tickets (email, category, body, created_at) values ('old@example.com', 'bug', '오래된 문의', now() - interval '8 days') returning id`,
+          `insert into support_tickets (email, category, body, created_at) values ('old@example.com', 'bug', '오래전에 남긴 문의 내용입니다', now() - interval '8 days') returning id`,
           [],
         )
       )[0]?.id,
