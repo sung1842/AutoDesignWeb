@@ -1170,35 +1170,35 @@
 - 영향 범위: apps/web/src/{server/share.ts,server/survey.ts,app/r/[shareId]/page.tsx,copy/ko.ts}, apps/web/next.config.mjs, tests/acceptance/m6/{share.test.ts,ui.test.ts}, e2e/m6/me.spec.ts
 - 되돌리기 비용: 낮음
 
-## ASM-166 · M7 · gap+conflict · 2026-12-04T06:50Z
+## ASM-166 · M7 · gap+conflict · 2026-12-04T06:12Z
 - 질문: native aal2 승격 경로(API 표에 MFA 라우트 없음), otplib(허용 목록 밖), aal1 관리자 화면 처리(06장 6.11.2 "/admin/mfa로 보낸다" ↔ 09장 9.4.9 ② "aal1 관리자 /admin → 404")
 - 근거 탐색: 06장 6.5.4·6.11.2·6.13.1 AuthPort(enrollTotp·verifyTotp), 00장 AC-00-19, 09장 9.4.9 ②, docs/dependency-allowlist.md
 - 선택: ① `POST /api/auth/mfa/enroll`(세션 필요, 관리자 후보 = role admin ∧ 요청 시점 ADMIN_EMAILS일 때만, 아니면 404) → 200 {secret(base32 ≥16자), otpauthUri}. 미검증 요소는 덮어쓰고, 검증된 요소가 있으면 404(재등록은 사람 운영 절차) ② `POST /api/auth/mfa/verify` {code} → 204 + aal2 세션 쿠키(새 sid), 틀린 코드·2스텝 이상 지난 코드·이미 쓴 스텝 재사용 → 400 VALIDATION_FAILED(새 오류 코드 없음). 후보가 아니면 404 ③ TOTP = RFC 6238 SHA-1·30초·6자리·±1 스텝, node:crypto로 구현(otplib는 허용 목록 밖이라 쓰지 않음), 시계는 Deps.now ④ 화면: 우선순위상 06장이 09장을 이기므로 관리자 후보의 aal1은 /admin/* → /admin/mfa, 후보가 아니면(익명·일반·ADMIN_EMAILS에서 빠짐) /admin/*·/admin/mfa 모두 404. API는 aal1이어도 404 ⑤ 관리자 API 404 본문은 일반 NOT_FOUND와 같다(admin·mfa·aal 단어 없음)
 - 영향 범위: packages/auth, apps/web/src/server/{auth,api,admin}.ts, apps/web/src/app/admin/**, tests/acceptance/m7/admin.test.ts, e2e/m7/admin.spec.ts
 - 되돌리기 비용: 중간
 
-## ASM-167 · M7 · gap+conflict · 2026-12-04T06:50Z
+## ASM-167 · M7 · gap+conflict · 2026-12-04T06:12Z
 - 질문: 6.10.1 레이트리밋 행을 M7에서 모두 켜면 잠긴 M4~M6 테스트(한 IP·한 익명에서 진단 20회/일·임시본 10회/시간 이상)가 깨진다. 무엇을 언제 세는가, 매직링크(서버 액션)는 IP를 어디서 받는가
 - 근거 탐색: 06장 6.10.1 표·6.4.1, 07장 TC-E-07, 09장 9.4.9 ①, tests/acceptance/m5/brief.test.ts(같은 익명 임시본 10회 초과)
 - 선택: ① `Deps.rateLimits?: boolean` — true일 때 M7 추가 행(생성 IP·진단 세션·응답·임시본·내려받기·프로젝트·버전·내보내기·공유·신고/문의/권리 요청·이벤트·매직링크)을 적용. 기존 2행(생성 계정 gen:min:u, 공유 조회 view:min:ip)은 지금처럼 항상 적용 ② 운영 조립(next.ts)은 `rateLimitsFor(APP_ENV)` = APP_ENV가 local이 아니면 true(production·staging·preview·test·미설정 모두 true). local 스택(dev·e2e, 단일 IP)만 false ③ 사용자·익명 키는 인증·익명 확인 직후, 소유·본문 검증 전에 센다(404·400도 1회. 열거 방지) ④ 신고·문의·권리 요청 세 창구는 rep:hour:a·rep:day:ip 키를 함께 쓴다 ⑤ 이벤트 120개/분은 이벤트 개수로 센다(1건 배치 120회 = 120개) ⑥ `requestMagicLink(d, input, {ip}?)` 셋째 인자로 클라이언트 IP(서버 액션은 headers()의 x-forwarded-for 첫 값), 없으면 0.0.0.0 ⑦ 429 본문 retryAfterS = Retry-After 헤더(정수 1..창 길이)
 - 영향 범위: apps/web/src/server/{api,quota,auth,survey,brief,projects,editor,exports,share,events,next}.ts, apps/web/src/app/login/actions.ts, tests/acceptance/m7/ratelimit.test.ts
 - 되돌리기 비용: 낮음
 
-## ASM-168 · M7 · gap · 2026-12-04T07:20Z
+## ASM-168 · M7 · gap · 2026-12-04T06:16Z
 - 질문: 보관 잡의 함수 계약(반환·규칙 주입·저장소 주입), 08장 8.7.7 표 중 06장 예시에 ID가 없는 행의 규칙 ID, CLI 명령
 - 근거 탐색: 06장 6.6 보관 실행·AC-06-43·54, 6.2.5 retention 큐, 08장 8.7.7·AC-08-09·33, 기존 apps/worker/src/jobs/retention.ts(M5 brief_drafts만)
 - 선택: ① `runRetention(db, {now?, storage?, rules?}) → {results: {rule, deleted, error?}[], failed: string[]}`. 규칙 실패는 throw하지 않고 failed에 담는다. 규칙마다 `admin_audit_logs(action='retention_sweep', target_type='retention', after={rule, deleted, error?})` 1행 ② `RETENTION_RULES`는 `apps/worker/src/retention/rules.ts`(06장 경로), 실행은 배열 순서(후보 삭제 → renders_orphan 순) ③ storage가 없으면 bucket 규칙은 error('storage 없음')로 failed에 든다(M5 호출 호환) ④ 06장 예시에 없는 8.7.7 행 ID: `llm_payloads_30d`(llm-payloads 객체, llm_calls.created_at), `exports_7d`(exports 버킷 객체, exports.created_at), `events_1y`(1년 지난 이벤트를 일 단위 집계 뒤 원본 삭제), `rights_closed_1y`·`reports_handled_1y`·`support_closed_1y`(P13), `account_inactive_1y`(D-0804 안내 메일 후 삭제, 메일·잡 연결은 M7-04) ⑤ `pnpm retention:sweep`(루트 스크립트): env DB·RETENTION_NOW(APP_ENV=local에서만, production 거부)·fs 저장소 기본 루트로 1회 실행, failed가 있으면 종료 코드 1
 - 영향 범위: apps/worker/src/{jobs/retention.ts,retention/rules.ts}, package.json scripts, tests/acceptance/m7/retention.test.ts
 - 되돌리기 비용: 낮음
 
-## ASM-169 · M7 · gap · 2026-12-04T07:50Z
+## ASM-169 · M7 · gap · 2026-12-04T06:19Z
 - 질문: account-delete 큐 투입(web은 pg-boss 금지, ASM-113 대체안), 페이로드 email_hash 계산 위치, 강제 실패 주입 방법, DELETE /api/me 즉시 처리 범위
 - 근거 탐색: 06장 6.2.5 account-delete ⑤~⑦·대체안(행 + reconcile)·AC-06-53, 6.4.3 DELETE /api/me, 6.5.4 provision_user, 08장 AC-08-34, ASM-113·124
 - 선택: ① 큐 원천 = `users.status='deleting'` 행(6.2.5 대체안과 같은 방식). `pendingAccountDeletes(db)`가 오래된 순 id를 주고 워커 루프가 폴링해 `runAccountDelete`를 부른다. 재시도 5회·지수 대기는 워커 루프가 관리, 5회 실패 시 A8 + `account_delete_failed` 감사 행 ② DELETE /api/me {confirm:'탈퇴'}(정확히 일치, 아니면 400 VALIDATION_FAILED) → 같은 요청 안에서 ①만 수행(status=deleting, adminSignOutAll, 소유 공유 비공개) 후 202. ⑤가 ①보다 먼저라는 규칙은 정지 상태를 status 덮기 전에 읽어야 하기 때문이므로, web이 ① 직전 정지 상태(gen_suspended/suspended)면 `suspend_source`를 그대로 두고 워커 ⑤가 `suspend_source`·삭제 전 status 대신 sanctions를 먼저 upsert한다(정지 계정은 web에서 ⑤를 먼저 실행) ③ email_hash·user_hash는 워커가 `CONSENT_HASH_KEY`(워커 env)로 auth.users.email·uid에서 계산한다. 키는 여전히 DB에 없다 ④ `runAccountDelete({db, storage, auth, consentHashKey, failAfter?}, uid) → {done, steps}`: steps = 이번 실행에서 수행한 단계(이미 끝난 단계는 건너뜀). `failAfter`는 테스트 전용 주입(그 단계 직후 1회 throw) ⑤ 단계 완료 기록은 `admin_audit_logs`가 아닌 상태 판정(행·객체 존재)으로 멱등 처리
 - 영향 범위: apps/web/src/server/{me,api}.ts, apps/worker/src/jobs/account-delete.ts, apps/worker 루프, tests/acceptance/m7/account-delete.test.ts
 - 되돌리기 비용: 중간
 
-## ASM-170 · M7 · gap · 2026-12-04T08:20Z
+## ASM-170 · M7 · gap · 2026-12-04T06:23Z
 - 질문: local Turnstile의 "검증 실패 토큰", 토큰 누락 시 400/403 순서, opt-out "접수 즉시 제외"(9.4.9 ⑤)의 구현 지점, ADM-07 opt-out 요청 모양, AC-00-21 웹훅 주입, "영업일", copyright 3건 판정 단위, 메일 템플릿 식별
 - 근거 탐색: 06장 6.4.3(세 창구·verify·ADM-04/07/11)·6.13.1 TurnstilePort·AC-06-66, 00장 AC-00-21~23, 05장 5.13.3, 08장 8.1.6·AC-08-06, dev_mail_outbox(템플릿 열 없음)
 - 선택: ① TURNSTILE_DRIVER=local은 토큰 없음·공백·`local-fail`을 실패로 본다(그 외 통과). 세 창구는 본문 스키마보다 먼저 토큰을 검사해 누락도 403 TURNSTILE_FAILED ② optout_domain 접수(POST /api/rights-requests, domain 있음) 즉시 `excluded_domains(domain, reason='optout', request_id)` 등록 → similar_site_candidates 뷰와 결과 표시 시점 재확인(5.13.3)으로 다음 요청부터 제외. 데이터 삭제는 관리자 처리 시 ③ ADM-07 `PATCH /api/admin/references/:id {status:'opted_out', rightsRequestId?}` → 5.13.3 삭제(행·캡처·특징·스크린샷 객체, 프리셋 needs_review)·excluded_domains 보장·요청 done+closed_at·감사 행 1(target_type='reference'). ADM-11 PATCH {status:'done'}이 optout_domain이면 같은 절차 ④ 알림 = `Deps.notify?(event)`(기본: ALERT_WEBHOOK_URL 있으면 POST, 없으면 생략). 문의 접수 1건 = notify 1회 ⑤ 영업일 = KST 월~금(공휴일 미반영, 사람 확인 HUMAN_TODO 후보). ADM-05 목록 항목에 `overdue` ⑥ copyright·trademark 자동 비공개는 서로 다른 ip_hmac 3개째(같은 IP 반복은 1로 셈) ⑦ 메일 식별은 본문(verify URL, /me 링크)로 한다
