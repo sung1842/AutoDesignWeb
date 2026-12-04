@@ -83,7 +83,16 @@ test("TC-D-02 스텝 양 끝·허용 밖 단계 비활성, 키보드 이동은 �
 test("AC-01-36 스타일 p95 ≤ perf.editStyleP95Ms, 구조 p95 ≤ perf.editStructP95Ms(각 100회), TC-D-05 undo → 원본", async () => {
   test.setTimeout(600_000);
   await page.goto(url);
-  const original = await frontHtml(page);
+  // 원본 = v1 문서([원본과 비교]를 누르는 동안 측정 iframe의 문서, ASM-161). 앞 테스트가 남긴 로컬 백업 복원이
+  // 브라우저 미리보기로 즉시 반영되므로 goto 직후 표시 문서는 v1이 아닐 수 있다(복원 시점 경쟁 제거).
+  const cmp = page.getByRole("button", { name: "원본과 비교" });
+  await cmp.hover();
+  await page.mouse.down();
+  await expect(cmp).toHaveAttribute("aria-pressed", "true");
+  const original = (await page.locator('iframe[title="measure"]').getAttribute("srcdoc")) ?? "";
+  await page.mouse.up();
+  await expect(cmp).toHaveAttribute("aria-pressed", "false");
+  expect(original.length).toBeGreaterThan(100);
   // 허용 단계가 2개 이상인 스텝 컨트롤(유형·용도마다 다르다)
   let slider = page.locator('[role="slider"]').first();
   for (const sl of await page.locator('[role="slider"]').all())

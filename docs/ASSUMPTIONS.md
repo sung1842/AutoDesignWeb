@@ -1134,3 +1134,10 @@
 - 선택: ① renderer `./browser` 서브패스(blocks 등록 + compilePageImpl + editCsp, node import 0). m2.ts는 editCsp를 재수출 ② `lib/edit-preview.ts clientPreview` = applyTree + kitTokens(l2 편집 없으면 v1 tokens, 서버 applyEdit와 같음) + compileEditPreview. 편집기 뷰가 CompileKit(v1 명세·트리·tokens·DataLike 필드만 줄인 데이터 ~90KB)을 싣는다 ③ 서버 previewEdit와 html 바이트 동일(edit-preview.test, 3유형×스타일·팔레트·서체·순서·숨김·텍스트·이미지) ④ 서체 서브셋: 키트 생성 때 v1과 "한 키만 바꾼" 조합의 계획을 ensureFonts로 미리 만들고 해시 목록을 싣는다. 계획 해시가 목록 밖(텍스트 편집 등)이면 그 조작만 서버 미리보기 ⑤ 조화 점수·G-01/09/10/13 배너는 1.5초 디바운스 서버 확인(previewAction)이 채우고, 서버가 대비 위반을 내면 이전 모델로 되돌린다. 여러 키를 바꾼 조합에서 G-12(선택지 밖)는 화면 선택지가 막으므로 브라우저는 키트 값을 보여 주고 서버 확인이 바로잡는다
 - 영향 범위: packages/renderer/{src/browser.ts,src/m2.ts,package.json}, apps/web/src/{lib/edit-preview.ts,server/edit-kit.ts,server/editor.ts,app/edit/[mockupId]/editor.tsx}
 - 되돌리기 비용: 낮음
+
+## ASM-161 · M6 · gap · 2026-12-04T04:40Z
+- 질문: AC-01-36(e2e/m6/edit.spec) "undo → 원본"의 원본을 goto 직후 표시 문서로 잡으면, 앞 테스트(TC-D-02)가 남긴 로컬 백업 복원(1.8.6 ①)이 브라우저 미리보기(ASM-160)로 즉시 반영돼 원본이 v1이 아니게 된다(서버 미리보기 때는 왕복 지연으로 우연히 v1을 잡았다)
+- 근거 탐색: 01장 1.8.6(처음 상태로 = v1, 원본과 비교 = v1), e2e/m6/edit.spec AC-01-36
+- 선택: 원본 = [원본과 비교]를 누르는 동안 측정 iframe 문서(v1). 판정(처음 상태로 → v1과 같음, 되돌리기 → 다름)·횟수·p95 상한은 그대로. 자체 잠금(01e) 전 수정
+- 영향 범위: e2e/m6/edit.spec.ts
+- 되돌리기 비용: 낮음
