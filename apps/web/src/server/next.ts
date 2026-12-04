@@ -3,7 +3,7 @@ import { createLocalAuth } from "@tastefit/auth";
 import { createDbPort, webConnectionString } from "@tastefit/db";
 import { createFsStorage } from "@tastefit/storage";
 import { serverEnv } from "../server-env";
-import { handle, type Deps } from "./api";
+import { handle, rateLimitsFor, type Deps } from "./api";
 import { findRepoRoot } from "@tastefit/config";
 import { previewHost } from "./preview-host";
 import { serveAsset } from "./static-assets";
@@ -35,6 +35,7 @@ function deps(): Deps {
         }
       : {}),
     webOrigin: v.WEB_ORIGIN ?? "",
+    rateLimits: rateLimitsFor(v.APP_ENV),
     preview:
       v.PREVIEW_ORIGIN && v.PREVIEW_SIGNING_SECRET
         ? { origin: v.PREVIEW_ORIGIN, secret: v.PREVIEW_SIGNING_SECRET }

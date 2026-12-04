@@ -25,6 +25,7 @@ import { createExport, getExport } from "./exports";
 import { adoptionFollowup, getMockup, restoreVersion, saveVersion, selectMockup } from "./mockups";
 import { createProject, deleteProject, getProject, listProjects } from "./projects";
 import { clientEvents } from "./events";
+import { applyRateLimits, rateLimitsFor } from "./limits";
 import {
   ApiError,
   checkCsrf,
@@ -69,7 +70,10 @@ export interface Deps {
   preview?: { origin: string; secret: string } | null;
   /** fs 드라이버 서명 URL 검증 키(LOCAL_JWT_SECRET, 6.13.1). 없으면 비공개 버킷 서명 URL은 404. */
   storageSecret?: string;
+  /** 6.10.1 M7 추가 행 적용 여부(ASM-167). 운영 조립 = rateLimitsFor(APP_ENV). */
+  rateLimits?: boolean;
 }
+export { rateLimitsFor };
 /** 6.7 공개 정적 데이터 캐시(1년 immutable). */
 const PUBLIC_CACHE = "public, max-age=31536000, immutable";
 
@@ -370,7 +374,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     checkCsrf(c, deps.webOrigin);
     for (const [method, re, fn] of R) {
       const m = re.exec(c.url.pathname);
-      if (m && method === req.method) return await fn(c, deps, m);
+      if (m && method === req.method) {
+        await applyRateLimits(c, deps);
+        return await fn(c, deps, m);
+      }
     }
     throw new ApiError("NOT_FOUND", "no route");
   } catch (e) {

@@ -1,5 +1,6 @@
 // 06장 6.5 인증·세션 귀속(M5, ASM-103·ASM-104). 매직링크 요청·로그아웃은 서버 함수(S04·헤더 서버 액션이 호출),
 // 콜백·/api/me·/api/consents는 handle 라우트.
+import { limitMagicLink } from "./limits";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { ConsentReqSchema, MagicLinkReqSchema, type MagicLinkReq } from "@tastefit/api-contract";
 import { isAuthError, SESSION_COOKIE, SESSION_TTL_S, type AuthUser } from "@tastefit/auth";
@@ -113,9 +114,15 @@ export async function attachAnon(tx: Tx, uid: string, anonId: string): Promise<n
 }
 
 /** S04 서버 액션: 매직링크 요청. Turnstile local 드라이버 = 형식만(빈 문자열 실패, 6.13.1). */
-export async function requestMagicLink(d: Deps, input: MagicLinkReq): Promise<void> {
+export async function requestMagicLink(
+  d: Deps,
+  input: MagicLinkReq,
+  o: { ip?: string } = {},
+): Promise<void> {
   const b = parsed(MagicLinkReqSchema.safeParse(input));
   if (!b.turnstileToken.trim()) throw new ApiError("TURNSTILE_FAILED", "turnstile");
+  // 6.10.1 auth:day:ip(10회/일, ASM-167 ⑥). 서버 액션은 x-forwarded-for 첫 값을 넘긴다
+  await limitMagicLink(d, o.ip ?? "0.0.0.0");
   await authOf(d).issueMagicLink(b.email, safeNext(b.next));
 }
 

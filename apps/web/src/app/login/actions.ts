@@ -1,6 +1,6 @@
 "use server";
 // S04·헤더 서버 액션(ASM-103 ①): 매직링크 요청·로그아웃. 쿠키는 서버가 httpOnly로만 쓴다(T-11).
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { logout, requestMagicLink } from "../../server/auth";
 import { appDeps } from "../../server/next";
 
@@ -10,7 +10,9 @@ export async function sendMagicLink(
   turnstileToken: string,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
   try {
-    await requestMagicLink(appDeps(), { email, next, turnstileToken });
+    const h = await headers();
+    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "0.0.0.0";
+    await requestMagicLink(appDeps(), { email, next, turnstileToken }, { ip });
     return { ok: true };
   } catch (e) {
     return { ok: false, code: (e as { code?: string }).code ?? "INTERNAL" };
