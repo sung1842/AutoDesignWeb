@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-04T01:08Z, since: 2026-12-04T02:18Z}
+- lock: {owner: 2026-12-04T01:08Z, since: 2026-12-04T02:20Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -174,7 +174,7 @@
   - [ ] 05 화면: [x] a 편집 선택지·미리보기 서버 계산(applyEdit 공용, ASM-148) [x] b 편집 상태 모델(op·undo/redo 50·reset, 순수, ASM-149) [x] c S09 화면(헤더·스타일 탭·더블 버퍼 iframe·뷰포트·좁은 화면·S08 다듬기 버튼) [~] d 섹션·텍스트 탭·오버레이 slotRects(남음: 덱 대안 카드·헤드라인 줄 예산 T-30) [x] e 저장(자동 5s·로컬 백업·상태·충돌·재시도·게이트 실패 목록, use-save.ts) [x] f1 S10 내보내기 모달(e2e export 3/3, AC-01-41·42·56①, fs 서명 다운로드 ASM-151) [x] f2 S11 공유·S13 /p(e2e share 3/3, AC-01-43, ASM-152. 신고 화면 /p/<id>/report는 POST report가 routes.ts M7 → M7 이월) [x] f3 S12 /me 1차(재검사 배너·채택 후속 시트, e2e me 3/3, AC-01-59 ②③④, ASM-153. 남음: 결과 목록·삭제·탈퇴·썸네일) [x] f4 S08 보정 칩·차이 행(e2e compare 1/1, AC-01-54, ASM-154) [x] f5 J1 이벤트 순서(e2e j1 1/1, AC-01-50, generate_complete·클라이언트 이벤트 4종, ASM-155) (S14 완료)
   - [ ] 05g 미리보기 브라우저 컴파일(01장 1.8.5·04장 4.15.1, AC-06-42 네트워크 0. ASM-148 되돌림)
     - 설계(2026-12-04): deriveTokens·config·taxonomy가 fs에 묶여 클라이언트 번들 불가 → ① 토큰 그룹 분리 키트: 서버가 페이지 로드 때 선택지별 토큰 조각(팔레트→color·대비 위반, 서체×비율→type, radius→shape, density→space, shadow→depth)을 계산해 EditKit으로 내려주고 브라우저가 병합. 단위 테스트로 "병합 == deriveTokens(l2)"를 허용 조합 전부에서 확인(분리 불가 키가 있으면 그 조합만 키트에 추가) ② applyTree를 fs 없는 lib/edit-apply.ts로 이동(서버 applyEdit도 이것을 씀, R-17) ③ renderer에 `./compile` 서브패스(compile.ts는 브라우저 안전, harness compileInBrowser로 확인됨) + 키트에 compile 데이터(fonts·pairings·이미지 manifest 필요분) ④ 조화 점수·린터 배너는 1차로 저장/디바운스 서버 확인 유지, 가능하면 evaluateTokens 브라우저 이전 ⑤ e2e AC-06-42 녹색 확인
-    - 하위 단위: [ ] g1 토큰 조각 분리·병합 동일성 단위 테스트 [ ] g2 EditKit(서버) + edit-apply 이동 [ ] g3 renderer ./compile + 클라이언트 미리보기 교체 [ ] g4 AC-06-42·AC-01-36 e2e 녹색
+    - 하위 단위: [x] g1 토큰 키트(buildTokenKit·kitTokens, 8유형 허용 조합 병합=deriveTokens, ~70KB, ASM-159) [ ] g2 EditKit(서버) + edit-apply 이동 [ ] g3 renderer ./compile + 클라이언트 미리보기 교체 [ ] g4 AC-06-42·AC-01-36 e2e 녹색
   - [ ] 06 verify:m6 → m6-done
 - M7 이월: S13 신고 화면(/p/<id>/report, Turnstile·report_submit 이벤트), deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
@@ -184,6 +184,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 11:20 | M6-05g1 토큰 키트(서버 조각 표·브라우저 병합=deriveTokens 8유형 전 조합), ASM-159
 - 2026-12-04 11:17 | 세션 종료·잠금 해제. 다음: 05g 미리보기 브라우저 컴파일(g1 토큰 조각 키트) → 02d2·05d → 01e 잠금 → verify:m6
 - 2026-12-04 11:17 | M6-01d4 AC-08-28 골든 31 통과(GS-31 고위험 거부=BLK-034 locked-conflict), 05g 설계 기록
 - 2026-12-04 10:49 | M6-01d3 assets.test(AC-08-17 DOM 자산→G-11·22 RFN·23 모드)·trace M6 36/36·manual AC-01-40, ASM-158
@@ -198,4 +199,3 @@
 - 2026-12-04 06:30 | M6-05c S09 화면·S08 다듬기, e2e/m6/edit.spec 4/4(AC-01-33·36·52, TC-D-02), ASM-150
 - 2026-12-04 06:20 | M6-05b 편집 상태 모델(평면 맵·undo/redo 50·auto_fix 묶음·reset·복원), 단위 5/5, ASM-149
 - 2026-12-04 06:19 | M6-05a 편집 선택지·미리보기 컴파일(applyEdit 공용), 목록 .sub 경로, 단위 6/6, ASM-148
-- 2026-12-04 07:30 | 세션 종료·잠금 해제. 다음: M6-05 화면(S09 편집·S10·S11·S13) → 01d e2e/m6 → 01e test(acc) 잠금 → verify:m6

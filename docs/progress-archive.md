@@ -367,3 +367,4 @@
 - 2026-12-04 06:57 | M6-04b 공유 PATCH·DELETE·GET·채택(share)·조회 한도, share.test 7/7, ASM-146
 - 2026-12-04 07:27 | M6 S14 /pricing 페이크 도어(paywall_view·paywall_interest), next build 통과, ASM-147
 - 2026-12-04 07:10 | M6-04c 채택 후속 API·MeView retest·adoptionFollowup, followup.test 6/6(AC-06-65)
+- 2026-12-04 07:30 | 세션 종료·잠금 해제. 다음: M6-05 화면(S09 편집·S10·S11·S13) → 01d e2e/m6 → 01e test(acc) 잠금 → verify:m6

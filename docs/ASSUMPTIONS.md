@@ -1120,3 +1120,10 @@
 - 선택: ① `@tastefit/assets domAssetViolations(dom, reg)` + `harness.domAssets(html, vw)`(computed font-family 전 요소, @font-face family·src, data-icon-set, img src·srcset, 스타일시트·인라인 CSS url()). 위반은 G-11 입력 `assets`로 넣어 `GATE_FAILED:G-11 G5 …`(하드 게이트, evaluate 1280 한 번) ② 예외 = CSS 일반 글꼴군, src가 전부 local()인 @font-face(사용자 기기 서체 참조, 파일을 싣지 않음 → 자산 아님) ③ `/fonts/<slug>-<weight>-<hash>.woff2` → `tf-<slug>` subsetFamily로 레지스트리 서체, `/assets/images/<rel>` → meta.path `data/images/<rel>`, 그 밖 경로는 위반 ④ RFN = 서브셋 스크립트(subset_fonts.py)가 face.reservedNames(레지스트리 B6 reservedFontName → [family])와 출력 family를 대소문자·공백·_- 무시로 비교해 같으면 종료 코드 4(캐시 파일이 있어도) ⑤ verifyStatus: verified_by≠temp-agent && verified_at=null이면 release 여부와 무관하게 fail ⑥ AC-08-28 = 골든 32 케이스를 각 1회(ok 시나리오, 케이스 brand·purpose, 취향 주입 없음 — 카피 사실성은 취향과 무관) 실행해 llm·schema_valid 후보 트리 전부의 copyOfTree를 검사. 숫자+단위 정규식은 장 문장(명·%·건·년 연속·위)에서 직접 쓰고(린터 AIL-21 파라미터와 독립), 후기 = proof 블록 목록 항목(.item)
 - 영향 범위: packages/assets/src/{registry.ts,fonts-node.ts}, packages/assets/py/subset_fonts.py, packages/scoring/src/gate-fns.ts(G-11), apps/worker/src/{render/harness.ts,quality/evaluate.ts}, tests/acceptance/m6/assets.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-159 · M6 · conflict · 2026-12-04T02:20Z
+- 질문: 01장 1.8.5(브라우저에서 deriveTokens + isomorphic 컴파일)를 어떻게 지키나 — deriveTokens·@tastefit/config(임계값)·taxonomy가 fs에 묶여 클라이언트 번들에 넣을 수 없다(ASM-148 서버 액션 → AC-06-42 네트워크 0 실패, ASM-156)
+- 근거 탐색: 01장 1.8.5, 04장 4.15.1·4.15.2, 09장 9.5.6(임계값 단일 원천), renderer compile.ts(브라우저 안전, harness compileInBrowser AC-04-18a)
+- 선택: ① 토큰 키트: 서버가 편집기 선택지 값마다 deriveTokens를 돌려 tokenSet 최상위 그룹별 의존 L2 키를 섭동으로 찾고, 그룹마다 의존 키 조합 전부의 값을 표로 만든다(`server/edit-kit.ts buildTokenKit`). 브라우저는 `lib/edit-kit.ts kitTokens`(import 0)로 병합 → deriveTokens와 바이트 동일(edit-kit.test: 8유형 허용 조합 전부). 키트 밖 조합이면 null → 서버 계산으로 대체 ② 대비 위반은 color 표 항목마다 미리 계산(G-02 같은 목록) ③ 임계값은 서버에서만 읽는다(키트에는 결과만) ④ 다음 단위: applyTree를 fs 없는 모듈로 옮기고 renderer `./compile` 서브패스로 브라우저 컴파일 → 미리보기 서버 액션 제거
+- 영향 범위: apps/web/src/{lib/edit-kit.ts,server/edit-kit.ts}
+- 되돌리기 비용: 낮음
