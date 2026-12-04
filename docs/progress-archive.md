@@ -363,3 +363,4 @@
 - 2026-12-04 05:31 | M6-01b exports.test WIP(3형식·AC-08-18~21·27·00-10), LICENSES.md asset_id 열(ASM-143)
 - 2026-12-04 05:50 | M6-04a 워커 내보내기 잡·styleguide 1차·mono 대체 Noto Mono(OFL), exports.test 5/9(react 대기)
 - 2026-12-04 06:06 | M6-02c react_zip(HTML→JSX·Next16·TW4 템플릿, 실빌드 1회 오류 0), exports.test 9/9, ASM-145
+- 2026-12-04 06:30 | M6-02d styleguide E-14·exports.test 10/10(3회 연속), 픽스처 GS-22 취향 주입

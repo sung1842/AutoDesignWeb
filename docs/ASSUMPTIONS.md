@@ -1106,3 +1106,10 @@
 - 결과(2026-12-04): AC-06-42 시간은 통과, 네트워크 0은 실패 — 미리보기를 서버 액션으로 계산(ASM-148)해 조작마다 POST /edit/<id> 1건. 01장 1.8.5·04장 4.15.1(브라우저 컴파일)대로 바꾸는 구현 단위를 M6에 추가(ASM-148 되돌리기)
 - 영향 범위: tests/acceptance/m6/ui.test.ts, e2e/m6/edit.spec.ts·j1.spec.ts
 - 되돌리기 비용: 낮음
+
+## ASM-157 · M6 · gap · 2026-12-04T02:30Z
+- 질문: AC-01-35·37·38·39를 무엇으로 판정하나 — 조작 시퀀스 생성기, "원본 해시", 속성 테스트 라이브러리(허용 목록에 fast-check 없음), "MockProvider 호출 카운터"
+- 근거 탐색: 01장 1.8.3~1.8.6, 04장 4.15.1·4.15.3, 07장 TC-D-05, ASM-148·149, docs/dependency-allowlist.md
+- 선택: ① 조작 = 편집기 선택지(editOptions, 비활성 스텝·숨김 불가 섹션 제외)에서 시드 고정 mulberry32로 뽑은 8종(step·서체·팔레트·순서·숨김·variant·텍스트·이미지), 유형 8 × 용도 3 순환 ② AC-01-37 원본 = stateKey(빈 편집) + applyEdit 결과 tokens·layout_tree JSON 동일. auto_fix는 발생 경로 없음(ASM-148 ⑤)이라 원인 op 묶음 취소는 단위 테스트(editor-state.test)만 ③ AC-01-38 = 1,000 시퀀스(길이 1~12) 적용 결과 G-02·G-12 위반 0, tokenContrast 0(라이브러리 없이 시드 PRNG) ④ AC-01-39 = llm_calls 행 수(게이트웨이가 모든 호출을 기록)가 선택·저장 5회·복원 동안 불변 + 편집 계산 모듈 4개의 import 그래프에 @tastefit/llm 0. 화면·서버 액션 파일은 공용 appDeps를 거쳐 모든 패키지에 정적으로 닿아 그래프 판정에서 뺀다
+- 영향 범위: tests/acceptance/m6/editor.test.ts
+- 되돌리기 비용: 낮음
