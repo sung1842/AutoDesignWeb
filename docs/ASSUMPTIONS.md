@@ -1098,3 +1098,11 @@
 - 선택: ① generate_complete = `finishGenerationJob`이 상태 확정과 같은 트랜잭션에서 기록(n_shown = 시안 행 수, first_shown_ms = 첫 시안 행 − started_at, duration_ms = 종료 − queued_at, failed면 error_code). 워커 이벤트 함수는 `apps/worker/src/events.ts`로 옮겨 export·finish가 같이 쓴다 ② landing_view = S01 마운트 1회, [진단 시작]은 그 전송 응답(anon 쿠키 발급)을 기다린 뒤 세션 생성 ③ result_view = S03 결과 로드 1회(is_shared_view=false, 공개 보기는 /r 단위) ④ login_prompt_view trigger = next 경로(/brief → generate, /edit → save, /me → history, 그 밖 generate) ⑤ mockup_view = S08 미리보기에 처음 보인 변형마다 1회 ⑥ CSRF(6.4.1) 규약대로 S08 select·S11 DELETE도 JSON 본문으로 보냄
 - 영향 범위: apps/worker/src/{events.ts,jobs/finish.ts,jobs/export.ts}, apps/web/src/lib/track.ts, apps/web/src/app/{start-button,login/login,d/[id]/result/result,g/[jobId]/gen}.tsx, share-modal.tsx
 - 되돌리기 비용: 낮음
+
+## ASM-156 · M6 · gap · 2026-12-04T01:50Z
+- 질문: M6 화면 AC(e2e/m6)를 수용 테스트로 어떻게 묶고, AC-06-42(srcdoc 교체 → load, 구간 네트워크 0)의 "load"와 "캐시 적중"을 어떻게 판정하나. AC-00-09 핵심 12개 이벤트는 어디서 확인하나
+- 근거 탐색: 06장 AC-06-42, 01장 1.8.5, 00장 AC-00-09, 01장 1.16 J1 표, ASM-113·115(m5 브리지)
+- 선택: ① `tests/acceptance/m6/ui.test.ts` = m5 브리지와 같은 실행기(직렬 스펙은 "준비:" 테스트를 함께 grep) ② AC-06-42 표시 완료 = max(현재 표시 iframe이 지금 srcdoc으로 load된 시각, 그 iframe이 표시로 바뀐 시각) — 더블 버퍼가 이미 load된 iframe을 앞으로 바꾸면 load가 새로 나지 않기 때문. load는 document 캡처로 받는다 ③ 네트워크 = Chromium CDP requestWillBeSent 중 requestServedFromCache·fromDiskCache·fromPrefetchCache가 아닌 것 ④ AC-00-09 12개 ⊂ J1 14개 → j1.spec 한 번 실행으로 확인
+- 결과(2026-12-04): AC-06-42 시간은 통과, 네트워크 0은 실패 — 미리보기를 서버 액션으로 계산(ASM-148)해 조작마다 POST /edit/<id> 1건. 01장 1.8.5·04장 4.15.1(브라우저 컴파일)대로 바꾸는 구현 단위를 M6에 추가(ASM-148 되돌리기)
+- 영향 범위: tests/acceptance/m6/ui.test.ts, e2e/m6/edit.spec.ts·j1.spec.ts
+- 되돌리기 비용: 낮음

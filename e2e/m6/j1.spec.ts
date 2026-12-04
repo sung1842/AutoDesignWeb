@@ -1,4 +1,4 @@
-// M6 E2E J1(01장 1.1·1.16, AC-01-50): S01 → S02 → S03 → S06 → S04·S05 → S07·S08 → S09 → S10 한 번 실행에서
+// M6 E2E J1(01장 1.1·1.16, AC-01-50 · 00장 AC-00-09 핵심 12개 이벤트 ⊂ J1): S01 → S02 → S03 → S06 → S04·S05 → S07·S08 → S09 → S10 한 번 실행에서
 // J1 경로 이벤트가 표 순서대로 1회 이상 기록되고 /api/events 거부(zod 실패) 0건.
 import { expect, test } from "@playwright/test";
 import { createDbPort, q } from "../../packages/db/src/index.js";
@@ -24,7 +24,9 @@ const J1 = [
   "mockup_adopted",
 ];
 
-test("AC-01-50 J1 경로 이벤트 순서·zod 실패 0", async ({ page }) => {
+test("AC-01-50 · AC-00-09 J1 경로 이벤트 순서(00장 핵심 12개 포함)·zod 실패 0", async ({
+  page,
+}) => {
   test.setTimeout(600_000);
   const rejected: number[] = [];
   page.on("response", (r) => {

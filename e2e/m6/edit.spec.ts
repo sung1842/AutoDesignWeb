@@ -133,6 +133,119 @@ test("AC-01-36 스타일 p95 ≤ perf.editStyleP95Ms, 구조 p95 ≤ perf.editSt
   await expect.poll(() => frontHtml(page), { timeout: 5_000 }).not.toBe(original);
 });
 
+// AC-06-42: 조작 클릭 → 표시 iframe srcdoc 교체 → 그 iframe load까지(각 20회). 이 구간 네트워크 요청 0건.
+// 캐시 적중 판정은 Chromium CDP(requestServedFromCache·fromDiskCache·fromPrefetchCache)로 한다 — 캐시에서 온 요청은 네트워크 아님.
+test("AC-06-42 srcdoc 교체 → load: 스타일 p95 ≤ perf.editStyleP95Ms, 구조 p95 ≤ perf.editStructP95Ms(각 20회), 구간 네트워크 요청 0", async () => {
+  test.setTimeout(300_000);
+  const M = 20;
+  // 표시 완료 시각 = max(현재 표시 iframe이 지금 srcdoc으로 load된 시각, 그 iframe이 표시로 바뀐 시각).
+  // 더블 버퍼가 이미 같은 srcdoc으로 load된 iframe을 표시로 바꾸면 load가 새로 나지 않는다.
+  await page.addInitScript(() => {
+    const loads = new WeakMap<Element, { t: number; src: string }>();
+    const w = window as unknown as { __tfFront: number; __tfShown: () => number };
+    w.__tfFront = 0;
+    // load는 Window까지 전파되지 않는다(Document의 부모 = null) → document 캡처 단계에서 받는다
+    document.addEventListener(
+      "load",
+      (e) => {
+        const t = e.target;
+        if (t instanceof HTMLIFrameElement && t.title === "시안 미리보기")
+          loads.set(t, { t: performance.now(), src: t.srcdoc });
+      },
+      true,
+    );
+    new MutationObserver((ms) => {
+      for (const m of ms)
+        if (m.target instanceof HTMLIFrameElement && m.target.dataset.front === "true")
+          w.__tfFront = performance.now();
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-front", "srcdoc"],
+    });
+    w.__tfShown = () => {
+      const f = document.querySelector('iframe[data-front="true"]');
+      const r = f instanceof HTMLIFrameElement ? loads.get(f) : undefined;
+      return f instanceof HTMLIFrameElement && r && r.src === f.srcdoc
+        ? Math.max(r.t, w.__tfFront)
+        : 0;
+    };
+  });
+  await page.goto(url);
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Network.enable");
+  const sent = new Set<string>();
+  const cached = new Set<string>();
+  const urls = new Map<string, string>();
+  cdp.on("Network.requestWillBeSent", (e) => {
+    sent.add(e.requestId);
+    urls.set(e.requestId, e.request.url);
+  });
+  cdp.on("Network.requestServedFromCache", (e) => cached.add(e.requestId));
+  cdp.on("Network.responseReceived", (e) => {
+    if (e.response.fromDiskCache || e.response.fromPrefetchCache) cached.add(e.requestId);
+  });
+  const network = (): string[] =>
+    [...sent].filter((id) => !cached.has(id)).map((id) => urls.get(id) ?? id);
+  const measure = async (act: () => Promise<void>): Promise<{ ms: number; net: string[] }> => {
+    const before = await frontHtml(page);
+    sent.clear();
+    cached.clear();
+    const t0 = await page.evaluate(() => performance.now());
+    await act();
+    await expect.poll(() => frontHtml(page), { timeout: 5_000 }).not.toBe(before);
+    const shown = () =>
+      page.evaluate(() => (window as unknown as { __tfShown: () => number }).__tfShown());
+    await expect.poll(shown, { timeout: 5_000 }).toBeGreaterThan(t0);
+    const t1 = await shown();
+    return { ms: t1 - t0, net: network() };
+  };
+  let slider = page.locator('[role="slider"]').first();
+  for (const sl of await page.locator('[role="slider"]').all())
+    if ((await sl.locator("button:not(:disabled)").count()) >= 2) {
+      slider = sl;
+      break;
+    }
+  const styleOp = async (): Promise<void> => {
+    const next = await slider
+      .locator('button:not(:disabled):not([data-current="true"])')
+      .first()
+      .getAttribute("data-value");
+    await slider.locator(`button[data-value="${next}"]`).click();
+  };
+  // 캐시 데우기 1회(/fonts·/assets) — 측정에서 뺀다
+  await measure(styleOp);
+  const style: number[] = [];
+  const styleNet: string[] = [];
+  for (let i = 0; i < M; i += 1) {
+    const r = await measure(styleOp);
+    style.push(r.ms);
+    styleNet.push(...r.net);
+  }
+  await page.getByRole("tab", { name: "섹션" }).click();
+  const structOp = async (i: number): Promise<void> => {
+    const li = page.locator(".svc-edit-sections li");
+    await (
+      i % 2 === 0
+        ? li.nth(1).getByRole("button", { name: /아래로/ })
+        : li.nth(2).getByRole("button", { name: /위로/ })
+    ).click();
+  };
+  await measure(() => structOp(0));
+  const struct: number[] = [];
+  const structNet: string[] = [];
+  for (let i = 1; i <= M; i += 1) {
+    const r = await measure(() => structOp(i));
+    struct.push(r.ms);
+    structNet.push(...r.net);
+  }
+  expect(p95(style), `style p95 ${p95(style).toFixed(0)}ms`).toBeLessThanOrEqual(STYLE_P95);
+  expect(p95(struct), `struct p95 ${p95(struct).toFixed(0)}ms`).toBeLessThanOrEqual(STRUCT_P95);
+  expect(styleNet, "스타일 조작 구간 네트워크 요청").toEqual([]);
+  expect(structNet, "구조 조작 구간 네트워크 요청").toEqual([]);
+  await cdp.detach();
+});
+
 test("1.8.6 저장: 텍스트 수정 → 5초 무입력 자동 저장 → 확인 중 → 결과, 새로고침 뒤 히스토리 유지(TC-N-06)", async () => {
   test.setTimeout(180_000);
   await page.goto(url);
