@@ -389,3 +389,4 @@
 - 2026-12-04 12:45 | M6-05g3 renderer ./browser·clientPreview(서버와 html 동일 4/4)·편집기 브라우저 컴파일, ASM-160
 - 2026-12-04 13:09 | M6-05g4 e2e edit 7/7(AC-06-42 네트워크 0·AC-01-36), export·share 6/6(준비 설문 간헐 1회), ASM-161
 - 2026-12-04 13:12 | M6-02d2 styleguide 사용 컴포넌트 variant×state 샘플(렌더러 갤러리), exports.test 10/10, ASM-162
+- 2026-12-04 13:23 | M6-05d1 S09 다른 문구 칩(copy_deck 덱 대안), e2e edit 8/8, ASM-163

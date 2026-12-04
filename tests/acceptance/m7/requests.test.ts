@@ -277,7 +277,7 @@ describe("AC-00-21 문의", () => {
 });
 
 describe("opt-out(09장 9.4.9 ⑤, AC-00-23, AC-08-06, 05장 5.13.3)", () => {
-  it("9.4.9 ⑤ 접수 즉시 다음 결과 조회부터 해당 도메인 제외 → AC-00-23 ADM-07 처리 시 스크린샷 삭제·요청 done", async () => {
+  it("9.4.9 ⑤ 접수 즉시 다음 결과 조회부터 해당 도메인 제외 → AC-00-23 · AC-08-06 ADM-07 처리 시 스크린샷·레퍼런스 행 삭제·요청 done", async () => {
     const u = await P.user();
     const sid = String(
       (await P.rows("select session_id from diagnosis_results where id = $1", [u.resultId]))[0]
