@@ -263,3 +263,27 @@ describe("AC-06-64 평가 예산(T-21)", () => {
     expect(r.out).not.toMatch(/EVAL_(RUN|MONTHLY)_BUDGET_USD/);
   });
 });
+
+describe("골든 전체 실행 합격선(04장 AC-04-36·39, mock)", () => {
+  it("AC-04-36 첫 노출 p50 ≤ 45s·잡 p50 ≤ 60s·p95 ≤ 90s, 잡당 비용 최대 ≤ 0.30·평균 ≤ 0.25(리포트 = generation_jobs·llm_calls SQL)", async () => {
+    const m = full.report.metrics as Record<string, Record<string, number>>;
+    expect(m.M15?.firstP50).toBeLessThanOrEqual(45);
+    expect(m.M15?.p50).toBeLessThanOrEqual(60);
+    expect(m.M15?.p95).toBeLessThanOrEqual(90);
+    expect(m.M14?.max).toBeLessThanOrEqual(0.3);
+    expect(m.M14?.mean).toBeLessThanOrEqual(0.25);
+    const ids = full.report.cases.flatMap((c) => c.runs.map((x) => x.jobId));
+    const sql = await rows(
+      "select max(cost_usd)::float8 mx, avg(cost_usd)::float8 av from generation_jobs where id = any($1::uuid[])",
+      [ids],
+    );
+    expect(Number(sql[0]?.mx)).toBeCloseTo(Number(m.M14?.max), 6);
+    expect(Number(sql[0]?.av)).toBeCloseTo(Number(m.M14?.mean), 6);
+  });
+  it("AC-04-39 노출 시안 하드 게이트 100%·H·TM 하한 100%(폴백 제외)·그 밖의 golden 합격선(verdict.thresholds = PASS)", () => {
+    const m = full.report.metrics as Record<string, Record<string, number>>;
+    expect(m.M4?.rate).toBe(1);
+    expect(full.report.verdict.failures).toEqual([]);
+    expect(full.report.verdict.thresholds).toBe("PASS");
+  });
+});
