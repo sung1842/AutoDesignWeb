@@ -368,3 +368,4 @@
 - 2026-12-04 07:27 | M6 S14 /pricing 페이크 도어(paywall_view·paywall_interest), next build 통과, ASM-147
 - 2026-12-04 07:10 | M6-04c 채택 후속 API·MeView retest·adoptionFollowup, followup.test 6/6(AC-06-65)
 - 2026-12-04 07:30 | 세션 종료·잠금 해제. 다음: M6-05 화면(S09 편집·S10·S11·S13) → 01d e2e/m6 → 01e test(acc) 잠금 → verify:m6
+- 2026-12-04 06:19 | M6-05a 편집 선택지·미리보기 컴파일(applyEdit 공용), 목록 .sub 경로, 단위 6/6, ASM-148
