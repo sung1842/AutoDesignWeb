@@ -5,6 +5,8 @@ import { q, type Row, type Tx } from "@tastefit/db";
 import type { DesignSpec } from "@tastefit/design-spec";
 import type { Deps } from "./api";
 import { requireUser } from "./auth";
+import type { TokenKit } from "../lib/edit-kit";
+import { buildTokenKit } from "./edit-kit";
 import { editOptions, previewEdit, type EditOptions, type EditPreview } from "./edit-options";
 import { ApiError, type Ctx } from "./http";
 
@@ -67,6 +69,8 @@ export interface EditorView {
   versions: { versionId: string; versionNo: number; createdAt: string; gateStatus: string }[];
   preview: EditPreview;
   original: EditPreview;
+  /** 브라우저 미리보기용 토큰 키트(05g, ASM-159). */
+  kit: TokenKit;
 }
 
 /** gate_report.hard[] 실패 항목 → 화면 목록(1.8.6). */
@@ -101,13 +105,14 @@ export async function loadEditor(
       [s.mockup.id],
     );
     const empty = EditStateSchema.parse({});
+    const options = editOptions(s.spec, s.v1.layout_tree);
     return {
       mockupId: String(s.mockup.id),
       jobId: String(s.mockup.job_id),
       brandName: s.brand.name ?? "",
       adopted: s.mockup.adopted_at !== null,
       isFallback: s.mockup.is_fallback === true,
-      options: editOptions(s.spec, s.v1.layout_tree),
+      options,
       saved: {
         versionId: String(cur?.id ?? ""),
         versionNo: Number(cur?.version_no ?? 1),
@@ -123,6 +128,7 @@ export async function loadEditor(
       })),
       preview: previewEdit(s.spec, s.v1, es, s.brand, webOrigin),
       original: previewEdit(s.spec, s.v1, empty, s.brand, webOrigin),
+      kit: buildTokenKit(s.spec, options),
     };
   });
 }
