@@ -199,6 +199,33 @@ describe("Deps.rateLimits 운영 조립(ASM-167)", () => {
 });
 
 describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
+  it("AC-06-19 같은 계정이 1분 안에 생성 요청 3회 → 3번째 429 RATE_LIMITED, Retry-After 1~60", async () => {
+    const IP = ip(9);
+    const u = await user(IP);
+    const pid = String((await project(u, IP)).body.projectId);
+    await limitPlusOne(
+      2,
+      60,
+      "gen:min:u",
+      async () => {
+        const r = await call(
+          u.jar,
+          "POST",
+          `/api/projects/${pid}/generations`,
+          { kind: "initial" },
+          { ...IP, "idempotency-key": `k_${randomUUID()}` },
+        );
+        if (r.status === 202)
+          expect(
+            (await call(u.jar, "POST", `/api/generations/${String(r.body.jobId)}/cancel`, {}, IP))
+              .status,
+          ).toBe(202);
+        return r;
+      },
+      (r) => expect(r.status, JSON.stringify(r.body)).toBe(202),
+    );
+  }, 120_000);
+
   it("생성 요청 IP 5회/분(gen:min:ip): 계정 3개가 같은 IP에서 6번째 요청 → 429", async () => {
     const IP = ip(10);
     const users = [await user(IP), await user(IP), await user(IP)];

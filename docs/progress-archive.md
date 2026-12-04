@@ -386,3 +386,4 @@
 - 2026-12-04 11:20 | M6-05g1 토큰 키트(서버 조각 표·브라우저 병합=deriveTokens 8유형 전 조합), ASM-159
 - 2026-12-04 11:23 | 세션 종료·잠금 해제. 다음: 05g2b 편집기 뷰에 키트 → 05g3 브라우저 컴파일 → 05g4 AC-06-42 e2e → 02d2·05d → 01e 잠금 → verify:m6
 - 2026-12-04 12:12 | M6-05g2b loadEditor가 EditorView.kit(buildTokenKit) 반환, verify:fast pass_blocked
+- 2026-12-04 12:45 | M6-05g3 renderer ./browser·clientPreview(서버와 html 동일 4/4)·편집기 브라우저 컴파일, ASM-160
