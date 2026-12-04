@@ -32,7 +32,7 @@ export function stripPii(v: unknown, depth = 0): unknown {
 }
 const hashKey = (d: Deps): string => d.consentHashKey ?? process.env.CONSENT_HASH_KEY ?? "";
 const adminHash = (d: Deps, uid: string): string =>
-  createHmac("sha256", hashKey(d)).update(uid).digest("base64url");
+  createHmac("sha256", hashKey(d)).update(uid).digest("hex");
 
 async function audit(
   tx: Tx,

@@ -3,3 +3,4 @@ import { route } from "../../../server/next";
 
 export const dynamic = "force-dynamic";
 export const GET = route;
+export const DELETE = route;

@@ -3,14 +3,23 @@
 import { createServer } from "node:http";
 import { findRepoRoot, loadEnvOrExit, withDotenv } from "@tastefit/config";
 import { randomUUID } from "node:crypto";
-import { createDbPort } from "@tastefit/db";
+import { createDbPort, q } from "@tastefit/db";
 import { PgBoss } from "pg-boss";
 import { runGenerationJob, openPipelineHarness } from "./jobs/generation.js";
 import { applyKillSwitch } from "./jobs/finish.js";
 import { runNextVersionGate } from "./jobs/version-gate.js";
 import { runNextExport } from "./jobs/export.js";
 import { createFsStorage } from "@tastefit/storage";
+import { pendingAccountDeletes, runAccountDelete } from "./jobs/account-delete.js";
+import { runAlerts } from "./jobs/alerts.js";
+import { runRetention } from "./jobs/retention.js";
+import { runProjectCleanup } from "./jobs/project-cleanup.js";
 import { WORKER_BEAT_MS, beat, claimNext, workerConcurrency } from "./jobs/queue.js";
+
+/** 6.2.5 account-delete retryLimit 5. */
+const ACCOUNT_DELETE_RETRIES = 5;
+/** 6.2.5 retention 크론 0 18 * * * (UTC). */
+const RETENTION_HOUR_UTC = 18;
 
 /** health 서버 주소(ASM-001: 고정 포트, env 아님). */
 export const WORKER_HEALTH_PORT = 8081;
@@ -109,7 +118,94 @@ const exportTimer = setInterval(() => {
     });
 }, POLL_MS);
 
+// M7 운영 잡(ASM-168·169·173): 계정 삭제 폴링(1s), alerts(5분), retention(매일 18:00 UTC = 03:00 KST)
+const authAdmin = {
+  // native 프로파일: shim auth 스키마를 직접 다룬다(local AuthPort와 같은 SQL). supabase 드라이버는 needs_ci
+  adminSignOutAll: (uid: string) =>
+    db
+      .withService((tx) =>
+        q(
+          tx,
+          "update auth.sessions set not_after = now(), updated_at = now() where user_id = $1 and (not_after is null or not_after > now())",
+          [uid],
+        ),
+      )
+      .then(() => undefined),
+  adminDeleteUser: (uid: string) =>
+    db
+      .withService((tx) => q(tx, "delete from auth.users where id = $1", [uid]))
+      .then(() => undefined),
+};
+let deleting = false;
+const deleteFails = new Map<string, number>();
+const deleteTimer = setInterval(() => {
+  if (deleting || !ready) return;
+  deleting = true;
+  void (async () => {
+    for (const uid of await pendingAccountDeletes(db)) {
+      if ((deleteFails.get(uid) ?? 0) >= ACCOUNT_DELETE_RETRIES) continue;
+      try {
+        await runAccountDelete(
+          { db, storage, auth: authAdmin, consentHashKey: env.values.CONSENT_HASH_KEY ?? "" },
+          uid,
+        );
+        deleteFails.delete(uid);
+      } catch (e) {
+        const n = (deleteFails.get(uid) ?? 0) + 1;
+        deleteFails.set(uid, n);
+        process.stderr.write(
+          `[worker] account-delete ${n}/${ACCOUNT_DELETE_RETRIES}: ${String((e as Error).message ?? e)}\n`,
+        );
+        if (n >= ACCOUNT_DELETE_RETRIES)
+          await db.withService((tx) =>
+            q(
+              tx,
+              "insert into admin_audit_logs (admin_hash, action, target_type, target_id) values (null, 'account_delete_failed', 'user', null)",
+              [],
+            ),
+          );
+      }
+    }
+  })()
+    .catch((e: unknown) => process.stderr.write(`[worker] account-delete: ${String(e)}\n`))
+    .finally(() => {
+      deleting = false;
+    });
+}, POLL_MS);
+const ALERTS_MS = 5 * 60_000;
+const alertsTimer = setInterval(() => {
+  if (!ready) return;
+  void runAlerts({ db }).catch((e: unknown) =>
+    process.stderr.write(`[worker] alerts: ${String(e)}\n`),
+  );
+}, ALERTS_MS);
+// DELETE /api/projects 즉시 잡(U-04, ASM-174 ⑦): 증거 이동 → 참조 없는 렌더 객체 삭제(1분 간격)
+let cleaning = false;
+const cleanupTimer = setInterval(() => {
+  if (cleaning || !ready || !storage) return;
+  cleaning = true;
+  void runProjectCleanup({ db, storage })
+    .catch((e: unknown) => process.stderr.write(`[worker] project-cleanup: ${String(e)}\n`))
+    .finally(() => {
+      cleaning = false;
+    });
+}, 60_000);
+let lastRetentionDay = "";
+const retentionTimer = setInterval(() => {
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  if (!ready || now.getUTCHours() < RETENTION_HOUR_UTC || lastRetentionDay === day) return;
+  lastRetentionDay = day;
+  void runRetention(db, { now, storage }).catch((e: unknown) =>
+    process.stderr.write(`[worker] retention: ${String(e)}\n`),
+  );
+}, 60_000);
+
 async function shutdown(): Promise<void> {
+  clearInterval(deleteTimer);
+  clearInterval(alertsTimer);
+  clearInterval(retentionTimer);
+  clearInterval(cleanupTimer);
   ready = false;
   clearInterval(timer);
   clearInterval(gateTimer);

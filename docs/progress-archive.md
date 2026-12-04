@@ -401,3 +401,4 @@
 - 2026-12-04 15:23 | M7-01c 수용 테스트: AC-06-66 ①~④·AC-00-21~23·opt-out 즉시 제외(requests.test, m7 helpers, ASM-170)
 - 2026-12-04 15:25 | M7-01d 수용 테스트: eval:golden mock 리포트 스키마·⑥ 지표·AC-06-64 예산 중단(ASM-171)
 - 2026-12-04 15:28 | M7-01e 수용 테스트: 기동 검사·api-parity·오류 카탈로그(contracts.test), requests 메일 식별을 subject 접두로 수정
+- 2026-12-04 15:29 | M7-01f-1 traceability: m7 테스트 AC 15개 매핑, ratelimit에 AC-06-19 추가. M7 미매핑 66
