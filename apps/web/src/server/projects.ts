@@ -245,6 +245,14 @@ export async function deleteProject(c: Ctx, d: Deps, projectId: string): Promise
     );
     if (act.rows[0])
       throw new ApiError("JOB_IN_PROGRESS", "job in progress", { jobId: String(act.rows[0].id) });
+    // 삭제 순서(ASM-174 ⑦): 시안(→버전·공유·내보내기 cascade)을 먼저 지워 mockups→candidates RESTRICT를 피하고,
+    // P7 호출 메타는 남기되 잡·사용자 연결을 끊는다(CHECK user_job ∧ job_id null → owner_id null)
+    await q(
+      tx,
+      "update llm_calls set job_id = null, owner_id = null where job_id in (select id from generation_jobs where project_id = $1)",
+      [projectId],
+    );
+    await q(tx, "delete from mockups where project_id = $1", [projectId]);
     await q(tx, "delete from projects where id = $1", [projectId]);
   });
 }

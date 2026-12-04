@@ -200,6 +200,21 @@ export async function schemaParity(root: string, url: string, local: boolean): P
   return diffs;
 }
 
+/** 08장 8.7.7 보관 기간표 "구현 기준" 열의 `table.column`(S-20). 이 장 DDL에 모두 있어야 한다. */
+export function retentionColumns(root: string): string[] {
+  const t = readFileSync(join(root, "docs/spec/FINAL/08_legal.md"), "utf8").split("\n");
+  const a = t.findIndex((l) => l.startsWith("### 8.7.7"));
+  const b = t.findIndex((l, i) => i > a && l.startsWith("### "));
+  const out = new Set<string>();
+  for (const l of t.slice(a, b)) {
+    if (!l.startsWith("|")) continue;
+    const cells = l.split("|");
+    const last = cells[cells.length - 2] ?? "";
+    for (const m of last.matchAll(/`([a-z_]+)\.([a-z_]+)`/g)) out.add(`${m[1]}.${m[2]}`);
+  }
+  return [...out].sort();
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = process.cwd();
   const env = withDotenv(root);
@@ -209,7 +224,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(1);
   }
   schemaParity(root, url, (env.APP_ENV ?? "local") === "local").then(
-    (d) => {
+    async (d) => {
+      // 8.7.7 보관 기준 열(S-20): public 테이블 열 존재 확인
+      const rc = retentionColumns(root);
+      const db = createDbPort(url);
+      try {
+        await db.withService(async (tx) => {
+          for (const tc of rc) {
+            const [tab, col] = tc.split(".");
+            const r = await q(
+              tx,
+              "select 1 from information_schema.columns where table_schema in ('public','auth') and table_name = $1 and column_name = $2",
+              [tab, col],
+            );
+            if (r.rowCount === 0) d.push(`8.7.7 보관 기준 열 없음: ${tc}`);
+          }
+        });
+      } finally {
+        await db.close();
+      }
+      process.stdout.write(`retention-columns: ${rc.join(" ")}\n`);
       for (const x of d) process.stdout.write(`DIFF ${x}\n`);
       process.stdout.write(`schema-parity: 차이 ${d.length}건\n`);
       process.exit(d.length === 0 ? 0 : 1);
