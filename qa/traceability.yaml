@@ -290,7 +290,7 @@ AC-01-52: [tests/acceptance/m6/ui.test.ts#"AC-01-52 · AC-01-36 · AC-01-53 e2e/
 AC-01-53: [tests/acceptance/m6/ui.test.ts#"AC-01-52 · AC-01-36 · AC-01-53 e2e/m6/edit.spec.ts: 오버레이 클릭 포커스·스크립트 0, 반영 p95(각 100회)·처음 상태로 → 원본, 넘침 저장 → 확인에서 문제"]
 AC-01-54: [tests/acceptance/m6/ui.test.ts#"AC-01-54 e2e/m6/compare.spec.ts: 보정 칩(movedAxes ≤ 2)·차이 행(상위 2), v_true 차이 행 0"]
 AC-01-56: [tests/acceptance/m6/ui.test.ts#"AC-01-41 · AC-01-42 · AC-01-56 e2e/m6/export.spec.ts: 게이트 미통과 버전 내려받기 비활성, 첫 내보내기 채택 1회, 200% 확대 1열 편집 → HTML 내려받기"]
-AC-01-59: [tests/acceptance/m6/ui.test.ts#"AC-01-59 e2e/m6/me.spec.ts: 재검사 배너 7일·닫기 유지, 채택 후속 시트 1회·재진입 0"]
+AC-01-59: [tests/acceptance/m6/ui.test.ts#"AC-01-59 e2e/m6/me.spec.ts: ① /r 소유자만 재검사 안내 ② 재검사 배너 7일·닫기 유지 ③④⑤ 채택 후속 시트 1회·재진입 0·닫기 이벤트 0"]
 AC-04-31: [tests/acceptance/m6/versions.test.ts#"AC-04-31 저장된 edit_state가 EditState 스키마(enum·ID·정수만) 통과"]
 AC-04-32: [tests/acceptance/m6/versions.test.ts#"AC-04-32 API 우회: 4.15.1 허용 밖 값(다른 유형 팔레트) → 422 EDIT_GATE_FAILED{failed:['GATE_FAILED:…']}, 버전 생성 0"]
 AC-04-33: [tests/acceptance/m6/versions.test.ts#"AC-04-33 v1 복원 → 201 새 버전(change_source=restore), tokens·layout_tree = v1, 기존 행 불변", tests/acceptance/m6/versions.test.ts#"AC-04-33 DB 권한: 사용자 역할로 mockup_versions UPDATE 불가"]
