@@ -18,3 +18,4 @@ export {
 export type { DB } from "./types.gen.js";
 export { linkIdentity } from "./identity.js";
 export { flagValue } from "./flags.js";
+export { excludeDomain, runOptout, type ObjectRemover, type OptoutResult } from "./optout.js";

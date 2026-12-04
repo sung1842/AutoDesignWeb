@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T06:59Z}
+- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T07:03Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -179,7 +179,7 @@
 - M7 계획(9.4.9, AC: 00-04·06·13·18~23, 01-49·60, 04-36·39, 05-01·05~09·11·12a·13·16~18, 06-07c·14·19·29~31·33~36·43·44·49·53·54·57·58·64·66, 07-03·09·15·26, 08-01~10·29~37·43·43b·46~48·55~59. M6은 BLK-035(자체 잠금) 사람 대기, 9.5.3 독립 작업):
   - [ ] 01 M7 수용 테스트(tests/acceptance/m7·e2e/m7, AD-031): [x] a 레이트리밋 429+Retry-After·어드민 404 은닉(aal1 포함, ASM-166·167, ratelimit·admin.test, e2e/m7/admin) [x] b [x] 계정 삭제 연쇄(account-delete.test, ASM-169) [x] 보관 기간 잡 가짜 시계 89/91일(retention.test, ASM-168) [x] c opt-out 즉시 제외·권리 요청 본인 확인·신고 Turnstile(T-09·T-16)(requests.test, ASM-170) [x] d eval:golden mock mixed 32케이스 리포트 스키마·지표(golden-eval.test, AC-06-64, ASM-171) [x] e 기동 검사(live 키 없음 1·production mock 거부)·api-parity·오류 코드 카탈로그(contracts.test, ASM-172) [x] f 남은 AC 매핑(qa:trace ≤M7 누락 0): [x] 01a~e 테스트 15개 AC 매핑(+AC-06-19 m7 테스트) [~] 01f-2 운영 ACs(ops.test: 00-18·20, 06-07c·29~31, 08-56①) [x] 01f-3 개인정보(privacy.test) [x] 01f-4 ingest(ingest.test) [x] 01f-5 출시 준비(release-prep.test) [x] 01f-6 평가 도구(eval-tools.test, golden-eval 04-36·39) [x] 01f-7 KPI(kpi.test) [x] 01f-8 레퍼런스 데이터(ref-data.test) [ ] g test(acc) 단일 커밋·자체 잠금(BLK-035 사람 대기, M6와 함께)
   - [~] 02 운영: [x] a 레이트리밋 6.10.1 전 행(limits.ts, Deps.rateLimits·rateLimitsFor, 매직링크 IP. ratelimit.test 12/17, 남은 5 = me/export·support 라우트 미구현 → 04·05) [x] b 구조화 로그(config/log.ts createLogger·setLogSink·리댁션, web 요청 줄·worker 잡 시작/끝 requestId) [x] c 알림 runAlerts(A1·2·3·5·8·10·11·12, alert_state 중복 방지)·webhookNotify(스모크 A5 1회·30분 뒤 0) [ ] d 플래그 캐시·관리자 변경 감사
-  - [~] 03 /admin(ADM-01~13): [x] a TOTP aal2(auth totp.ts·shim mfa_factors·/api/auth/mfa/*)·requireAdmin 404 은닉 [ ] b 관리자 API 전 라우트·감사·pii_view [ ] c KPI SQL 함수·metrics [ ] d /admin 화면·/admin/mfa
+  - [~] 03 /admin(ADM-01~13): [x] a TOTP aal2(auth totp.ts·shim mfa_factors·/api/auth/mfa/*)·requireAdmin 404 은닉 [x] b 관리자 API 전 라우트·감사·pii_view(admin.ts, admin.test 8/8) [x] c KPI SQL 함수(0010_kpi.sql)·metrics(kpi.test 5/5) [ ] d /admin 화면·/admin/mfa
   - [ ] 04 개인정보: 계정 삭제(+deleteOwnedRenders U-04·renders_orphan ASM-124), 보관 기간 잡, S12 결과 목록·삭제·탈퇴(AC-01-60), 약관·처리방침·AI 고지·국외 이전 고지
   - [ ] 05 신고·문의·권리 요청(S13·/r 신고 화면, Turnstile local 드라이버), 결과 공유 자동 발급·/r 이동(ASM-165 ④)
   - [ ] 06 live provider 어댑터(키 있을 때만, 테스트는 mock)·eval:golden mock/live 예산
@@ -193,6 +193,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 16:03 | M7-03b·c 관리자 API(admin.ts)·opt-out 공용 함수(db optout.ts)·KPI 마이그레이션 0010. admin 8/8·kpi 5/5
 - 2026-12-04 15:59 | M7-03a TOTP(RFC 6238, node:crypto)·MFA 라우트·requireAdmin. admin.test 3/8(나머지는 관리자 API). 테스트 support 본문 10자 이상으로 수정
 - 2026-12-04 15:57 | M7-02c 알림 잡 runAlerts(apps/worker/src/jobs/alerts.ts), 크론 등록은 02e
 - 2026-12-04 15:56 | M7-02b 구조화 로그(@tastefit/config log.ts, 의존성 없음), web·worker 연결, 단위 2/2
@@ -207,4 +208,3 @@
 - 2026-12-04 15:29 | M7-01f-1 traceability: m7 테스트 AC 15개 매핑, ratelimit에 AC-06-19 추가. M7 미매핑 66
 - 2026-12-04 15:28 | M7-01e 수용 테스트: 기동 검사·api-parity·오류 카탈로그(contracts.test), requests 메일 식별을 subject 접두로 수정
 - 2026-12-04 15:25 | M7-01d 수용 테스트: eval:golden mock 리포트 스키마·⑥ 지표·AC-06-64 예산 중단(ASM-171)
-- 2026-12-04 15:23 | M7-01c 수용 테스트: AC-06-66 ①~④·AC-00-21~23·opt-out 즉시 제외(requests.test, m7 helpers, ASM-170)

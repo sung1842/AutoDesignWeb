@@ -26,6 +26,7 @@ import { adoptionFollowup, getMockup, restoreVersion, saveVersion, selectMockup 
 import { createProject, deleteProject, getProject, listProjects } from "./projects";
 import { clientEvents } from "./events";
 import { applyRateLimits, rateLimitsFor } from "./limits";
+import { adminDispatch } from "./admin";
 import { createLogger } from "@tastefit/config";
 
 const LOG = createLogger("web");
@@ -398,6 +399,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 async function dispatch(c: Ctx, req: Request, deps: Deps): Promise<Response> {
   try {
     checkCsrf(c, deps.webOrigin);
+    const admin = await adminDispatch(c, deps);
+    if (admin) return admin;
     for (const [method, re, fn] of R) {
       const m = re.exec(c.url.pathname);
       if (m && method === req.method) {
