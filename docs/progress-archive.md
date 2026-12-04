@@ -400,3 +400,4 @@
 - 2026-12-04 15:19 | M7-01b 계정 삭제 수용 테스트(DELETE /api/me·⑤~⑦·③ 실패 주입·증거 이동·재가입 정지, ASM-169)
 - 2026-12-04 15:23 | M7-01c 수용 테스트: AC-06-66 ①~④·AC-00-21~23·opt-out 즉시 제외(requests.test, m7 helpers, ASM-170)
 - 2026-12-04 15:25 | M7-01d 수용 테스트: eval:golden mock 리포트 스키마·⑥ 지표·AC-06-64 예산 중단(ASM-171)
+- 2026-12-04 15:28 | M7-01e 수용 테스트: 기동 검사·api-parity·오류 카탈로그(contracts.test), requests 메일 식별을 subject 접두로 수정
