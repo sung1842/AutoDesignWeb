@@ -1204,3 +1204,10 @@
 - 선택: ① TURNSTILE_DRIVER=local은 토큰 없음·공백·`local-fail`을 실패로 본다(그 외 통과). 세 창구는 본문 스키마보다 먼저 토큰을 검사해 누락도 403 TURNSTILE_FAILED ② optout_domain 접수(POST /api/rights-requests, domain 있음) 즉시 `excluded_domains(domain, reason='optout', request_id)` 등록 → similar_site_candidates 뷰와 결과 표시 시점 재확인(5.13.3)으로 다음 요청부터 제외. 데이터 삭제는 관리자 처리 시 ③ ADM-07 `PATCH /api/admin/references/:id {status:'opted_out', rightsRequestId?}` → 5.13.3 삭제(행·캡처·특징·스크린샷 객체, 프리셋 needs_review)·excluded_domains 보장·요청 done+closed_at·감사 행 1(target_type='reference'). ADM-11 PATCH {status:'done'}이 optout_domain이면 같은 절차 ④ 알림 = `Deps.notify?(event)`(기본: ALERT_WEBHOOK_URL 있으면 POST, 없으면 생략). 문의 접수 1건 = notify 1회 ⑤ 영업일 = KST 월~금(공휴일 미반영, 사람 확인 HUMAN_TODO 후보). ADM-05 목록 항목에 `overdue` ⑥ copyright·trademark 자동 비공개는 서로 다른 ip_hmac 3개째(같은 IP 반복은 1로 셈) ⑦ 메일 식별은 본문(verify URL, /me 링크)로 한다
 - 영향 범위: apps/web/src/server/{share,support,admin}.ts, tests/acceptance/m7/{requests.test.ts,helpers.ts}
 - 되돌리기 비용: 낮음
+
+## ASM-171 · M7 · gap · 2026-12-04T06:25Z
+- 질문: eval:golden CLI 인자(출력 경로·Mock 원가 픽스처), eval 잡의 귀속·지출 분리, 예산 중단 시 종료 코드, AC-06-64 ② release:check G2(M8 명령)의 최소 형태
+- 근거 탐색: 07장 7.2.1·7.2.4·7.2.7, 06장 6.10.3(T-21)·AC-06-64, 09장 9.4.9 ⑥, BLK-028(mixed 4번 미구현)
+- 선택: ① `pnpm eval:golden --mode mock|live [--smoke] [--scenario mixed] [--out <dir>(기본 eval/reports)] [--mock-cost-per-job <usd>(mock 전용, 잡 하나의 Mock 호출 원가 합이 이 값이 되게 호출마다 균등 배분)]` ② eval 잡은 시스템 eval 사용자(users 행 1개, is_internal=true)의 프로젝트로 돌리고 llm_calls.purpose='eval'로 기록해 spend_today(user_job)·사용자 한도에 넣지 않는다 ③ 매 LLM 호출 직전 spend_eval_run()+est > EVAL_RUN_BUDGET_USD면 즉시 중단, 리포트는 runsCompleted<runsPlanned·abortReason='EVAL_BUDGET_EXCEEDED'로 쓰고 종료 코드 1. 완주는 verdict와 무관하게 종료 코드 0(합격 판정은 release:check G2) ④ release:check는 M8 전체 구현 전에 `--stage G2 --golden-report <file>`만 먼저 둔다: runsCompleted<runsPlanned 또는 verdict.thresholds=FAIL이면 종료 코드 1 ⑤ 리포트 metrics.M3·M6은 {rate}(0~1), cases.runs.exposed.v는 5축 키
+- 영향 범위: scripts/eval/golden.ts, scripts/release/check.ts, package.json scripts, tests/acceptance/m7/golden-eval.test.ts
+- 되돌리기 비용: 낮음
