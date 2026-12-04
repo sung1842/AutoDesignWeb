@@ -388,6 +388,13 @@ button {
   display: grid;
   gap: 12px;
 }
+.svc-edit-alts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 4px 12px;
+}
 .svc-edit-field {
   display: grid;
   gap: 4px;

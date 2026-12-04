@@ -541,6 +541,7 @@ export function Editor({ view }: { view: EditorView }) {
           label={`${x.sectionNameKo} · ${x.slotLabel}`}
           maxLength={x.maxLength}
           value={val(`T:${x.path}`)}
+          alternatives={x.alternatives}
           onCommit={(v) => op({ kind: "text", path: x.path, after: v })}
         />
       ))}
@@ -900,6 +901,7 @@ function TextField(props: {
   label: string;
   maxLength: number;
   value: string;
+  alternatives: string[];
   onCommit: (v: string) => void;
 }) {
   const [v, setV] = useState(props.value);
@@ -908,24 +910,50 @@ function TextField(props: {
   useEffect(() => setV(value), [value]);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <label className="svc-edit-field">
-      <span>{props.label}</span>
-      <input
-        id={props.id}
-        type="text"
-        value={v}
-        maxLength={props.maxLength}
-        onChange={(e) => {
-          const next = e.target.value;
-          setV(next);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => onCommit(next), TEXT_IDLE_MS);
-        }}
-      />
-      <span className="svc-muted">
-        {v.length}/{props.maxLength}
-      </span>
-    </label>
+    <>
+      <label className="svc-edit-field">
+        <span>{props.label}</span>
+        <input
+          id={props.id}
+          type="text"
+          value={v}
+          maxLength={props.maxLength}
+          onChange={(e) => {
+            const next = e.target.value;
+            setV(next);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => onCommit(next), TEXT_IDLE_MS);
+          }}
+        />
+        <span className="svc-muted">
+          {v.length}/{props.maxLength}
+        </span>
+      </label>
+      {props.alternatives.length > 0 ? (
+        <div
+          className="svc-edit-alts"
+          role="group"
+          aria-label={`${props.label} ${KO["edit.alternatives"]}`}
+        >
+          <span className="svc-muted">{KO["edit.alternatives"]}</span>
+          {props.alternatives.map((a) => (
+            <button
+              key={a}
+              type="button"
+              className="svc-chip"
+              aria-pressed={a === v}
+              onClick={() => {
+                clearTimeout(timer.current);
+                setV(a);
+                onCommit(a);
+              }}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </>
   );
 }
 

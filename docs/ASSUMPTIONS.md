@@ -1148,3 +1148,10 @@
 - 선택: ① 범위 = 상태가 있는 원자 컴포넌트 C01~C07 중 시안 html에 클래스로 쓰인 것, variant도 쓰인 것만(Button은 tf-button--<v>) × components.json state 전부 ② 렌더러 `renderUsedComponents`가 그 버전 명세로 갤러리 문서를 컴파일(서체 파일 제외, local() 대체 서체만) ③ styleguide는 그 문서를 `<iframe sandbox="" srcdoc>`로 싣고 케이스 목록(data-case)을 붙인다 ④ exports.test E-14에 버튼 variant별 5상태·절 존재 단언 추가(자체 잠금 전)
 - 영향 범위: packages/renderer/src/m2.ts, packages/exporter/src/styleguide.ts, apps/worker/src/jobs/export.ts, tests/acceptance/m6/exports.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-163 · M6 · gap · 2026-12-04T05:40Z
+- 질문: S09 "다른 문구" 덱 대안 카드(01장 1.8.4)의 대상·출처
+- 근거 탐색: 01장 1.8.4 텍스트 행, 04장 CopyDeck(generation_jobs.copy_deck), design-spec resolveRef
+- 선택: 대상 = 단일 문구 슬롯(copy·link.label, 목록 항목·.sub 제외). 출처 = 잡의 copy_deck에서 슬롯 deck_ref 키의 다른 옵션 문구(빈 값·중복·현재 옵션 제외, `deckAlternatives`). 칩을 누르면 입력 정지 대기 없이 text op 1개. 칩 묶음은 label 밖(라벨 안 대화형 요소 금지). 헤드라인 줄 예산(T-30 role_overrides)은 다음 단위
+- 영향 범위: packages/design-spec/src/standard.ts, apps/web/src/server/{edit-options.ts,editor.ts}, apps/web/src/app/edit/[mockupId]/editor.tsx, e2e/m6/edit.spec.ts
+- 되돌리기 비용: 낮음

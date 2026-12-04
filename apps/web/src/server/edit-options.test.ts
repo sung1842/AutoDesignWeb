@@ -102,3 +102,27 @@ describe("S09 편집 선택지(04장 4.15.1, ASM-148)", () => {
     expect(p.violations.filter((v) => v.gateId === "G-01")).toEqual([]);
   });
 });
+
+describe("S09 다른 문구(1.8.4 덱 대안)", () => {
+  it("단일 문구 슬롯은 같은 덱 키의 다른 옵션을, 목록 항목·덱 없음은 빈 목록", () => {
+    const { spec, tree } = standardTree("T1", "saas", data);
+    const s = spec as DesignSpec;
+    const plain = editOptions(s, tree, data);
+    expect(plain.texts.every((x) => x.alternatives.length === 0)).toBe(true);
+    const hero = (
+      tree as unknown as { sections: { block: string; slots: Record<string, unknown> }[] }
+    ).sections.find((x) => x.block === "hero");
+    const ref = (hero?.slots.headline as { copy: { deck_ref: string } }).copy.deck_ref;
+    const key = /^deck:([a-z_.]+)#/.exec(ref)?.[1] ?? "";
+    const deck = { [key]: ["첫째 문구", "둘째 문구", "셋째 문구"] };
+    const o = editOptions(s, tree, data, deck);
+    const slot = o.texts.find((x) => x.path.endsWith(".headline"));
+    const idx = Number(/#(\d)$/.exec(ref)?.[1] ?? 0);
+    expect(slot?.alternatives).toEqual((deck[key] ?? []).filter((_, j) => j !== idx));
+    expect(
+      o.texts
+        .filter((x) => /\.\d+(\.sub)?$/.test(x.path))
+        .every((x) => x.alternatives.length === 0),
+    ).toBe(true);
+  });
+});

@@ -5,11 +5,13 @@ import { join } from "node:path";
 import { EDIT_L2_KEYS, type EditL2Key, type EditState } from "@tastefit/api-contract";
 import { thresholdNumber } from "@tastefit/config";
 import {
+  deckAlternatives,
   deriveTokens,
   editChoices,
   inFeasible,
   presetOfType,
   snapObjective,
+  type Deck,
   type DesignData,
   type DesignSpec,
 } from "@tastefit/design-spec";
@@ -51,6 +53,8 @@ export interface TextSlot {
   maxLength: number;
   value: string;
   example: boolean;
+  /** "다른 문구" 덱 대안(단일 문구 슬롯의 같은 덱 키 다른 옵션, 1.8.4). */
+  alternatives: string[];
 }
 export interface ImageSlot {
   path: string;
@@ -129,10 +133,21 @@ function hexOf(tokens: Obj, role: string): string {
 }
 
 /** 04장 4.15.1 선택지 계산. v1 = 선택 시점 명세(l2)·트리. */
+/** 단일 문구 슬롯의 deck_ref(copy 또는 link.label). */
+function refOf(raw: unknown): string {
+  const o = (raw ?? {}) as {
+    copy?: { deck_ref?: unknown };
+    link?: { label?: { deck_ref?: unknown } };
+  };
+  const r = o.copy?.deck_ref ?? o.link?.label?.deck_ref;
+  return typeof r === "string" ? r : "";
+}
+
 export function editOptions(
   spec: DesignSpec,
   v1Tree: unknown,
   data: DesignData = DESIGN(),
+  deck: Deck | null = null,
 ): EditOptions {
   const l2 = spec.l2;
   const original = Object.fromEntries(EDIT_L2_KEYS.map((k) => [k, String(l2[k] ?? "")])) as Record<
@@ -254,6 +269,7 @@ export function editOptions(
           maxLength: Math.min(mls[sub ? 1 : 0] ?? DEFAULT_MAX_LEN, DEFAULT_MAX_LEN),
           value: node.text,
           example: EXAMPLE.test(node.text),
+          alternatives: idx === null && !sub && deck ? deckAlternatives(refOf(raw), deck) : [],
         });
       };
       const list = Array.isArray(raw) ? raw : ((raw as { list?: unknown[] } | null)?.list ?? null);

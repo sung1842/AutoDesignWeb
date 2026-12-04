@@ -190,6 +190,7 @@ export const KO = {
   "edit.tab.style": "스타일",
   "edit.tab.section": "섹션",
   "edit.tab.text": "텍스트",
+  "edit.alternatives": "다른 문구",
   "edit.pairing": "서체 조합",
   "edit.palette": "색 조합",
   "edit.radius": "모서리",

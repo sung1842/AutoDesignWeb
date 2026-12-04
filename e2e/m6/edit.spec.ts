@@ -282,3 +282,17 @@ test("AC-01-53 넘침 픽스처 저장 → 헤더 '확인에서 문제'·G-04 �
   await status.click();
   await expect(page.getByTestId("gate-list")).toContainText("화면 폭을 넘치는 요소가 있어요");
 });
+
+test("1.8.4 다른 문구: 덱 대안 칩 → 입력란 값 교체·미리보기 반영(1 op)", async () => {
+  await page.goto(url);
+  await page.getByRole("tab", { name: "텍스트" }).click();
+  const group = page.locator(".svc-edit-alts").first();
+  await expect(group).toBeVisible();
+  const alt = (await group.locator('button[aria-pressed="false"]').first().textContent()) ?? "";
+  expect(alt.length).toBeGreaterThan(0);
+  await group.locator("button", { hasText: alt }).first().click();
+  const field = group.locator("xpath=preceding-sibling::label[1]//input");
+  await expect(field).toHaveValue(alt);
+  await expect.poll(() => frontHtml(page), { timeout: 5_000 }).toContain(alt);
+  await expect(page.getByRole("button", { name: "되돌리기" })).toBeEnabled();
+});

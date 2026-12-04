@@ -181,6 +181,20 @@ export function resolveRef(ref: string, deck: Deck): PText {
   };
 }
 
+/** S09 "다른 문구"(01장 1.8.4, 04장 CopyDeck 옵션): 같은 덱 키의 다른 옵션 문구(빈 값·중복·현재 옵션 제외). */
+export function deckAlternatives(ref: string, deck: Deck): string[] {
+  const m = /^deck:([a-z_.]+)#(\d)$/.exec(ref);
+  const key = m?.[1] ?? "";
+  if (!m || key in CONTACT_DECK) return [];
+  const i = Number(m[2]);
+  const out: string[] = [];
+  (deck[key] ?? []).forEach((v, j) => {
+    const t = textOf(v).text.trim();
+    if (j !== i && t && !out.includes(t)) out.push(t);
+  });
+  return out;
+}
+
 /** menu.groups#i 하나 → 항목 목록(그룹 안 items를 펼친다, ASM-046 ③). */
 function menuItems(ref: string, deck: Deck): PText[] {
   const m = /^deck:menu\.groups#(\d)$/.exec(ref);
