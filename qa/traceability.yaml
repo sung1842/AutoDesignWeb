@@ -382,3 +382,6 @@ AC-07-03: [tests/acceptance/m7/eval-tools.test.ts#"AC-07-03 eval:golden --smoke�
 AC-07-09: [tests/acceptance/m7/eval-tools.test.ts#"AC-07-09 eval:blind:score <evalSetId> → 비율·Wilson 95% 구간·tie 수·이항 검정 p값·합격 판정(P-1~P-4 세트)"]
 AC-07-15: [tests/acceptance/m7/eval-tools.test.ts#"AC-07-15 eval:compare --finalize: 블라인드 쌍 < 40이면 REJECT(blind_pairs), 40쌍 중 20승이면 Wilson 하한 0.352로 blind_wilson_lb 통과"]
 AC-07-26: [tests/acceptance/m7/eval-tools.test.ts#"AC-07-26 eval:baseline Mock: ① 외부 호스트 요청 0 ② 같은 입력 2회 정리 HTML 바이트 동일 ③ 이미지 0장 픽스처는 재요청 2회 후 제외(리포트 제외 수 1) ④ 프롬프트에 appendix 포함·잠금 해시 등록"]
+AC-00-04: [tests/acceptance/m7/kpi.test.ts#"AC-00-04 A1·A4~A7은 events만으로(kpi_* 함수가 events·ev 외 사용자 테이블을 읽지 않음), A1b·A2·A3은 eval_judgments·블라인드 리포트로 계산"]
+AC-00-06: [tests/acceptance/m7/kpi.test.ts#"AC-00-06 GET /api/admin/metrics?from&to → §6.1~6.4 지표의 일·주 단위 값이 §8.5 SQL 결과와 일치"]
+AC-00-13: [tests/acceptance/m7/kpi.test.ts#"AC-00-13 퍼널 F1·F2·F5·F6·F7(베타 off·on, 공유 열람 제외, 비초대자 분모 제외)", tests/acceptance/m7/kpi.test.ts#"AC-00-13 F3 진단 소요 중앙값·F4 마지막 평가만·F8 7일 코호트(경계 넘는 선택 포함)·F9", tests/acceptance/m7/kpi.test.ts#"AC-00-13 생성 품질 Q5·Q6·GR-4·GR-5·비용, North Star WAM, A7, 내부 계정 제외"]

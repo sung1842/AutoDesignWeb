@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T06:39Z}
+- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T06:41Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -177,7 +177,7 @@
     - 하위 단위: [x] g1 토큰 키트(buildTokenKit·kitTokens, 8유형 허용 조합 병합=deriveTokens, ~70KB, ASM-159) [x] g2 EditKit(서버) + edit-apply 이동: [x] lib/edit-apply.ts(applyTree·textNodeOf·textsOf, import 0, server/edit.ts 재수출) [x] 편집기 뷰에 키트 싣기(EditorView.kit) [x] g3 renderer ./browser + clientPreview(서버 html 바이트 동일, 서체 해시 밖·키트 밖은 서버, 확인 1.5s 디바운스, ASM-160) (메모: compile.ts는 브라우저 안전, DataLike = blocks·textRoles·pairingsFull·fonts·images → 키트에 싣기. editCsp는 fs 있는 m2.ts에 있어 compile 쪽으로 옮기고 재수출. 서체 후보별 서브셋 파일은 키트 생성 때 ensureFonts로 미리 만든다(섹션 순서·스타일 조작은 글자 집합 불변 → 파일명 동일). 조화 점수·G-01/09/10/13 위반 배너는 1차로 표시 뒤 디바운스 서버 확인 — AC-06-42 측정 구간에 요청이 끼지 않게 디바운스 ≥ 1s, 1.8.5 evaluateTokens 브라우저 이전은 별도 단위) [x] g4 AC-06-42·AC-01-36 e2e 녹색(edit.spec 7/7, 원본=원본과 비교 문서 ASM-161)
   - [ ] 06 verify:m6 → m6-done
 - M7 계획(9.4.9, AC: 00-04·06·13·18~23, 01-49·60, 04-36·39, 05-01·05~09·11·12a·13·16~18, 06-07c·14·19·29~31·33~36·43·44·49·53·54·57·58·64·66, 07-03·09·15·26, 08-01~10·29~37·43·43b·46~48·55~59. M6은 BLK-035(자체 잠금) 사람 대기, 9.5.3 독립 작업):
-  - [ ] 01 M7 수용 테스트(tests/acceptance/m7·e2e/m7, AD-031): [x] a 레이트리밋 429+Retry-After·어드민 404 은닉(aal1 포함, ASM-166·167, ratelimit·admin.test, e2e/m7/admin) [x] b [x] 계정 삭제 연쇄(account-delete.test, ASM-169) [x] 보관 기간 잡 가짜 시계 89/91일(retention.test, ASM-168) [x] c opt-out 즉시 제외·권리 요청 본인 확인·신고 Turnstile(T-09·T-16)(requests.test, ASM-170) [x] d eval:golden mock mixed 32케이스 리포트 스키마·지표(golden-eval.test, AC-06-64, ASM-171) [x] e 기동 검사(live 키 없음 1·production mock 거부)·api-parity·오류 코드 카탈로그(contracts.test, ASM-172) [~] f 남은 AC 매핑(qa:trace ≤M7 누락 0): [x] 01a~e 테스트 15개 AC 매핑(+AC-06-19 m7 테스트) [~] 01f-2 운영 ACs(ops.test: 00-18·20, 06-07c·29~31, 08-56①) [x] 01f-3 개인정보(privacy.test) [x] 01f-4 ingest(ingest.test) [x] 01f-5 출시 준비(release-prep.test) [x] 01f-6 평가 도구(eval-tools.test, golden-eval 04-36·39) [ ] 남은 9개 [ ] g test(acc) 단일 커밋·자체 잠금(BLK-035 해소 방식 따름)
+  - [ ] 01 M7 수용 테스트(tests/acceptance/m7·e2e/m7, AD-031): [x] a 레이트리밋 429+Retry-After·어드민 404 은닉(aal1 포함, ASM-166·167, ratelimit·admin.test, e2e/m7/admin) [x] b [x] 계정 삭제 연쇄(account-delete.test, ASM-169) [x] 보관 기간 잡 가짜 시계 89/91일(retention.test, ASM-168) [x] c opt-out 즉시 제외·권리 요청 본인 확인·신고 Turnstile(T-09·T-16)(requests.test, ASM-170) [x] d eval:golden mock mixed 32케이스 리포트 스키마·지표(golden-eval.test, AC-06-64, ASM-171) [x] e 기동 검사(live 키 없음 1·production mock 거부)·api-parity·오류 코드 카탈로그(contracts.test, ASM-172) [~] f 남은 AC 매핑(qa:trace ≤M7 누락 0): [x] 01a~e 테스트 15개 AC 매핑(+AC-06-19 m7 테스트) [~] 01f-2 운영 ACs(ops.test: 00-18·20, 06-07c·29~31, 08-56①) [x] 01f-3 개인정보(privacy.test) [x] 01f-4 ingest(ingest.test) [x] 01f-5 출시 준비(release-prep.test) [x] 01f-6 평가 도구(eval-tools.test, golden-eval 04-36·39) [x] 01f-7 KPI(kpi.test) [ ] 남은 6개 [ ] g test(acc) 단일 커밋·자체 잠금(BLK-035 해소 방식 따름)
   - [ ] 02 운영: 구조화 로그·지표·알림 웹훅, 레이트리밋 06장 수치 전 라우트
   - [ ] 03 /admin(ADM-01~13): 레퍼런스 승인·반려, opt-out 큐 7일, 잡 조회, 킬 스위치, KPI SQL 뷰(00장 §8.5)
   - [ ] 04 개인정보: 계정 삭제(+deleteOwnedRenders U-04·renders_orphan ASM-124), 보관 기간 잡, S12 결과 목록·삭제·탈퇴(AC-01-60), 약관·처리방침·AI 고지·국외 이전 고지
@@ -193,6 +193,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 15:41 | M7-01f-7 kpi.test(00-04·06·13, JS 참조 구현 대조, ASM-178). M7 미매핑 6
 - 2026-12-04 15:39 | M7-01f-6 eval-tools.test(06-35·36, 07-03·09·15·26)·golden-eval(04-36·39), ASM-177. M7 미매핑 9
 - 2026-12-04 15:37 | M7-01f-5 release-prep.test(01-49·60①, 06-33·34·58, 08-34a·34b·37·47, ASM-176). M7 미매핑 17
 - 2026-12-04 15:35 | M7-01f-4 ingest.test(05-05~09·13, 08-01~08·07a, ASM-175), requests에 AC-08-06. M7 미매핑 28
@@ -207,4 +208,3 @@
 - 2026-12-04 15:12 | M7-01a 수용 테스트: m7 ratelimit(6.10.1 전 행)·admin(AC-00-19·06-57, TOTP aal2)·e2e admin(ASM-166·167)
 - 2026-12-04 15:10 | 세션 종료·잠금 해제(문맥 정리, 다음 세션이 이어감). 다음: M7-01a 수용 테스트(레이트리밋·어드민 404), M6은 BLK-035 해소 후 01e→verify:m6
 - 2026-12-04 15:08 | M7 계획(9.4.9 범위·AC 배정 → 하위 단위 8개) 기록
-- 2026-12-04 15:01 | M6-01e 자체 잠금 막힘(BLK-035, 테스트 삭제 커밋 환경 거부). m6 acc assets·pricing·followup 17/17
