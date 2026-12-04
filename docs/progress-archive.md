@@ -390,3 +390,4 @@
 - 2026-12-04 13:09 | M6-05g4 e2e edit 7/7(AC-06-42 네트워크 0·AC-01-36), export·share 6/6(준비 설문 간헐 1회), ASM-161
 - 2026-12-04 13:12 | M6-02d2 styleguide 사용 컴포넌트 variant×state 샘플(렌더러 갤러리), exports.test 10/10, ASM-162
 - 2026-12-04 13:23 | M6-05d1 S09 다른 문구 칩(copy_deck 덱 대안), e2e edit 8/8, ASM-163
+- 2026-12-04 13:57 | M6-05d2 헤드라인 줄 예산(T-30, applyTree 결정론 재계산·경고), design-spec ./headline, ASM-164
