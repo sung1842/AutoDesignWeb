@@ -260,6 +260,7 @@ export const KO = {
   "share.p.cta": "나도 내 취향으로 만들기",
   "share.p.hidden": "신고로 검토 중인 페이지입니다",
   "share.p.notFound": "페이지를 찾을 수 없어요",
+  "share.r.cta": "나도 진단하기",
   "me.title": "내 기록",
   "me.retestBanner": "다시 진단해 보면 결과가 얼마나 일관된지 볼 수 있어요",
   "me.retest": "다시 진단하기",

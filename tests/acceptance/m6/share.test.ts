@@ -21,6 +21,7 @@ let storage: StoragePort;
 let W: ExportMod;
 const mockup: Record<string, { id: string; versionId: string }> = {};
 let shareA = "";
+let projectId = "";
 
 const adopted = (mockupId: string) =>
   P.rows("select props from events where name = 'mockup_adopted' and props->>'mockup_id' = $1", [
@@ -40,6 +41,7 @@ beforeAll(async () => {
   W = (await import("../../../apps/worker/src/jobs/export.js")) as unknown as ExportMod;
   const j = await P.job("ok");
   jar = j.jar;
+  projectId = String(j.projectId);
   let ms = await P.rows("select id, variant from mockups where job_id = $1", [j.jobId]);
   if (ms.length === 0) {
     for (const [i, v] of VARIANTS.entries()) {
@@ -227,5 +229,30 @@ describe("M6 공유 링크·채택(6.4.3, 00장 8.3)", () => {
     } finally {
       P.deps.now = prev;
     }
+  });
+});
+
+describe("결과 공유 ShareView(01장 1.5.2 보기 모드·06장 ShareView.result, ASM-165)", () => {
+  it("소유자 GET → isOwner·surveyId·result, 비소유자 GET → isOwner=false·surveyId 없음·공개 부분집합(유형·축·가이드·닮은 사이트)만", async () => {
+    const pr = await P.rows("select result_id from projects where id = $1", [projectId]);
+    const resultId = String(pr[0]?.result_id ?? "");
+    expect(resultId).toMatch(/^[0-9a-f-]{36}$/);
+    const c = await P.call(jar, "POST", "/api/share", { targetType: "result", targetId: resultId });
+    expect([200, 201], JSON.stringify(c.body)).toContain(c.status);
+    const id = String(c.body.shareId);
+    expect(c.body.url).toMatch(new RegExp(`/r/${id}$`));
+    const own = await P.call(jar, "GET", `/api/share/${id}`);
+    expect(own.status, JSON.stringify(own.body)).toBe(200);
+    expect(own.body).toMatchObject({ targetType: "result", isOwner: true });
+    expect(own.body.surveyId).toMatch(/^[0-9a-f-]{36}$/);
+    const pub = await P.call(new Jar(), "GET", `/api/share/${id}`);
+    expect(pub.status).toBe(200);
+    expect(pub.body).toMatchObject({ targetType: "result", isOwner: false });
+    expect(pub.body.surveyId).toBeUndefined();
+    const r = pub.body.result as Record<string, unknown>;
+    expect(Object.keys(r).sort()).toEqual(
+      ["anchorOverrideTypeId", "axes", "guide", "similarSites", "taxonomyVersion", "type"].sort(),
+    );
+    expect((r.axes as unknown[]).length).toBe(5);
   });
 });

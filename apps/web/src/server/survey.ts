@@ -781,7 +781,34 @@ function typeBrief(id: string) {
 const RESULT_KEYWORDS = 3;
 
 export async function resultView(tx: Tx, id: string, anonId: string | null): Promise<ResultView> {
-  const s = await ownedSession(tx, id, anonId);
+  return viewOfSession(tx, await ownedSession(tx, id, anonId));
+}
+
+/** 결과 공유 공개 보기(06장 ShareView.result = 유형·축·가이드·닮은 사이트, 01장 1.5.2). 소유자 전용 항목 없음. */
+export interface PublicResultView {
+  type: ResultView["type"];
+  anchorOverrideTypeId: string | null;
+  axes: ResultView["axes"];
+  guide: ResultView["guide"];
+  similarSites: ResultView["similarSites"];
+  taxonomyVersion: string;
+}
+export async function publicResultView(tx: Tx, sessionId: string): Promise<PublicResultView> {
+  const s = (await q(tx, "select * from diagnosis_sessions where id = $1", [sessionId])).rows[0] as
+    Session | undefined;
+  if (!s) throw notFound();
+  const v = await viewOfSession(tx, s);
+  return {
+    type: v.type,
+    anchorOverrideTypeId: v.anchorOverrideTypeId,
+    axes: v.axes,
+    guide: v.guide,
+    similarSites: v.similarSites,
+    taxonomyVersion: v.taxonomyVersion,
+  };
+}
+
+async function viewOfSession(tx: Tx, s: Session): Promise<ResultView> {
   const r = (await q(tx, "select * from diagnosis_results where session_id = $1", [s.id]))
     .rows[0] as Obj | undefined;
   if (!r) throw new ApiError("SURVEY_NOT_COMPLETED", "not completed");

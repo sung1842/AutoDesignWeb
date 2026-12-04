@@ -1,8 +1,8 @@
-// M6 E2E S12 /me(01장 1.11, AC-01-59 ②③④): 재검사 배너(7일 표시·닫기 유지·15일 없음),
+// M6 E2E S12 /me·S03 /r(01장 1.11·1.5.2, AC-01-59 ①~⑤): 재검사 배너(7일 표시·닫기 유지·15일 없음),
 // 채택 후속 시트(8일 경과 1회·응답 후 0회·이벤트 1건, 같은 방문 S12 → S09 재표시 0).
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { createDbPort, q } from "../../packages/db/src/index.js";
-import { DB, editableMockup } from "./helpers.js";
+import { api, DB, editableMockup } from "./helpers.js";
 
 const BASE = "http://localhost:3100";
 let ctx: BrowserContext;
@@ -50,6 +50,10 @@ test("AC-01-59 ② 최신 결과 7일 경과: 배너 표시 → [닫기] 후 새
   await expect(page.getByTestId("me-quota")).toBeVisible();
   await expect(page.getByTestId("retest-banner")).toHaveCount(0);
   await page.evaluate(() => window.localStorage.clear());
+  await setResultAge(5);
+  await page.reload();
+  await expect(page.getByTestId("me-quota")).toBeVisible();
+  await expect(page.getByTestId("retest-banner")).toHaveCount(0);
   await setResultAge(15);
   await page.reload();
   await expect(page.getByTestId("me-quota")).toBeVisible();
@@ -90,7 +94,7 @@ test("AC-01-59 ④·③ 채택 8일 경과: S12 시트 1회, 같은 방문 S09�
   );
   expect(ev).toHaveLength(1);
   expect(ev[0]?.props).toMatchObject({ answer: "deployed" });
-  // 남은 두 시안을 닫기로 처리한 뒤 재진입하면 시트 0회
+  // ⑤ 남은 두 시안을 닫기로 처리한 뒤 재진입하면 시트 0회, 닫은 시안의 응답 이벤트 0건
   for (let i = 0; i < 2; i += 1) {
     const p = await ctx.newPage();
     await p.goto("/me");
@@ -102,5 +106,46 @@ test("AC-01-59 ④·③ 채택 8일 경과: S12 시트 1회, 같은 방문 S09�
   await expect(p3.getByTestId("me-quota")).toBeVisible();
   await p3.waitForTimeout(1500);
   await expect(p3.getByTestId("followup-sheet")).toHaveCount(0);
+  const dismissed = await sql(
+    `select id from mockups where job_id = $1 and followup_dismissed_at is not null`,
+    [jobId],
+  );
+  expect(dismissed).toHaveLength(2);
+  for (const m of dismissed)
+    expect(
+      await sql(
+        `select 1 from events where name = 'adoption_followup_answer' and props->>'mockup_id' = $1`,
+        [String(m.id)],
+      ),
+    ).toHaveLength(0);
   void browser;
+});
+
+test("AC-01-59 ① 결과 공유 /r: 소유자에게 result.retestHint가 보이고 공개 보기(다른 브라우저)에는 없다, noindex", async ({
+  browser,
+}) => {
+  const rid = (
+    await sql(
+      `select result_id from projects where id = (select project_id from generation_jobs where id = $1)`,
+      [jobId],
+    )
+  )[0]?.result_id;
+  const res = await api(page, "POST", "/api/share", {
+    targetType: "result",
+    targetId: String(rid),
+  });
+  expect([200, 201], JSON.stringify(res.body)).toContain(res.status);
+  const shareId = String(res.body.shareId);
+  await page.goto(`/r/${shareId}`);
+  await expect(
+    page.getByText("1주 뒤 다시 해 보면 결과가 얼마나 일관된지 알려드려요"),
+  ).toBeVisible();
+  const other = await browser.newContext({ baseURL: BASE });
+  const p = await other.newPage();
+  const resp = await p.goto(`/r/${shareId}`);
+  expect(resp?.headers()["x-robots-tag"]).toContain("noindex");
+  await expect(p.getByTestId("result-public")).toBeVisible();
+  await expect(p.getByText("1주 뒤 다시 해 보면 결과가 얼마나 일관된지 알려드려요")).toHaveCount(0);
+  await expect(p.getByRole("link", { name: "나도 진단하기" })).toBeVisible();
+  await other.close();
 });

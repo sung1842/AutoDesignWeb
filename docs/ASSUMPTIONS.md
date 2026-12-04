@@ -1162,3 +1162,10 @@
 - 선택: ① op에 따로 적지 않고 applyTree가 편집된 헤드라인 텍스트·그 상태 tokenSet·variant text_cols에서 결정론적으로 다시 계산(기본 단계 예산 안 → v1 값, 넘으면 LOWER_STEP 1단, 하향 뒤에도 넘치면 경고 {n}줄 — n = 처음 넘친 뷰포트(1280→375)의 ⌈글자/한 줄⌉). 저장 게이트·미리보기·브라우저가 같은 함수 ② design-spec에 `./headline` 서브패스(순수: TYPE_STEPS·expectedSizeImpl을 type-spec.ts로, 3.8.1 함수를 headline.ts로 옮기고 기존 경로는 재수출) ③ 경고는 입력란 아래 role=status, 저장은 막지 않음 ④ edit-preview.test에서 3유형 × 짧은·24자·아주 긴 제목의 html·경고가 브라우저 = 서버
 - 영향 범위: packages/design-spec/src/{headline.ts,type-spec.ts,tokens.ts,standard.ts,package.json}, apps/web/src/{lib/edit-apply.ts,lib/edit-preview.ts,server/edit.ts,server/edit-options.ts,server/edit-kit.ts,app/edit/[mockupId]/editor.tsx,copy/ko.ts}
 - 되돌리기 비용: 낮음
+
+## ASM-165 · M6 · gap · 2026-12-04T05:45Z
+- 질문: S03 결과 공유 보기 `/r/[shareId]`(ASM-100 ②가 M6로 미룸)와 ShareView.result 부분집합, 결과 공유의 소유자 판정, AC-01-59 ①
+- 근거 탐색: 01장 1.5.2(보기 모드·⑨ retestHint 공개 숨김)·1.12, 06장 6.4.3 ShareView, 08장 8.9.4 noindex
+- 선택: ① getShare 결과 공유에 `result` = publicResultView(유형·override·축·가이드·닮은 사이트·시즌, 평가·surveyId 없음) ② 소유자 = 귀속 계정(share.owner_user_id 또는 세션 user_id) 또는 anon_id 일치(share.owner_anon_id 또는 세션 anon_id) — 이전에는 계정만 봐서 익명 소유자가 공개 보기로 떨어졌다 ③ `/r/[shareId]` 페이지: 소유자면 기존 소유자 보기(Result) 그대로, 아니면 서버 렌더 공개 보기(주 CTA "나도 진단하기" → /?ref=r, 하단 신고 링크 /r/<id>/report는 M7 신고 화면과 함께), metadata robots + next.config X-Robots-Tag ④ 진단 완료 직후 자동 발급·/r 이동(1.5.1)은 M4 e2e 경로(/d/[id]/result, ASM-100 ②)를 바꾸므로 이번 단위에서 하지 않고 M7 이월 목록에 적는다
+- 영향 범위: apps/web/src/{server/share.ts,server/survey.ts,app/r/[shareId]/page.tsx,copy/ko.ts}, apps/web/next.config.mjs, tests/acceptance/m6/{share.test.ts,ui.test.ts}, e2e/m6/me.spec.ts
+- 되돌리기 비용: 낮음

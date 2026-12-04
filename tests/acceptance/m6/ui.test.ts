@@ -77,7 +77,7 @@ describe("M6 화면 E2E(e2e/m6)", () => {
   it("AC-01-43 e2e/m6/share.spec.ts: S11 공유 켜기·S13 공개 보기, 끄면 60초 안 404, 신고 비공개 410", async () => {
     await passAll("e2e/m6/share.spec.ts");
   });
-  it("AC-01-59 e2e/m6/me.spec.ts: 재검사 배너 7일·닫기 유지, 채택 후속 시트 1회·재진입 0", async () => {
+  it("AC-01-59 e2e/m6/me.spec.ts: ① /r 소유자만 재검사 안내 ② 재검사 배너 7일·닫기 유지 ③④⑤ 채택 후속 시트 1회·재진입 0·닫기 이벤트 0", async () => {
     await passAll("e2e/m6/me.spec.ts");
   });
   it("AC-01-54 e2e/m6/compare.spec.ts: 보정 칩(movedAxes ≤ 2)·차이 행(상위 2), v_true 차이 행 0", async () => {

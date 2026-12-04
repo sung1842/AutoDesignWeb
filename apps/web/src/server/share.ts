@@ -16,7 +16,7 @@ import { requireUser } from "./auth";
 import { serverEvent } from "./events";
 import { ApiError, ensureAnon, parsed, type Ctx } from "./http";
 import { QUOTA_DEFAULTS, rateLimit } from "./quota";
-import { currentSeason } from "./survey";
+import { currentSeason, publicResultView } from "./survey";
 
 /** 08장 8.1.6 처리 기한(시간). optout·copyright·trademark = 7일, privacy = 10일, abuse = 24시간. */
 const DUE_HOURS: Record<string, number> = {
@@ -306,7 +306,7 @@ export async function deleteShare(c: Ctx, d: Deps, shareId: string): Promise<voi
 
 /**
  * GET /api/share/:shareId → ShareView. IP당 분당 한도(6.10.1 `view:min:ip`) 초과 429, 없음·비공개(비소유자) 404,
- * 숨김 410 SHARE_HIDDEN. 결과 공유의 공개용 ResultView 부분집합은 /r 화면 단위에서 채운다(ASM-146).
+ * 숨김 410 SHARE_HIDDEN. 결과 공유는 공개용 ResultView 부분집합(publicResultView)을 싣는다(ASM-165).
  */
 export async function getShare(c: Ctx, d: Deps, shareId: string): Promise<Record<string, unknown>> {
   const now = d.now?.() ?? new Date();
@@ -320,18 +320,26 @@ export async function getShare(c: Ctx, d: Deps, shareId: string): Promise<Record
     const s = (
       await q(
         tx,
-        `select s.id, s.target_type, s.mockup_id, s.version_id, s.result_id, s.owner_user_id, s.is_public, s.hidden_at,
-                m.variant, r.session_id
+        `select s.id, s.target_type, s.mockup_id, s.version_id, s.result_id, s.owner_user_id, s.owner_anon_id,
+                s.is_public, s.hidden_at, m.variant, r.session_id, ds.anon_id as session_anon_id,
+                ds.user_id as session_user_id
            from share_links s
            left join mockups m on m.id = s.mockup_id
            left join diagnosis_results r on r.id = s.result_id
+           left join diagnosis_sessions ds on ds.id = r.session_id
           where s.id = $1`,
         [shareId],
       )
     ).rows[0];
     if (!s) throw new ApiError("NOT_FOUND", "no share");
     if (s.hidden_at) throw new ApiError("SHARE_HIDDEN", "share hidden");
-    const isOwner = !!viewer && viewer.id === s.owner_user_id;
+    // 01장 1.5.2 보기 모드: 소유자 = 귀속 계정 로그인 또는 anon_id 일치(결과 공유)
+    const anon = c.anonId ?? null;
+    const isOwner =
+      (!!viewer && (viewer.id === s.owner_user_id || viewer.id === s.session_user_id)) ||
+      (s.target_type === "result" &&
+        anon !== null &&
+        (anon === s.owner_anon_id || anon === s.session_anon_id));
     if (s.is_public !== true && !isOwner) throw new ApiError("NOT_FOUND", "no share");
     if (s.target_type === "mockup")
       return {
@@ -354,6 +362,7 @@ export async function getShare(c: Ctx, d: Deps, shareId: string): Promise<Record
       targetType: "result",
       isOwner,
       ...(isOwner && s.session_id ? { surveyId: String(s.session_id) } : {}),
+      ...(s.session_id ? { result: await publicResultView(tx, String(s.session_id)) } : {}),
     };
   });
 }
