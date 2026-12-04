@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T07:03Z}
+- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T07:08Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -181,7 +181,7 @@
   - [~] 02 운영: [x] a 레이트리밋 6.10.1 전 행(limits.ts, Deps.rateLimits·rateLimitsFor, 매직링크 IP. ratelimit.test 12/17, 남은 5 = me/export·support 라우트 미구현 → 04·05) [x] b 구조화 로그(config/log.ts createLogger·setLogSink·리댁션, web 요청 줄·worker 잡 시작/끝 requestId) [x] c 알림 runAlerts(A1·2·3·5·8·10·11·12, alert_state 중복 방지)·webhookNotify(스모크 A5 1회·30분 뒤 0) [ ] d 플래그 캐시·관리자 변경 감사
   - [~] 03 /admin(ADM-01~13): [x] a TOTP aal2(auth totp.ts·shim mfa_factors·/api/auth/mfa/*)·requireAdmin 404 은닉 [x] b 관리자 API 전 라우트·감사·pii_view(admin.ts, admin.test 8/8) [x] c KPI SQL 함수(0010_kpi.sql)·metrics(kpi.test 5/5) [ ] d /admin 화면·/admin/mfa
   - [ ] 04 개인정보: 계정 삭제(+deleteOwnedRenders U-04·renders_orphan ASM-124), 보관 기간 잡, S12 결과 목록·삭제·탈퇴(AC-01-60), 약관·처리방침·AI 고지·국외 이전 고지
-  - [ ] 05 신고·문의·권리 요청(S13·/r 신고 화면, Turnstile local 드라이버), 결과 공유 자동 발급·/r 이동(ASM-165 ④)
+  - [~] 05 신고·문의·권리 요청: [x] a API(support.ts: 문의·verify 링크·자동 비공개·메일 하루 1통·mine=1 shareStatus, 메일 템플릿 5종, requests.test 8/8) [ ] b 화면(S13·/r 신고, S14 /support) [ ] c 결과 공유 자동 발급·/r 이동(ASM-165 ④)
   - [ ] 06 live provider 어댑터(키 있을 때만, 테스트는 mock)·eval:golden mock/live 예산
   - [ ] 07 배포 산출물(Dockerfile·설정, 빌드는 needs_ci)·gitleaks
   - [ ] 08 verify:m7 → m7-done
@@ -193,6 +193,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 16:08 | M7-05a 익명 창구 API(문의·본인 확인·자동 비공개·opt-out 즉시 제외·mine=1). requests 8/8, m5 abuse 41b 2건은 기존 실패
 - 2026-12-04 16:03 | M7-03b·c 관리자 API(admin.ts)·opt-out 공용 함수(db optout.ts)·KPI 마이그레이션 0010. admin 8/8·kpi 5/5
 - 2026-12-04 15:59 | M7-03a TOTP(RFC 6238, node:crypto)·MFA 라우트·requireAdmin. admin.test 3/8(나머지는 관리자 API). 테스트 support 본문 10자 이상으로 수정
 - 2026-12-04 15:57 | M7-02c 알림 잡 runAlerts(apps/worker/src/jobs/alerts.ts), 크론 등록은 02e
@@ -207,4 +208,3 @@
 - 2026-12-04 15:30 | M7-01f-2 ops.test(AC-00-18·20, 06-07c·29·30·31, 08-56 ①, ASM-173). M7 미매핑 59
 - 2026-12-04 15:29 | M7-01f-1 traceability: m7 테스트 AC 15개 매핑, ratelimit에 AC-06-19 추가. M7 미매핑 66
 - 2026-12-04 15:28 | M7-01e 수용 테스트: 기동 검사·api-parity·오류 카탈로그(contracts.test), requests 메일 식별을 subject 접두로 수정
-- 2026-12-04 15:25 | M7-01d 수용 테스트: eval:golden mock 리포트 스키마·⑥ 지표·AC-06-64 예산 중단(ASM-171)

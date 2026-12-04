@@ -2,7 +2,7 @@
 // POST /api/share: 결과(anon·user 소유, 기본 공개) 또는 시안(user 소유, 기본 비공개·게이트 통과 버전만, 409 VERSION_GATE_NOT_PASSED).
 // POST /api/share/:shareId/report: 신고 접수 202(본문의 "비밀번호"·"OTP" 같은 낱말은 걸러내지 않는다, AC-08-41d).
 // POST /api/rights-requests: 08장 8.1.6 접수 201 {requestId, dueAt}. privacy_request는 본인 확인 대기(awaiting_verification).
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   RightsRequestReqSchema,
   ShareCreateReqSchema,
@@ -16,6 +16,14 @@ import { requireUser } from "./auth";
 import { serverEvent } from "./events";
 import { ApiError, ensureAnon, parsed, type Ctx } from "./http";
 import { QUOTA_DEFAULTS, rateLimit } from "./quota";
+import { ipHmac } from "./limits";
+import {
+  autoHide,
+  excludeOnReceipt,
+  sendMailOnce,
+  shouldAutoHide,
+  turnstileFirst,
+} from "./support";
 import { currentSeason, publicResultView } from "./survey";
 
 /** 08장 8.1.6 처리 기한(시간). optout·copyright·trademark = 7일, privacy = 10일, abuse = 24시간. */
@@ -30,19 +38,10 @@ const DUE_HOURS: Record<string, number> = {
 const VERIFY_TTL_H = 24;
 
 const nowOf = (d: Deps): Date => d.now?.() ?? new Date();
-/** 08장 IP 보관: 원문 대신 HMAC(IP_HMAC_KEY). */
-function ipHmac(c: Ctx): string {
-  const ip =
-    c.req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    c.req.headers.get("x-real-ip") ||
-    "0.0.0.0";
-  return createHmac("sha256", process.env.IP_HMAC_KEY ?? "")
-    .update(ip)
-    .digest("hex");
-}
 /** TURNSTILE_DRIVER=local은 비어 있지 않은 토큰을 통과시킨다(6.13.1). */
 function turnstile(token: string): void {
-  if (!token.trim()) throw new ApiError("TURNSTILE_FAILED", "turnstile");
+  if (!token.trim() || token.trim() === "local-fail")
+    throw new ApiError("TURNSTILE_FAILED", "turnstile");
 }
 const newShareId = (): string => randomBytes(16).toString("base64url");
 const urlOf = (d: Deps, t: string, id: string): string =>
@@ -149,16 +148,20 @@ export async function createShare(
 }
 
 export async function reportShare(c: Ctx, d: Deps, shareId: string, body: unknown): Promise<void> {
+  turnstileFirst(body);
   const b = parsed(ShareReportReqSchema.safeParse(body));
   turnstile(b.turnstileToken);
   if (!/^[A-Za-z0-9_-]{22}$/.test(shareId)) throw new ApiError("NOT_FOUND", "no share");
   const reporter = ensureAnon(c);
   const user = c.session ? await requireUser(c, d).catch(() => null) : null;
-  await d.db.withService(async (tx) => {
+  const ip = ipHmac(c);
+  const now = nowOf(d);
+  const out = await d.db.withService(async (tx) => {
     const s = (
       await q(
         tx,
-        "select id, target_type, version_id, owner_user_id from share_links where id = $1",
+        `select s.id, s.target_type, s.version_id, s.owner_user_id, v.render_hash
+           from share_links s left join mockup_versions v on v.id = s.version_id where s.id = $1`,
         [shareId],
       )
     ).rows[0];
@@ -166,27 +169,45 @@ export async function reportShare(c: Ctx, d: Deps, shareId: string, body: unknow
     const ownerHash = s.owner_user_id
       ? createHash("sha256").update(String(s.owner_user_id)).digest("hex")
       : null;
-    await q(
+    // 사칭·피싱: 공유 버전의 렌더 객체 경로를 증거로 남긴다(ASM-174 ⑥, U-04)
+    let objectPaths: string[] = [];
+    if (
+      (b.reason === "impersonation" || b.reason === "phishing") &&
+      s.render_hash &&
+      s.owner_user_id &&
+      d.storage
+    ) {
+      const prefix = `${String(s.owner_user_id)}/${String(s.render_hash)}/`;
+      objectPaths = (await d.storage.list("renders", prefix).catch(() => [])).map((p) =>
+        p.startsWith(prefix) ? `renders/${p}` : `renders/${prefix}${p}`,
+      );
+    }
+    const r = await q(
       tx,
-      `insert into reports (share_id, evidence, reason, details, reporter_anon_id, reporter_user_id, reporter_email, ip_hmac)
-       values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      `insert into reports (share_id, evidence, reason, details, reporter_anon_id, reporter_user_id, reporter_email, ip_hmac, created_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
       [
         shareId,
         JSON.stringify({
           targetType: s.target_type,
           versionId: s.version_id ?? null,
           ownerHash,
-          objectPaths: [],
+          objectPaths,
         }),
         b.reason,
         b.details ?? null,
         reporter,
         user?.id ?? null,
         b.email ?? null,
-        ipHmac(c),
+        ip,
+        now.toISOString(),
       ],
     );
+    const hide = await shouldAutoHide(tx, shareId, b.reason, ip, now);
+    return { reportId: String(r.rows[0]?.id), hide };
   });
+  if (out.hide) await autoHide(d, shareId);
+  if (b.email) await sendMailOnce(d, "report_received", b.email, { reportId: out.reportId });
 }
 
 export async function createRightsRequest(
@@ -194,15 +215,21 @@ export async function createRightsRequest(
   d: Deps,
   body: unknown,
 ): Promise<{ requestId: string; dueAt: string }> {
+  turnstileFirst(body);
   const b = parsed(RightsRequestReqSchema.safeParse(body));
   turnstile(b.turnstileToken);
   const now = nowOf(d);
   const due = new Date(now.getTime() + (DUE_HOURS[b.type] ?? 24) * 3600_000);
   const privacy = b.type === "privacy_request";
-  // 본인 확인 토큰은 해시만 저장(원문은 메일로만, M7 메일 배선)
-  const token = privacy ? randomBytes(32).toString("base64url") : null;
-  const r = await d.db.withService((tx) =>
-    q(
+  const email = b.requesterEmail.trim().toLowerCase();
+  const out = await d.db.withService(async (tx) => {
+    // T-16: 계정 이메일과 일치할 때만 토큰·메일. 응답 모양은 같다(계정 존재 은닉)
+    const match = privacy
+      ? (await q(tx, "select 1 from auth.users where lower(email) = $1 limit 1", [email]))
+          .rowCount > 0
+      : false;
+    const token = match ? randomBytes(32).toString("base64url") : null;
+    const r = await q(
       tx,
       `insert into rights_requests (type, domain, target_url, requester_email, requester_role, details, status,
          verify_token_hash, verify_expires_at, received_at, due_at)
@@ -211,7 +238,7 @@ export async function createRightsRequest(
         b.type,
         b.domain ?? null,
         b.targetUrl ?? null,
-        b.requesterEmail,
+        email,
         b.requesterRole,
         b.details,
         privacy ? "awaiting_verification" : "received",
@@ -220,9 +247,23 @@ export async function createRightsRequest(
         now.toISOString(),
         due.toISOString(),
       ],
-    ),
-  );
-  return { requestId: String(r.rows[0]?.id), dueAt: due.toISOString() };
+    );
+    const requestId = String(r.rows[0]?.id);
+    // 9.4.9 ⑤: opt-out 접수 즉시 다음 요청부터 노출 제외
+    if (b.type === "optout_domain" && b.domain) await excludeOnReceipt(tx, b.domain, requestId);
+    return { requestId, token };
+  });
+  if (out.token)
+    await sendMailOnce(d, "privacy_verify", email, {
+      verifyUrl: `${d.webOrigin}/api/rights-requests/${out.requestId}/verify?token=${out.token}`,
+      expiresAt: new Date(now.getTime() + VERIFY_TTL_H * 3600_000).toISOString(),
+    });
+  else if (!privacy)
+    await sendMailOnce(d, "rights_received", email, {
+      requestId: out.requestId,
+      dueAt: due.toISOString(),
+    });
+  return { requestId: out.requestId, dueAt: due.toISOString() };
 }
 
 const SHARE_ID = /^[A-Za-z0-9_-]{22}$/;

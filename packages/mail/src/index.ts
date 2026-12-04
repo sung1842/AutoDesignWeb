@@ -10,6 +10,11 @@ export const PACKAGE_NAME = "@tastefit/mail";
 /** 6.4.x 메일 템플릿 표의 id → 변수. */
 export interface MailVars {
   magic_link: { link: string };
+  support_received: { ticketId: string; dueBy: string };
+  report_received: { reportId: string };
+  rights_received: { requestId: string; dueAt: string };
+  privacy_verify: { verifyUrl: string; expiresAt: string };
+  share_hidden_notice: { shareKind: string; myPageUrl: string };
 }
 export type MailTemplate = keyof MailVars;
 

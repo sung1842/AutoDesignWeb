@@ -15,6 +15,7 @@ import {
   UndoReqSchema,
 } from "@tastefit/api-contract";
 import type { AuthPort } from "@tastefit/auth";
+import type { MailPort } from "@tastefit/mail";
 import type { DbPort } from "@tastefit/db";
 import { PUBLIC_BUCKETS, verifyFsSignature, type StoragePort } from "@tastefit/storage";
 import { callback, me, mfaEnroll, mfaVerify, saveConsents } from "./auth";
@@ -27,6 +28,7 @@ import { createProject, deleteProject, getProject, listProjects } from "./projec
 import { clientEvents } from "./events";
 import { applyRateLimits, rateLimitsFor } from "./limits";
 import { adminDispatch } from "./admin";
+import { createSupport, myResults, verifyRightsRequest } from "./support";
 import { createLogger } from "@tastefit/config";
 
 const LOG = createLogger("web");
@@ -76,6 +78,15 @@ export interface Deps {
   storageSecret?: string;
   /** 6.10.1 M7 추가 행 적용 여부(ASM-167). 운영 조립 = rateLimitsFor(APP_ENV). */
   rateLimits?: boolean;
+  /** MailPort(6.13.1). 없으면 local 드라이버(dev_mail_outbox). */
+  mail?: MailPort;
+  /** 운영 알림(6.12.4·AC-00-21, ASM-170 ④). 없으면 ALERT_WEBHOOK_URL로 보내거나 생략. */
+  notify?: (e: {
+    rule: string;
+    severity: string;
+    message: string;
+    [k: string]: unknown;
+  }) => Promise<void>;
 }
 export { rateLimitsFor };
 /** 6.7 공개 정적 데이터 캐시(1년 immutable). */
@@ -218,6 +229,24 @@ const R: [string, RegExp, Route][] = [
     async (c, d, m) => {
       await reportShare(c, d, m[1] ?? "", await readJson(c));
       return accepted(c);
+    },
+  ],
+  [
+    "POST",
+    /^\/api\/support$/,
+    async (c, d) => json(c, 201, await createSupport(c, d, await readJson(c))),
+  ],
+  [
+    "GET",
+    /^\/api\/rights-requests\/([^/]+)\/verify$/,
+    (c, d, m) => verifyRightsRequest(c, d, m[1] ?? ""),
+  ],
+  [
+    "GET",
+    /^\/api\/surveys$/,
+    async (c, d) => {
+      if (c.url.searchParams.get("mine") !== "1") throw new ApiError("NOT_FOUND", "no route");
+      return json(c, 200, await myResults(c, d));
     },
   ],
   [
