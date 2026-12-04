@@ -1169,3 +1169,17 @@
 - 선택: ① getShare 결과 공유에 `result` = publicResultView(유형·override·축·가이드·닮은 사이트·시즌, 평가·surveyId 없음) ② 소유자 = 귀속 계정(share.owner_user_id 또는 세션 user_id) 또는 anon_id 일치(share.owner_anon_id 또는 세션 anon_id) — 이전에는 계정만 봐서 익명 소유자가 공개 보기로 떨어졌다 ③ `/r/[shareId]` 페이지: 소유자면 기존 소유자 보기(Result) 그대로, 아니면 서버 렌더 공개 보기(주 CTA "나도 진단하기" → /?ref=r, 하단 신고 링크 /r/<id>/report는 M7 신고 화면과 함께), metadata robots + next.config X-Robots-Tag ④ 진단 완료 직후 자동 발급·/r 이동(1.5.1)은 M4 e2e 경로(/d/[id]/result, ASM-100 ②)를 바꾸므로 이번 단위에서 하지 않고 M7 이월 목록에 적는다
 - 영향 범위: apps/web/src/{server/share.ts,server/survey.ts,app/r/[shareId]/page.tsx,copy/ko.ts}, apps/web/next.config.mjs, tests/acceptance/m6/{share.test.ts,ui.test.ts}, e2e/m6/me.spec.ts
 - 되돌리기 비용: 낮음
+
+## ASM-166 · M7 · gap+conflict · 2026-12-04T06:50Z
+- 질문: native aal2 승격 경로(API 표에 MFA 라우트 없음), otplib(허용 목록 밖), aal1 관리자 화면 처리(06장 6.11.2 "/admin/mfa로 보낸다" ↔ 09장 9.4.9 ② "aal1 관리자 /admin → 404")
+- 근거 탐색: 06장 6.5.4·6.11.2·6.13.1 AuthPort(enrollTotp·verifyTotp), 00장 AC-00-19, 09장 9.4.9 ②, docs/dependency-allowlist.md
+- 선택: ① `POST /api/auth/mfa/enroll`(세션 필요, 관리자 후보 = role admin ∧ 요청 시점 ADMIN_EMAILS일 때만, 아니면 404) → 200 {secret(base32 ≥16자), otpauthUri}. 미검증 요소는 덮어쓰고, 검증된 요소가 있으면 404(재등록은 사람 운영 절차) ② `POST /api/auth/mfa/verify` {code} → 204 + aal2 세션 쿠키(새 sid), 틀린 코드·2스텝 이상 지난 코드·이미 쓴 스텝 재사용 → 400 VALIDATION_FAILED(새 오류 코드 없음). 후보가 아니면 404 ③ TOTP = RFC 6238 SHA-1·30초·6자리·±1 스텝, node:crypto로 구현(otplib는 허용 목록 밖이라 쓰지 않음), 시계는 Deps.now ④ 화면: 우선순위상 06장이 09장을 이기므로 관리자 후보의 aal1은 /admin/* → /admin/mfa, 후보가 아니면(익명·일반·ADMIN_EMAILS에서 빠짐) /admin/*·/admin/mfa 모두 404. API는 aal1이어도 404 ⑤ 관리자 API 404 본문은 일반 NOT_FOUND와 같다(admin·mfa·aal 단어 없음)
+- 영향 범위: packages/auth, apps/web/src/server/{auth,api,admin}.ts, apps/web/src/app/admin/**, tests/acceptance/m7/admin.test.ts, e2e/m7/admin.spec.ts
+- 되돌리기 비용: 중간
+
+## ASM-167 · M7 · gap+conflict · 2026-12-04T06:50Z
+- 질문: 6.10.1 레이트리밋 행을 M7에서 모두 켜면 잠긴 M4~M6 테스트(한 IP·한 익명에서 진단 20회/일·임시본 10회/시간 이상)가 깨진다. 무엇을 언제 세는가, 매직링크(서버 액션)는 IP를 어디서 받는가
+- 근거 탐색: 06장 6.10.1 표·6.4.1, 07장 TC-E-07, 09장 9.4.9 ①, tests/acceptance/m5/brief.test.ts(같은 익명 임시본 10회 초과)
+- 선택: ① `Deps.rateLimits?: boolean` — true일 때 M7 추가 행(생성 IP·진단 세션·응답·임시본·내려받기·프로젝트·버전·내보내기·공유·신고/문의/권리 요청·이벤트·매직링크)을 적용. 기존 2행(생성 계정 gen:min:u, 공유 조회 view:min:ip)은 지금처럼 항상 적용 ② 운영 조립(next.ts)은 `rateLimitsFor(APP_ENV)` = APP_ENV가 local이 아니면 true(production·staging·preview·test·미설정 모두 true). local 스택(dev·e2e, 단일 IP)만 false ③ 사용자·익명 키는 인증·익명 확인 직후, 소유·본문 검증 전에 센다(404·400도 1회. 열거 방지) ④ 신고·문의·권리 요청 세 창구는 rep:hour:a·rep:day:ip 키를 함께 쓴다 ⑤ 이벤트 120개/분은 이벤트 개수로 센다(1건 배치 120회 = 120개) ⑥ `requestMagicLink(d, input, {ip}?)` 셋째 인자로 클라이언트 IP(서버 액션은 headers()의 x-forwarded-for 첫 값), 없으면 0.0.0.0 ⑦ 429 본문 retryAfterS = Retry-After 헤더(정수 1..창 길이)
+- 영향 범위: apps/web/src/server/{api,quota,auth,survey,brief,projects,editor,exports,share,events,next}.ts, apps/web/src/app/login/actions.ts, tests/acceptance/m7/ratelimit.test.ts
+- 되돌리기 비용: 낮음
