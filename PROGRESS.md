@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T07:55Z}
+- lock: {owner: 2026-12-04T06:08Z, since: 2026-12-04T08:25Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -177,7 +177,7 @@
     - 하위 단위: [x] g1 토큰 키트(buildTokenKit·kitTokens, 8유형 허용 조합 병합=deriveTokens, ~70KB, ASM-159) [x] g2 EditKit(서버) + edit-apply 이동: [x] lib/edit-apply.ts(applyTree·textNodeOf·textsOf, import 0, server/edit.ts 재수출) [x] 편집기 뷰에 키트 싣기(EditorView.kit) [x] g3 renderer ./browser + clientPreview(서버 html 바이트 동일, 서체 해시 밖·키트 밖은 서버, 확인 1.5s 디바운스, ASM-160) (메모: compile.ts는 브라우저 안전, DataLike = blocks·textRoles·pairingsFull·fonts·images → 키트에 싣기. editCsp는 fs 있는 m2.ts에 있어 compile 쪽으로 옮기고 재수출. 서체 후보별 서브셋 파일은 키트 생성 때 ensureFonts로 미리 만든다(섹션 순서·스타일 조작은 글자 집합 불변 → 파일명 동일). 조화 점수·G-01/09/10/13 위반 배너는 1차로 표시 뒤 디바운스 서버 확인 — AC-06-42 측정 구간에 요청이 끼지 않게 디바운스 ≥ 1s, 1.8.5 evaluateTokens 브라우저 이전은 별도 단위) [x] g4 AC-06-42·AC-01-36 e2e 녹색(edit.spec 7/7, 원본=원본과 비교 문서 ASM-161)
   - [ ] 06 verify:m6 → m6-done
 - M7 계획(9.4.9, AC: 00-04·06·13·18~23, 01-49·60, 04-36·39, 05-01·05~09·11·12a·13·16~18, 06-07c·14·19·29~31·33~36·43·44·49·53·54·57·58·64·66, 07-03·09·15·26, 08-01~10·29~37·43·43b·46~48·55~59. M6은 BLK-035(자체 잠금) 사람 대기, 9.5.3 독립 작업):
-  - [ ] 01 M7 수용 테스트(tests/acceptance/m7·e2e/m7, AD-031): [x] a 레이트리밋 429+Retry-After·어드민 404 은닉(aal1 포함, ASM-166·167, ratelimit·admin.test, e2e/m7/admin) [x] b [x] 계정 삭제 연쇄(account-delete.test, ASM-169) [x] 보관 기간 잡 가짜 시계 89/91일(retention.test, ASM-168) [ ] c opt-out 즉시 제외·권리 요청 본인 확인·신고 Turnstile(T-09·T-16) [ ] d eval:golden mock mixed 32케이스 리포트 스키마·지표 [ ] e 기동 검사(live 키 없음 1·production mock 거부)·api-parity·오류 코드 카탈로그 [ ] f 남은 AC 매핑(qa:trace ≤M7 누락 0) [ ] g test(acc) 단일 커밋·자체 잠금(BLK-035 해소 방식 따름)
+  - [ ] 01 M7 수용 테스트(tests/acceptance/m7·e2e/m7, AD-031): [x] a 레이트리밋 429+Retry-After·어드민 404 은닉(aal1 포함, ASM-166·167, ratelimit·admin.test, e2e/m7/admin) [x] b [x] 계정 삭제 연쇄(account-delete.test, ASM-169) [x] 보관 기간 잡 가짜 시계 89/91일(retention.test, ASM-168) [x] c opt-out 즉시 제외·권리 요청 본인 확인·신고 Turnstile(T-09·T-16)(requests.test, ASM-170) [ ] d eval:golden mock mixed 32케이스 리포트 스키마·지표 [ ] e 기동 검사(live 키 없음 1·production mock 거부)·api-parity·오류 코드 카탈로그 [ ] f 남은 AC 매핑(qa:trace ≤M7 누락 0) [ ] g test(acc) 단일 커밋·자체 잠금(BLK-035 해소 방식 따름)
   - [ ] 02 운영: 구조화 로그·지표·알림 웹훅, 레이트리밋 06장 수치 전 라우트
   - [ ] 03 /admin(ADM-01~13): 레퍼런스 승인·반려, opt-out 큐 7일, 잡 조회, 킬 스위치, KPI SQL 뷰(00장 §8.5)
   - [ ] 04 개인정보: 계정 삭제(+deleteOwnedRenders U-04·renders_orphan ASM-124), 보관 기간 잡, S12 결과 목록·삭제·탈퇴(AC-01-60), 약관·처리방침·AI 고지·국외 이전 고지
@@ -193,6 +193,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 17:20 | M7-01c 수용 테스트: AC-06-66 ①~④·AC-00-21~23·opt-out 즉시 제외(requests.test, m7 helpers, ASM-170)
 - 2026-12-04 16:50 | M7-01b 계정 삭제 수용 테스트(DELETE /api/me·⑤~⑦·③ 실패 주입·증거 이동·재가입 정지, ASM-169)
 - 2026-12-04 16:25 | M7-01b 보관 잡 수용 테스트(+8/31/89/91/366d, 실패 규칙 주입, retention:sweep, ASM-168)
 - 2026-12-04 15:55 | M7-01a 수용 테스트: m7 ratelimit(6.10.1 전 행)·admin(AC-00-19·06-57, TOTP aal2)·e2e admin(ASM-166·167)
@@ -207,5 +208,3 @@
 - 2026-12-04 12:45 | M6-05g3 renderer ./browser·clientPreview(서버와 html 동일 4/4)·편집기 브라우저 컴파일, ASM-160
 - 2026-12-04 12:12 | M6-05g2b loadEditor가 EditorView.kit(buildTokenKit) 반환, verify:fast pass_blocked
 - 2026-12-04 11:23 | 세션 종료·잠금 해제. 다음: 05g2b 편집기 뷰에 키트 → 05g3 브라우저 컴파일 → 05g4 AC-06-42 e2e → 02d2·05d → 01e 잠금 → verify:m6
-- 2026-12-04 11:22 | M6-05g2a applyTree를 lib/edit-apply.ts(클라이언트 안전)로 이동, 단위·editor.test 녹색
-- 2026-12-04 11:20 | M6-05g1 토큰 키트(서버 조각 표·브라우저 병합=deriveTokens 8유형 전 조합), ASM-159
