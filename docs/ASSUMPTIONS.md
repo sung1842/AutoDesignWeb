@@ -1183,3 +1183,10 @@
 - 선택: ① `Deps.rateLimits?: boolean` — true일 때 M7 추가 행(생성 IP·진단 세션·응답·임시본·내려받기·프로젝트·버전·내보내기·공유·신고/문의/권리 요청·이벤트·매직링크)을 적용. 기존 2행(생성 계정 gen:min:u, 공유 조회 view:min:ip)은 지금처럼 항상 적용 ② 운영 조립(next.ts)은 `rateLimitsFor(APP_ENV)` = APP_ENV가 local이 아니면 true(production·staging·preview·test·미설정 모두 true). local 스택(dev·e2e, 단일 IP)만 false ③ 사용자·익명 키는 인증·익명 확인 직후, 소유·본문 검증 전에 센다(404·400도 1회. 열거 방지) ④ 신고·문의·권리 요청 세 창구는 rep:hour:a·rep:day:ip 키를 함께 쓴다 ⑤ 이벤트 120개/분은 이벤트 개수로 센다(1건 배치 120회 = 120개) ⑥ `requestMagicLink(d, input, {ip}?)` 셋째 인자로 클라이언트 IP(서버 액션은 headers()의 x-forwarded-for 첫 값), 없으면 0.0.0.0 ⑦ 429 본문 retryAfterS = Retry-After 헤더(정수 1..창 길이)
 - 영향 범위: apps/web/src/server/{api,quota,auth,survey,brief,projects,editor,exports,share,events,next}.ts, apps/web/src/app/login/actions.ts, tests/acceptance/m7/ratelimit.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-168 · M7 · gap · 2026-12-04T07:20Z
+- 질문: 보관 잡의 함수 계약(반환·규칙 주입·저장소 주입), 08장 8.7.7 표 중 06장 예시에 ID가 없는 행의 규칙 ID, CLI 명령
+- 근거 탐색: 06장 6.6 보관 실행·AC-06-43·54, 6.2.5 retention 큐, 08장 8.7.7·AC-08-09·33, 기존 apps/worker/src/jobs/retention.ts(M5 brief_drafts만)
+- 선택: ① `runRetention(db, {now?, storage?, rules?}) → {results: {rule, deleted, error?}[], failed: string[]}`. 규칙 실패는 throw하지 않고 failed에 담는다. 규칙마다 `admin_audit_logs(action='retention_sweep', target_type='retention', after={rule, deleted, error?})` 1행 ② `RETENTION_RULES`는 `apps/worker/src/retention/rules.ts`(06장 경로), 실행은 배열 순서(후보 삭제 → renders_orphan 순) ③ storage가 없으면 bucket 규칙은 error('storage 없음')로 failed에 든다(M5 호출 호환) ④ 06장 예시에 없는 8.7.7 행 ID: `llm_payloads_30d`(llm-payloads 객체, llm_calls.created_at), `exports_7d`(exports 버킷 객체, exports.created_at), `events_1y`(1년 지난 이벤트를 일 단위 집계 뒤 원본 삭제), `rights_closed_1y`·`reports_handled_1y`·`support_closed_1y`(P13), `account_inactive_1y`(D-0804 안내 메일 후 삭제, 메일·잡 연결은 M7-04) ⑤ `pnpm retention:sweep`(루트 스크립트): env DB·RETENTION_NOW(APP_ENV=local에서만, production 거부)·fs 저장소 기본 루트로 1회 실행, failed가 있으면 종료 코드 1
+- 영향 범위: apps/worker/src/{jobs/retention.ts,retention/rules.ts}, package.json scripts, tests/acceptance/m7/retention.test.ts
+- 되돌리기 비용: 낮음
