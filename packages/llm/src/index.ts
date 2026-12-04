@@ -63,3 +63,4 @@ export {
   type MockUsage,
   type Sleep,
 } from "./mock.js";
+export { emitPayload, setPayloadSink, type PayloadSink } from "./payload-sink.js";

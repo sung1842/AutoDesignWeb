@@ -73,6 +73,9 @@ importers:
       '@tastefit/diagnosis':
         specifier: workspace:^
         version: link:../../packages/diagnosis
+      '@tastefit/exporter':
+        specifier: workspace:^
+        version: link:../../packages/exporter
       '@tastefit/linter':
         specifier: workspace:^
         version: link:../../packages/linter

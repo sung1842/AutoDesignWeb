@@ -1,5 +1,6 @@
 // 09장 9.6.2 MockProvider: 역할별 결정적 응답 + 장애 주입(ASM-107 ①②⑥⑦). 공급자 계층만(스키마 검증·재시도·예산은 callLlm).
 // 미구현(M5-06): mixed 4번(BLK-028). 효과표(mock-variant-effects.json, ASM-134)는 mixed 2·axis_gaps 수리에 쓴다. 해당 경로는 오류로 드러낸다. low_score = CF-12 변형(ASM-130).
+import { emitPayload } from "./payload-sink.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -596,6 +597,7 @@ export function createMockProvider(
       };
     },
     async complete(c) {
+      emitPayload({ role: c.role, callKind: c.callKind, input: c.input });
       // low_score는 재호출(수리·다양성)에도 미달이 유지돼야 한다(07 TC-R-14 "재생성 1회 → 여전히 미달", ASM-130)
       const on =
         scenarioApplies(scenario, c) ||

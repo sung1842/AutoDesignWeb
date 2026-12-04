@@ -60,6 +60,9 @@
     },
     {
       "path": "../../packages/taxonomy"
+    },
+    {
+      "path": "../../packages/exporter"
     }
   ]
 }

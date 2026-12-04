@@ -3,6 +3,7 @@
 //   replay : fixtures/llm/<role>/<requestHash>.json 반환, 없으면 E_REPLAY_MISS(실호출로 대체하지 않음).
 //            SHA-256(정규화 JSON output) ≠ outputSha256이면 E_REPLAY_TAMPERED(수동 편집 탐지).
 //   record·live : 실제 provider 호출. MVP 구현 전이며 키 없는 환경에서는 E_LIVE_DISABLED.
+import { emitPayload } from "./payload-sink.js";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -101,6 +102,7 @@ export function createGateway(
   return {
     mode,
     invoke(req: LlmRequest): Promise<LlmResponse> {
+      emitPayload({ role: req.role, input: req.input });
       try {
         const role = asRole(req.role);
         const pv = promptVersionId(role, req.promptVersion);

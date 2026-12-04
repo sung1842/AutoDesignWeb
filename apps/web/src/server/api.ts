@@ -28,7 +28,7 @@ import { createProject, deleteProject, getProject, listProjects } from "./projec
 import { clientEvents } from "./events";
 import { applyRateLimits, rateLimitsFor } from "./limits";
 import { adminDispatch } from "./admin";
-import { deleteMe } from "./me";
+import { deleteMe, exportMe } from "./me";
 import { createSupport, myResults, verifyRightsRequest } from "./support";
 import { createLogger } from "@tastefit/config";
 
@@ -198,6 +198,7 @@ const R: [string, RegExp, Route][] = [
     async (c, d, m) => json(c, 200, await getExport(c, d, m[1] ?? "")),
   ],
   ["GET", /^\/api\/me$/, async (c, d) => json(c, 200, await me(c, d))],
+  ["GET", /^\/api\/me\/export$/, (c, d) => exportMe(c, d)],
   [
     "DELETE",
     /^\/api\/me$/,
