@@ -1141,3 +1141,10 @@
 - 선택: 원본 = [원본과 비교]를 누르는 동안 측정 iframe 문서(v1). 판정(처음 상태로 → v1과 같음, 되돌리기 → 다름)·횟수·p95 상한은 그대로. 자체 잠금(01e) 전 수정
 - 영향 범위: e2e/m6/edit.spec.ts
 - 되돌리기 비용: 낮음
+
+## ASM-162 · M6 · gap · 2026-12-04T05:05Z
+- 질문: styleguide.html "사용 컴포넌트 variant×state 샘플"(04장 4.16.1 S-35)의 범위·표현 — 외부 참조 0·style 속성 0·axe 0을 지키면서 그 버전 토큰으로 그리려면
+- 근거 탐색: 04장 4.16.1·E-14, 03장 3.5(components.json state), renderer gallery(AC-03-15 갤러리)
+- 선택: ① 범위 = 상태가 있는 원자 컴포넌트 C01~C07 중 시안 html에 클래스로 쓰인 것, variant도 쓰인 것만(Button은 tf-button--<v>) × components.json state 전부 ② 렌더러 `renderUsedComponents`가 그 버전 명세로 갤러리 문서를 컴파일(서체 파일 제외, local() 대체 서체만) ③ styleguide는 그 문서를 `<iframe sandbox="" srcdoc>`로 싣고 케이스 목록(data-case)을 붙인다 ④ exports.test E-14에 버튼 variant별 5상태·절 존재 단언 추가(자체 잠금 전)
+- 영향 범위: packages/renderer/src/m2.ts, packages/exporter/src/styleguide.ts, apps/worker/src/jobs/export.ts, tests/acceptance/m6/exports.test.ts
+- 되돌리기 비용: 낮음

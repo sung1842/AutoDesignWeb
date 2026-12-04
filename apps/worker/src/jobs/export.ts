@@ -24,7 +24,7 @@ import {
   colorHex,
   styleguideHtml,
 } from "@tastefit/exporter";
-import { compilePage } from "@tastefit/renderer";
+import { compilePage, renderUsedComponents } from "@tastefit/renderer";
 import type { StoragePort } from "@tastefit/storage";
 import { facesOf } from "../render/harness.js";
 import { workerEvent } from "../events.js";
@@ -309,13 +309,14 @@ export async function runExportJob(
         tokens: tokenFiles["tokens/tokens.css"] ?? "",
         theme: tokenFiles["tokens/theme.css"] ?? "",
       },
-      styleguideHtml: styleguideHtml(
-        styleguideInput(spec, D, {
+      styleguideHtml: styleguideHtml({
+        ...styleguideInput(spec, D, {
           brand: brandName,
           presetId,
           versionNo,
         }),
-      ),
+        components: renderUsedComponents(spec, D, html),
+      }),
     });
     if (!r.ok) return await fail(r.code, r.problems);
 

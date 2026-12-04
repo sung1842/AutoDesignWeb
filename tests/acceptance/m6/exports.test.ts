@@ -212,6 +212,12 @@ describe("M6 내보내기(4.16, 8.4.4)", () => {
       expect(sg.match(/data-contrast="\d+(\.\d+)?"/g)?.length ?? 0, f).toBeGreaterThan(0);
       expect(sg.match(/(src|href)\s*=\s*["']?(https?:)?\/\//gi) ?? [], f).toEqual([]);
       expect(sg, f).not.toMatch(/\sstyle="/);
+      // S-35 사용 컴포넌트 variant×state 샘플(ASM-162): 시안에 쓰인 버튼 variant마다 상태 5개
+      const html = z?.get(f === "html_zip" ? "html/index.html" : "")?.toString("utf8") ?? "";
+      for (const v of ["primary", "secondary", "ghost"])
+        if (f === "html_zip" && html.includes(`tf-button--${v}`))
+          expect(sg.match(new RegExp(`data-case="C01\\.${v}\\.`, "g"))?.length ?? 0, v).toBe(5);
+      expect(sg, f).toMatch(/<section id="components">[\s\S]*<iframe title="[^"]+" sandbox=""/);
     }
   });
 

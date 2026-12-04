@@ -1,7 +1,7 @@
 // styleguide.html(04장 4.16.1 T-32·S-35, E-14): 그 버전 tokens·l2만으로 만든다(LLM 미사용, 외부 참조 0, style 속성 0).
 // 색 역할 칩 + HEX/OKLCH, 시안 전경/배경 쌍 대비값(G-02 계산값, 소수 1자리 내림), 타입 스케일, spacing·radius·depth,
 // 시그니처 1개 + 규칙 1줄, 유형·변형·시즌. 팔레트 HEX·페어링 ID·radius 계열은 같은 버전 tokens.json과 일치해야 한다(E-14).
-// 컴포넌트 variant×state 샘플은 M6-02d2(렌더러 갤러리 연동).
+// 사용 컴포넌트 variant×state 샘플은 렌더러 갤러리 문서(renderUsedComponents)를 sandbox iframe srcdoc으로 싣는다(M6-02d2, ASM-162).
 
 type Node = Record<string, unknown>;
 const isObj = (x: unknown): x is Node => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -72,6 +72,8 @@ export interface StyleguideInput {
   signature: { id: string; name: string; rule: string } | null;
   /** 앵커 프리셋 값(참고 행, "유형 기본값"). */
   typeDefault?: { pairingId: string; paletteId: string; radiusFamily: string } | null;
+  /** 시안에 쓰인 컴포넌트 variant×state 샘플 문서(렌더러 갤러리, 그 버전 토큰). 없으면 절 생략. */
+  components?: { html: string; cases: string[] } | null;
 }
 
 export function styleguideHtml(inp: StyleguideInput): string {
@@ -173,6 +175,15 @@ export function styleguideHtml(inp: StyleguideInput): string {
       ["토큰", "값"],
       pick("shadow.").map((l) => row([esc(l.path), esc(show(l.value))])),
     ),
+    inp.components
+      ? `<section id="components"><h2>사용 컴포넌트</h2><ul>${inp.components.cases
+          .map((c) => `<li data-case="${esc(c)}">${esc(c)}</li>`)
+          .join(
+            "",
+          )}</ul><iframe title="사용 컴포넌트 variant×state 샘플" sandbox="" width="1024" height="900" srcdoc="${esc(
+          inp.components.html,
+        )}"></iframe></section>`
+      : "",
     inp.signature
       ? `<section id="signature"><h2>시그니처</h2><p data-signature="${esc(inp.signature.id)}">${esc(
           inp.signature.name,

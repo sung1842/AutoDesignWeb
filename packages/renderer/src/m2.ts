@@ -77,6 +77,48 @@ export function renderComponentGallery(
     opts.copy,
   );
 }
+/** 실제 쓰인 컴포넌트·variant 판정 규칙(페이지 html의 클래스, 갤러리 caseHtml과 같은 이름). 상태가 있는 원자 컴포넌트만. */
+const USED: Record<string, (html: string, v: string) => boolean> = {
+  Button: (h, v) => h.includes(`tf-button--${v}`),
+  TextLink: (h, v) =>
+    v === "standalone"
+      ? h.includes("tf-text-link--standalone")
+      : /class="[^"]*\btf-text-link(?!--)\b/.test(h),
+  Tag: (h, v) => h.includes(`tf-tag--${v}`),
+  Input: (h) => /class="[^"]*\btf-input\b/.test(h),
+  Textarea: (h) => /class="[^"]*\btf-textarea\b/.test(h),
+  Select: (h) => /class="[^"]*\btf-select\b/.test(h),
+  Checkbox: (h) => /class="[^"]*\btf-checkbox\b/.test(h),
+};
+/** styleguide.html "사용 컴포넌트 variant×state" 샘플 문서(04장 4.16.1 S-35, M6-02d2·ASM-162): 그 버전 명세(토큰)로
+ *  갤러리를 컴파일하되 시안 html에 실제 쓰인 컴포넌트·variant만 고른다. 서체 파일은 넣지 않는다(외부 참조 0, 시스템 서체 대체). */
+export function renderUsedComponents(
+  spec: unknown,
+  data: unknown,
+  pageHtml: string,
+): { html: string; cases: string[] } | null {
+  const d = data as DesignData;
+  const all = (
+    JSON.parse(readFileSync(join(d.root, "data/taxonomy/components.json"), "utf8")) as {
+      items: (Parameters<typeof renderComponentGalleryImpl>[2][number] & { name: string })[];
+    }
+  ).items;
+  const comps = all.flatMap((c) => {
+    const used = USED[c.name];
+    if (!used) return [];
+    const vs = (c.variants ?? []).length ? (c.variants ?? []) : ["default"];
+    const keep = vs.filter((v) => used(pageHtml, v));
+    return keep.length ? [{ ...c, variants: keep }] : [];
+  });
+  if (comps.length === 0) return null;
+  const noFonts = { ...(d as unknown as Record<string, unknown>), fonts: [], pairingsFull: [] };
+  return renderComponentGalleryImpl(
+    spec as SpecLike,
+    noFonts as unknown as DataLike,
+    comps,
+    "typical",
+  );
+}
 export function renderStepProbe(spec: unknown, _data: unknown): string {
   void _data;
   return renderStepProbeImpl(spec as SpecLike);
