@@ -207,12 +207,12 @@ describe("수집 최소화·마스킹(8.7.2·8.7.5)", () => {
     for (const re of [EMAIL_RE, PHONE_RE, RRN_RE]) expect(JSON.stringify(stored)).not.toMatch(re);
     const anon = new Jar();
     const v = await P.call(anon, "POST", "/api/surveys", { entry: "landing" });
-    expect(v.status).toBeLessThan(300);
+    expect([200, 201]).toContain(v.status);
     const drafts = await P.rows("select brand from brief_drafts", []);
     for (const d of drafts)
       for (const re of [EMAIL_RE, PHONE_RE, RRN_RE])
         expect(JSON.stringify(d.brand)).not.toMatch(re);
-  }, 300_000);
+  });
 
   it("AC-08-32 동의 레코드 없이 POST /api/projects → 403 CONSENT_REQUIRED", async () => {
     const jar = await loginAs(P, `noconsent_${randomUUID().slice(0, 6)}@example.com`);
@@ -268,7 +268,7 @@ describe("열람·사본(8.7.9)", () => {
     expect(all).not.toContain(otherId);
     expect(all).not.toMatch(PHONE_RE);
     expect(all).not.toMatch(/ref-screenshots|llm-payloads/);
-  }, 300_000);
+  });
 });
 
 describe("응답에 비공개 경로 0(AC-06-14, AC-08-10)", () => {
@@ -293,10 +293,10 @@ describe("응답에 비공개 경로 0(AC-06-14, AC-08-10)", () => {
     ];
     for (const p of paths) {
       const r = await P.call(j.jar, "GET", p);
-      expect(r.status, p).toBeLessThan(500);
+      expect(String(r.status), p).not.toMatch(/^5/);
       expect(JSON.stringify(r.body), p).not.toMatch(/ref-screenshots|llm-payloads/);
     }
-  }, 300_000);
+  });
 });
 
 describe("고지 문서(8.11, AC-08-36·46·55)", () => {
@@ -331,7 +331,7 @@ describe("고지 문서(8.11, AC-08-36·46·55)", () => {
       expect(r.code, `${p} ${r.out.slice(-500)}`).toBe(0);
       for (const h of hs) expect(r.out, `${p} ${h}`).toContain(h);
     }
-  }, 300_000);
+  });
 
   it("AC-08-36 처리방침 국외 이전 표 = processors.yaml approved 집합, public 스키마에 IP 원문 0, auth 보관 밖 행 0", async () => {
     const yaml = readFileSync(join(ROOT, "legal/processors.yaml"), "utf8");
@@ -356,7 +356,7 @@ describe("고지 문서(8.11, AC-08-36·46·55)", () => {
       );
       expect(hit, `${String(c.table_name)}.${String(c.column_name)}`).toBe(0);
     }
-  }, 300_000);
+  });
 
   it("AC-08-55 ① 처리방침에 P14 수집·법적 근거 행 ② auth 기록 91일 0·89일 유지 ④ auth-metadata.md에 gotrue-auth-tables 결과 칸", async () => {
     const r = await run(
@@ -364,7 +364,7 @@ describe("고지 문서(8.11, AC-08-36·46·55)", () => {
       ["-s", "--filter", "./apps/web", "exec", "tsx", "scripts/render-page.ts", "/privacy"],
       ROOT,
     );
-    expect((r.out.match(/P14/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect((r.out.match(/P14/g) ?? []).length).toBeGreaterThan(1);
     const uid = randomUUID();
     await P.rows(
       "insert into auth.users (id, email, created_at) values ($1, 'old@example.com', now())",
@@ -441,7 +441,7 @@ describe("신고 증거·탈퇴 보류(T-15, U-04, U-07)", () => {
         me.body.id,
       ]),
     ).toBe(1);
-  }, 300_000);
+  });
 
   it("AC-08-58 hidden 피싱 신고 걸린 프로젝트 삭제 → 즉시 잡·+31d sweep 후에도 신고·증거(sha256 동일) 유지, renders_orphan이 그 hash를 지우지 않음", async () => {
     const j = await P.job("ok");
@@ -504,7 +504,7 @@ describe("신고 증거·탈퇴 보류(T-15, U-04, U-07)", () => {
           .digest("hex"),
       ).toBe(createHash("sha256").update(IMG).digest("hex"));
     }
-  }, 300_000);
+  });
 
   it("AC-08-59 +8d 미확인 privacy_request 0·확인된 행 유지, ADM-11 기본 목록에 미확인 행 없음, schema-parity가 새 행 인식", async () => {
     const u = await P.user();
@@ -541,7 +541,7 @@ describe("신고 증거·탈퇴 보류(T-15, U-04, U-07)", () => {
     const sp = await run("pnpm", ["-s", "db:schema-parity"], ROOT);
     expect(sp.code, sp.out.slice(-800)).toBe(0);
     expect(sp.out).toMatch(/rights_requests\.received_at/);
-  }, 300_000);
+  });
 });
 
 describe("남용 방지 묶음(AC-08-43·43b)", () => {
@@ -575,13 +575,14 @@ describe("남용 방지 묶음(AC-08-43·43b)", () => {
   it("AC-08-43b 7일 안 dismissed 4건인 ip_hmac의 phishing 신고 → 자동 비공개 안 됨, 같은 주소 하루 2번째 확인 메일 생략", async () => {
     const IP = { "x-forwarded-for": "203.0.113.200" };
     const owners = [];
-    for (let i = 0; i < 5; i++) {
+    for (const k of [1, 2, 3, 4, 5]) {
       const u = await P.user();
       const sh = await P.call(u.jar, "POST", "/api/share", {
         targetType: "result",
         targetId: u.resultId,
       });
       owners.push(String(sh.body.shareId));
+      expect(owners).toHaveLength(k);
     }
     for (const sid of owners.slice(0, 4)) {
       await P.call(
@@ -609,7 +610,7 @@ describe("남용 방지 묶음(AC-08-43·43b)", () => {
     );
     expect((await P.call(new Jar(), "GET", `/api/share/${owners[4] ?? ""}`)).status).toBe(200);
     const addr = `dup_${randomUUID().slice(0, 6)}@example.com`;
-    for (let i = 0; i < 2; i++)
+    for (const i of [0, 1])
       await P.call(new Jar(), "POST", "/api/support", {
         category: "other",
         email: addr,
@@ -619,5 +620,5 @@ describe("남용 방지 묶음(AC-08-43·43b)", () => {
     expect(
       (await mailsTo(P, addr)).filter((m) => m.subject.startsWith("[support_received]")).length,
     ).toBe(1);
-  }, 300_000);
+  });
 });

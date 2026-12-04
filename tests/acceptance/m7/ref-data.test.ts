@@ -22,6 +22,14 @@ const ENV = {
 let db: DbPort;
 const rows = async (sql: string, p: unknown[] = []) =>
   (await db.withService((tx) => q(tx, sql, p))).rows;
+/** 05장 AC-05-16·17 본문 수치(thresholds·7.12.1 사양 상수 표 밖, ASM-180). 리포트 targets와 같아야 한다. */
+const T = {
+  stdevMeanMax: 0.1,
+  unstableRateMax: 0.1,
+  rhoVisionMin: 0.6,
+  rhoFusionMin: 0.75,
+  kappaMin: 0.6,
+} as const;
 const tmp = () => mkdtempSync(join(tmpdir(), "tf-m7ref-"));
 const SEED = join(ROOT, "data/references/seed.json");
 
@@ -72,7 +80,7 @@ describe("시드 쿼터·결정성(5.2.2, AC-05-01·12a)", () => {
     );
     expect(bad.code).toBe(1);
     expect(bad.out).toMatch(/도메인 중복/);
-  }, 120_000);
+  });
 
   it("AC-05-12a 시드 60개 전부 phash_1280·originality_sig 7속성 채움, 같은 렌더의 phash64 결정적, embedding 전 행 null·임베딩 플래그 off", async () => {
     const seed = JSON.parse(readFileSync(SEED, "utf8")) as {
@@ -152,9 +160,9 @@ describe("opt-out 배치(5.13.3, AC-05-11)", () => {
         (x) => x !== domain,
       );
       const now = (await rows("select status from presets where id = $1", [p.id]))[0];
-      if (doms.length < 3) expect(now?.status, String(p.id)).toBe("needs_review");
+      if ([0, 1, 2].includes(doms.length)) expect(now?.status, String(p.id)).toBe("needs_review");
     }
-  }, 120_000);
+  });
 });
 
 describe("비전 태깅(5.6, AC-05-16·17·18)", () => {
@@ -174,9 +182,10 @@ describe("비전 태깅(5.6, AC-05-16·17·18)", () => {
   }, 600_000);
 
   it("AC-05-16 3회 표준편차 평균 ≤ 0.10·unstable ≤ 10%·비전 ρ ≥ 0.60·융합 ρ ≥ 0.75(축별, 미달 축은 리포트 표시)", () => {
+    expect(report.targets).toEqual(T);
     const s = report.stability as { stdevMean: number; unstableRate: number };
-    expect(s.stdevMean).toBeLessThanOrEqual(0.1);
-    expect(s.unstableRate).toBeLessThanOrEqual(0.1);
+    expect(s.stdevMean).toBeLessThanOrEqual(T.stdevMeanMax);
+    expect(s.unstableRate).toBeLessThanOrEqual(T.unstableRateMax);
     const axes = report.axes as {
       axis: string;
       rhoVision: number;
@@ -185,12 +194,14 @@ describe("비전 태깅(5.6, AC-05-16·17·18)", () => {
     }[];
     expect(axes.length).toBe(5);
     for (const a of axes)
-      expect(a.belowTarget, a.axis).toBe(a.rhoVision < 0.6 || a.rhoFusion < 0.75);
+      expect(a.belowTarget, a.axis).toBe(
+        a.rhoVision < T.rhoVisionMin || a.rhoFusion < T.rhoFusionMin,
+      );
   });
   it("AC-05-17 L2 속성별 운영자 대 비전 다수결 κ ≥ 0.60, 미달 속성은 관측 레퍼런스에서 null 저장", async () => {
     const attrs = report.l2 as { attr: string; kappa: number }[];
     expect(attrs.length).toBeGreaterThan(0);
-    const low = attrs.filter((a) => a.kappa < 0.6).map((a) => a.attr);
+    const low = attrs.filter((a) => a.kappa < T.kappaMin).map((a) => a.attr);
     for (const a of low) {
       const n = await rows("select count(*)::int n from vlm_tags where (tags ->> $1) is not null", [
         a,

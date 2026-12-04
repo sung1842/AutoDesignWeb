@@ -78,8 +78,10 @@ afterAll(async () => {
 describe("eval:compare(6.15 4단계·5단계)", () => {
   it("AC-06-35 기준 리포트 + 비용 1.5배 후보 → REJECT, cost_ratio 사유", async () => {
     const d = tmp();
-    writeFileSync(join(d, "base.json"), JSON.stringify(report("base", 7, 0.16)));
-    writeFileSync(join(d, "cand.json"), JSON.stringify(report("cand", 8, 0.24)));
+    const baseCost = 0.16;
+    const candCost = baseCost * 1.5;
+    writeFileSync(join(d, "base.json"), JSON.stringify(report("base", 7, baseCost)));
+    writeFileSync(join(d, "cand.json"), JSON.stringify(report("cand", 8, candCost)));
     const r = await run(
       "pnpm",
       [
@@ -98,7 +100,7 @@ describe("eval:compare(6.15 4단계·5단계)", () => {
     const checks = o.checks as { id: string; pass: boolean; value?: number }[];
     const cost = checks.find((c) => c.id === "cost_ratio");
     expect(cost?.pass).toBe(false);
-    expect(cost?.value).toBeCloseTo(1.5, 2);
+    expect(cost?.value).toBeCloseTo(candCost / baseCost, 2);
     expect(JSON.stringify(o.reasons)).toContain("cost_ratio");
     // 비용이 같으면 cost_ratio는 통과
     writeFileSync(join(d, "cand2.json"), JSON.stringify(report("cand2", 8, 0.16)));
@@ -120,7 +122,7 @@ describe("eval:compare(6.15 4단계·5단계)", () => {
         (c) => c.id === "cost_ratio",
       )?.pass,
     ).toBe(true);
-  }, 120_000);
+  });
 
   it("AC-06-36 processors.yaml에 없는 공급자를 쓰는 후보 models.yaml → 0단계 REJECT(compliance), 골든 실행 시작 안 함", async () => {
     const models = readFileSync(join(ROOT, "packages/llm/models.yaml"), "utf8");
@@ -139,7 +141,7 @@ describe("eval:compare(6.15 4단계·5단계)", () => {
     expect(r.out).toContain("REJECT(compliance)");
     expect(readdirSync(out)).toEqual([]);
     expect(Number((await rows("select count(*)::int n from llm_calls"))[0]?.n ?? 0)).toBe(before);
-  }, 120_000);
+  });
 
   it("AC-07-15 eval:compare --finalize: 블라인드 쌍 < 40이면 REJECT(blind_pairs), 40쌍 중 20승이면 Wilson 하한 0.352로 blind_wilson_lb 통과", async () => {
     const d = tmp();
@@ -185,7 +187,7 @@ describe("eval:compare(6.15 4단계·5단계)", () => {
     expect(lb?.n).toBe(40);
     expect(lb?.value).toBeCloseTo(0.352, 3);
     expect(lb?.pass).toBe(true);
-  }, 120_000);
+  });
 });
 
 describe("블라인드 채점·베이스라인·골든 smoke(07장)", () => {
@@ -221,7 +223,7 @@ describe("블라인드 채점·베이스라인·골든 smoke(07장)", () => {
       expect(Number(o.wilsonLow)).toBeLessThan(Number(o.ratio));
       expect(Number(o.wilsonHigh)).toBeGreaterThan(Number(o.ratio));
     }
-  }, 180_000);
+  });
 
   it("AC-07-26 eval:baseline Mock: ① 외부 호스트 요청 0 ② 같은 입력 2회 정리 HTML 바이트 동일 ③ 이미지 0장 픽스처는 재요청 2회 후 제외(리포트 제외 수 1) ④ 프롬프트에 appendix 포함·잠금 해시 등록", async () => {
     const out1 = tmp();
@@ -270,7 +272,7 @@ describe("블라인드 채점·베이스라인·골든 smoke(07장)", () => {
     expect(repA.prompts.every((p) => p.includes(appendix.trim().slice(0, 200)))).toBe(true);
     const locked = readFileSync(join(ROOT, "config/lock/locked-hashes.json"), "utf8");
     expect(locked).toContain("eval/blind/baseline_assets_appendix.md");
-  }, 600_000);
+  });
 
   it("AC-07-03 eval:golden --smoke는 8케이스 × 1회(GS-01·05·09·13·17·21·25·29), 7.2.7 리포트 저장, 합격선·회귀 판정과 실패 지표 목록 출력", async () => {
     const out = tmp();
@@ -303,5 +305,5 @@ describe("블라인드 채점·베이스라인·골든 smoke(07장)", () => {
     expect(r.out).toMatch(/thresholds: (PASS|FAIL)/);
     expect(r.out).toMatch(/regression: (PASS|FAIL|NO_BASELINE)/);
     expect(r.out).toMatch(/failures: \d+/);
-  }, 1_800_000);
+  });
 });

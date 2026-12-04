@@ -49,13 +49,13 @@ describe("카피·오류 문구(01장)", () => {
     expect(bad.code).toBe(1);
     expect(bad.out).toMatch(/MC-3/);
     expect(bad.out).toMatch(/MC-8/);
-  }, 300_000);
+  });
 
   it("AC-01-60 ① 정적 대조: 사용자 경로에서 날 수 있는 6.4.2 코드가 1.12.2 행 또는 기본 규칙으로 100% 대응", async () => {
     const r = await run("pnpm", ["-s", "errors:map"], ROOT);
     expect(r.code, r.out.slice(-1500)).toBe(0);
     expect(r.out).toMatch(/대응 100%/);
-  }, 120_000);
+  });
 });
 
 describe("마이그레이션·브라우저(06장 AC-06-33·34)", () => {
@@ -65,7 +65,7 @@ describe("마이그레이션·브라우저(06장 AC-06-33·34)", () => {
     expect(r.out).toMatch(/apply ok/);
     expect(r.out).toMatch(/rollback ok/);
     expect(r.out).toMatch(/reapply ok/);
-  }, 300_000);
+  });
 
   it("AC-06-34 check-browsers: package.json @playwright/test 정확 버전 ↔ 설치 Chromium 리비전 일치면 0, 불일치 주입이면 1", async () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
@@ -76,7 +76,7 @@ describe("마이그레이션·브라우저(06장 AC-06-33·34)", () => {
     expect(ok.code, ok.out).toBe(0);
     const bad = await run("pnpm", ["-s", "env:check-browsers", "--expect-version", "0.0.1"], ROOT);
     expect(bad.code, bad.out).toBe(1);
-  }, 120_000);
+  });
 });
 
 describe("처리 흐름·위탁 대조(06장 AC-06-58)", () => {
@@ -97,7 +97,7 @@ describe("처리 흐름·위탁 대조(06장 AC-06-58)", () => {
     expect(
       (await run("pnpm", ["-s", "compliance:flows", "--processors", noJudge], ROOT)).code,
     ).toBe(1);
-  }, 120_000);
+  });
 });
 
 describe("라우트·번들·푸터(08장)", () => {
@@ -158,7 +158,7 @@ describe("라우트·번들·푸터(08장)", () => {
     } finally {
       await P.close();
     }
-  }, 300_000);
+  });
 
   it("AC-08-37 클라이언트 코드·next 설정·응답 헤더 설정에 제3자 분석·광고 도메인 0건", () => {
     const TRACKERS =
@@ -190,5 +190,5 @@ describe("라우트·번들·푸터(08장)", () => {
       const src = readFileSync(join(ROOT, f), "utf8");
       expect(src, f).toMatch(/Footer|\/licenses/);
     }
-  }, 300_000);
+  });
 });

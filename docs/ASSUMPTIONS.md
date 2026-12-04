@@ -1267,3 +1267,10 @@
 - 선택: ① `pnpm ingest quota [--seed <file>]`(기본 data/references/seed.json): 5.2.2 차원별 판정 줄 + 마지막 `위반 0`/위반 목록(종료 1). 사람 라벨이 없으면 seed:temp가 쿼터를 만족하는 temp 시드(lang·era·theme·축별 사람 라벨 수준·sourceId·maker·builder·flags·phash1280·originalitySig 7속성 포함)를 만든다(provenance temp 유지) ② `pnpm ingest optout <domain>`: 5.13.3 표 실행(ADM-07·ADM-11 opt-out과 같은 함수) ③ `pnpm ingest tag --runs N --report <file>`: ref_tagger(LLM_MODE에 따름) 리포트 {stability:{stdevMean, unstableRate}, axes:[{axis, rhoVision, rhoFusion, belowTarget}], l2:[{attr, kappa}], calls:[{images, promptHasText, processor, schemaValid, stored}]}. 미승인 공급자·예산 초과는 호출 0·종료 1 ④ 임베딩 플래그 = config/feature-flags.json `REF_EMBEDDINGS`(기본 false, R-38) ⑤ live 품질(ρ·κ 실측)은 사람 라벨·키가 생긴 뒤 재판정(HUMAN_TODO)
 - 영향 범위: apps/ingest/**, scripts/data/seed-temp.ts, data/references/seed.json(temp 재생성), config/feature-flags.json, tests/acceptance/m7/ref-data.test.ts
 - 되돌리기 비용: 중간
+
+## ASM-180 · M7 · conflict · 2026-12-04T06:54Z
+- 질문: AC 본문 수치 중 thresholds 키도 7.12.1 사양 상수 표(SC) 행도 아닌 값(05장 AC-05-13 축 0.03·특징 5%, AC-05-16·17 비전 표준편차 0.10·unstable 10%·ρ 0.60/0.75·κ 0.60)을 비교 기준으로 써야 하는데, 07장 규칙은 "표에 없는 수는 비교 기준 불가(spec 잠금 후 변경 불가)"이고 qa:trace --audit는 thresholds 잎 값과 우연히 같은 리터럴을 막는다
+- 근거 탐색: 07장 7.12.1 사양 상수 표·7.12.2 audit 정의, 05장 AC-05-13·16·17, config/thresholds.json(해당 키 없음)
+- 선택: ① 해당 수치는 테스트 파일 머리의 이름 있는 상수 객체(AC_05_13, T)로 두고 AC 번호를 주석으로 단다. 비전 태깅 리포트는 같은 값을 `targets`로 내고 테스트가 toEqual로 고정한다 ② thresholds 키가 있는 값(H·TM·S_free 하한, perf, 비용 상한·평균)은 thresholdNumber로 읽는다 ③ 시나리오 구성 인덱스(i < n 등)는 비교 기준이 아니므로 비교 연산 없이 표현한다(upto·among) ④ 사람 확인: 05장 수치를 thresholds(release.reference.*) 또는 SC 표에 올릴지 결정(HUMAN_TODO)
+- 영향 범위: tests/acceptance/m7/{ingest,ref-data,golden-eval,kpi,privacy,eval-tools,contracts,ratelimit}.test.ts
+- 되돌리기 비용: 낮음

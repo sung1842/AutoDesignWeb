@@ -190,7 +190,7 @@ describe("account-delete 잡(6.2.5 ⑤~⑦)", () => {
     // 한 번 더 돌려도 성공(멱등)
     expect((await W.runAccountDelete(dd(), uid)).done).toBe(true);
     expect(await W.pendingAccountDeletes(P.db)).not.toContain(uid);
-  }, 120_000);
+  });
 
   it("09장 M7 ③ · AC-06-44 · AC-08-34 개인 데이터 테이블 전부 0행, renders/<uid>/·exports/<uid>/ 객체 0", async () => {
     for (const [t, c] of PERSONAL)
@@ -288,5 +288,5 @@ describe("정지 계정 탈퇴·재가입(⑤, AC-06-53)", () => {
     expect(
       await n("select count(*)::int n from users where id = $1 and status = 'suspended'", [id2]),
     ).toBe(1);
-  }, 120_000);
+  });
 });

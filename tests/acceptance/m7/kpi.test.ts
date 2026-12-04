@@ -20,6 +20,9 @@ const FROM = "2027-01-03T15:00:00Z"; // 2027-01-04 00:00 KST(월)
 const TO = "2027-01-10T15:00:00Z"; // 2027-01-11 00:00 KST
 const at = (day: number, h = 3) =>
   new Date(Date.parse(FROM) + day * 86_400_000 + h * 3_600_000).toISOString();
+/** 시나리오 구성용 인덱스(비교 기준 아님): 0..n-1, i가 앞 n명 안인가. */
+const upto = (n: number): number[] => Array.from({ length: n }, (_, j) => j);
+const among = (i: number, n: number): boolean => upto(n).includes(i);
 let P: Pipe;
 let admin: Jar;
 const EVENTS: Ev[] = [];
@@ -41,7 +44,7 @@ async function buildFixture(): Promise<void> {
     "insert into invites (code, max_uses, expires_at) values ('KPI-INV', 100, now() + interval '30 days') on conflict do nothing",
     [],
   );
-  for (let i = 0; i < 10; i++) {
+  for (const i of upto(10)) {
     const anon = randomUUID();
     const user = i < 7 ? await mkUser() : null;
     const add = (
@@ -52,24 +55,24 @@ async function buildFixture(): Promise<void> {
       asUser = false,
     ) => EVENTS.push({ name, ts: at(day, h), anon, user: asUser ? user : null, props });
     add("landing_view", 0);
-    if (i < 9) add("survey_start", 0, {}, 4);
-    if (i < 8) {
+    if (among(i, 9)) add("survey_start", 0, {}, 4);
+    if (among(i, 8)) {
       add("survey_complete", 0, { duration_s: 120 + i * 10 }, 5);
       add("result_view", 0, { is_shared_view: false }, 6);
     }
-    if (i < 4) add("result_share", 1);
-    if (i < 7) add("login_prompt_view", 1, {}, 5);
+    if (among(i, 4)) add("result_share", 1);
+    if (among(i, 7)) add("login_prompt_view", 1, {}, 5);
     if (user) {
       LINKS.push({ anon, user });
       add("login_success", 1, {}, 6, true);
-      if (i < 5) {
+      if (among(i, 5)) {
         INVITED.add(user);
         await P.rows(
           "insert into invite_redemptions (code, user_id, redeemed_at) values ('KPI-INV', $1, now())",
           [user],
         );
       }
-      if (i < 5) {
+      if (among(i, 5)) {
         const job = randomUUID();
         add("generate_request", 2, { job_id: job }, 3, true);
         add(
@@ -85,10 +88,10 @@ async function buildFixture(): Promise<void> {
           4,
           true,
         );
-        if (i < 3) {
+        if (among(i, 3)) {
           const m = randomUUID();
           add("mockup_select", 3, { job_id: job, mockup_id: m }, 3, true);
-          if (i < 2) add("mockup_adopted", 4, { mockup_id: m, is_fallback: false }, 3, true);
+          if (among(i, 2)) add("mockup_adopted", 4, { mockup_id: m, is_fallback: false }, 3, true);
           if (i === 0)
             add("adoption_followup_answer", 6, { mockup_id: m, answer: "deployed" }, 3, true);
         }
@@ -96,21 +99,20 @@ async function buildFixture(): Promise<void> {
       }
     }
     add("result_rating", 0, { result_id: `r-${i}`, score: 3 + (i % 3) }, 7);
-    if (i < 6) add("paywall_view", 3);
-    if (i < 2) add("paywall_interest", 3, {}, 4);
+    if (among(i, 6)) add("paywall_view", 3);
+    if (among(i, 2)) add("paywall_interest", 3, {}, 4);
   }
   // S-17 ① 공유 열람자 3명(결과 보기만, is_shared_view=true)
-  for (let k = 0; k < 3; k++)
+  for (const anon of upto(3).map(() => randomUUID()))
     EVENTS.push({
       name: "result_view",
       ts: at(2),
-      anon: randomUUID(),
+      anon,
       user: null,
       props: { is_shared_view: true },
     });
   // S-17 ② 비초대 진단 완료자 2명(로그인했지만 초대 없음, 생성 시도 없음)
-  for (let k = 0; k < 2; k++) {
-    const anon = randomUUID();
+  for (const anon of upto(2).map(() => randomUUID())) {
     const user = await mkUser();
     LINKS.push({ anon, user });
     for (const [n, h] of [
@@ -257,7 +259,7 @@ function refF4() {
     if (!prev || e.ts > prev.ts) last.set(k, { ts: e.ts, score: Number(e.props.score) });
   }
   const s = [...last.values()].map((x) => x.score);
-  return { f4_top2: avg(s.map((x) => (x >= 4 ? 1 : 0))), f4_mean: avg(s) };
+  return { f4_top2: avg(s.map((x) => ([4, 5].includes(x) ? 1 : 0))), f4_mean: avg(s) };
 }
 function refF8F9() {
   const all = ev();

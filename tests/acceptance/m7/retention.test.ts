@@ -391,5 +391,5 @@ describe("retention:sweep 명령(08장 8.7.7 일일 배치)", () => {
     expect(
       await n("select count(*)::int n from admin_audit_logs where target_id = $1", [auditRecent]),
     ).toBe(1);
-  }, 120_000);
+  });
 });

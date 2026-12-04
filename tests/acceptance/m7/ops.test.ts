@@ -171,7 +171,7 @@ describe("알림(6.12.4)", () => {
     expect(
       await n("select count(*)::int n from alert_state where rule_id = $1", [`A11:${j.jobId}`]),
     ).toBe(1);
-  }, 300_000);
+  });
 });
 
 describe("로그(6.12.1)", () => {
@@ -190,7 +190,7 @@ describe("로그(6.12.1)", () => {
     expect(
       await n("select count(*)::int n from llm_calls where job_id = $1", [j.jobId]),
     ).toBeGreaterThan(0);
-  }, 300_000);
+  });
 
   it("AC-06-29 수집한 모든 로그 줄(JSON 1줄·공통 필드)에서 이메일·전화·IPv4 패턴 0건", async () => {
     // PII가 든 요청을 일부러 보낸다

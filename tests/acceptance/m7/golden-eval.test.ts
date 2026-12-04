@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDbPort, q, type DbPort } from "../../../packages/db/src/index.js";
+import { thresholdNumber } from "../../../packages/config/src/index.js";
 import { ROOT, run } from "../_support/sh.js";
 
 const DB_URL = "postgres://tastefit_app:tastefit_app@127.0.0.1:54322/tastefit_m7gold";
@@ -18,6 +19,8 @@ const ENV = {
   LLM_MODE: "mock",
   MOCK_LLM_LATENCY_MS: "0",
 };
+/** 06장 6.10.3 EVAL_RUN_BUDGET_USD: 기본값 30(완주)·10(중단) 실행(AC-06-64 ①②). env 문자열이 원천. */
+const BUDGET = { full: "30", cut: "10" } as const;
 const VARIANTS = ["v_true", "v_fit", "v_bal"];
 const METRICS = [
   "M1",
@@ -94,14 +97,14 @@ const spendToday = async () =>
   );
 
 async function golden(
-  budget: number,
+  budget: string,
 ): Promise<{ code: number; out: string; report: GoldenReport }> {
   const out = mkdtempSync(join(tmpdir(), "tf-golden-"));
   const r = await run(
     "pnpm",
     ["-s", "eval:golden", "--mode", "mock", "--mock-cost-per-job", "0.25", "--out", out],
     ROOT,
-    { ...ENV, EVAL_RUN_BUDGET_USD: String(budget), EVAL_MONTHLY_BUDGET_USD: "60" },
+    { ...ENV, EVAL_RUN_BUDGET_USD: budget, EVAL_MONTHLY_BUDGET_USD: "60" },
   );
   const files = readdirSync(out).filter((f) => f.endsWith(".json"));
   expect(files.length, r.out).toBe(1);
@@ -111,6 +114,8 @@ async function golden(
 }
 
 let full: { code: number; out: string; report: GoldenReport };
+/** AC-06-64 ②: 같은 픽스처·EVAL_RUN_BUDGET_USD=10 실행(긴 실행이라 훅에서 돌린다). */
+let cut: { code: number; out: string; report: GoldenReport };
 let spendBefore = 0;
 let spendAfter = 0;
 
@@ -123,7 +128,8 @@ beforeAll(async () => {
   expect(s.code, s.out).toBe(0);
   db = createDbPort(DB_URL);
   spendBefore = await spendToday();
-  full = await golden(30);
+  full = await golden(BUDGET.full);
+  cut = await golden(BUDGET.cut);
   spendAfter = await spendToday();
 }, 3_600_000);
 afterAll(async () => {
@@ -210,10 +216,13 @@ describe("09장 9.4.9 ⑥ eval:golden --mode mock(mixed) 리포트", () => {
           if (e.fallback) continue;
           const tag = `${c.id}/${x.seed}/${e.variant}`;
           expect(e.gates, tag).toBe("PASS");
-          expect(e.harmony ?? 0, tag).toBeGreaterThanOrEqual(80);
-          expect(e.tm ?? 0, tag).toBeGreaterThanOrEqual(75);
+          expect(e.harmony ?? 0, tag).toBeGreaterThanOrEqual(
+            thresholdNumber("generation.harmonyFloor"),
+          );
+          expect(e.tm ?? 0, tag).toBeGreaterThanOrEqual(thresholdNumber("generation.tasteFloor"));
           if (e.sFree === null) nulls++;
-          else expect(e.sFree, tag).toBeGreaterThanOrEqual(65);
+          else
+            expect(e.sFree, tag).toBeGreaterThanOrEqual(thresholdNumber("generation.sFreeFloor"));
         }
     expect(full.report.metrics.M8.sFreeNullCount).toBe(nulls);
   });
@@ -224,14 +233,13 @@ describe("AC-06-64 평가 예산(T-21)", () => {
     expect(full.report.runsCompleted).toBe(96);
     expect(spendAfter).toBe(spendBefore);
     expect(full.report.evalSpendUsd).toBeGreaterThan(0);
-    expect(full.report.evalSpendUsd).toBeLessThanOrEqual(30);
+    expect(full.report.evalSpendUsd).toBeLessThanOrEqual(Number(BUDGET.full));
   });
 
   it("AC-06-64 ② EVAL_RUN_BUDGET_USD=10 → 중단, runsCompleted < 96·abortReason=EVAL_BUDGET_EXCEEDED, release:check G2 종료 코드 1", async () => {
-    const cut = await golden(10);
-    expect(cut.report.runsCompleted).toBeLessThan(96);
+    expect(cut.report.runsCompleted).toBeLessThan(cut.report.runsPlanned);
     expect(cut.report.abortReason).toBe("EVAL_BUDGET_EXCEEDED");
-    expect(cut.report.evalSpendUsd).toBeLessThanOrEqual(10);
+    expect(cut.report.evalSpendUsd).toBeLessThanOrEqual(Number(BUDGET.cut));
     const dir = mkdtempSync(join(tmpdir(), "tf-golden-g2-"));
     const path = join(dir, `${cut.report.reportId}.json`);
     const { writeFileSync } = await import("node:fs");
@@ -243,7 +251,7 @@ describe("AC-06-64 평가 예산(T-21)", () => {
       ENV,
     );
     expect(g2.code, g2.out.slice(-1500)).toBe(1);
-  }, 3_600_000);
+  });
 
   it("AC-06-64 ③ purpose='eval'·job_id null 행은 CHECK 통과, user_job ∧ job_id null ∧ owner_id not null은 위반", async () => {
     const base = `insert into llm_calls (job_id, owner_id, role, call_kind, purpose, processor_id, model, prompt_id, prompt_version, prompt_sha256, mode, status, request_hash)
@@ -267,11 +275,11 @@ describe("AC-06-64 평가 예산(T-21)", () => {
 describe("골든 전체 실행 합격선(04장 AC-04-36·39, mock)", () => {
   it("AC-04-36 첫 노출 p50 ≤ 45s·잡 p50 ≤ 60s·p95 ≤ 90s, 잡당 비용 최대 ≤ 0.30·평균 ≤ 0.25(리포트 = generation_jobs·llm_calls SQL)", async () => {
     const m = full.report.metrics as Record<string, Record<string, number>>;
-    expect(m.M15?.firstP50).toBeLessThanOrEqual(45);
-    expect(m.M15?.p50).toBeLessThanOrEqual(60);
-    expect(m.M15?.p95).toBeLessThanOrEqual(90);
-    expect(m.M14?.max).toBeLessThanOrEqual(0.3);
-    expect(m.M14?.mean).toBeLessThanOrEqual(0.25);
+    expect(m.M15?.firstP50).toBeLessThanOrEqual(thresholdNumber("perf.firstExposeP50Sec"));
+    expect(m.M15?.p50).toBeLessThanOrEqual(thresholdNumber("perf.latencyP50Sec"));
+    expect(m.M15?.p95).toBeLessThanOrEqual(thresholdNumber("perf.latencyP95Sec"));
+    expect(m.M14?.max).toBeLessThanOrEqual(thresholdNumber("generation.costGuard.capUsd"));
+    expect(m.M14?.mean).toBeLessThanOrEqual(thresholdNumber("release.golden.costMeanMaxUsd"));
     const ids = full.report.cases.flatMap((c) => c.runs.map((x) => x.jobId));
     const sql = await rows(
       "select max(cost_usd)::float8 mx, avg(cost_usd)::float8 av from generation_jobs where id = any($1::uuid[])",

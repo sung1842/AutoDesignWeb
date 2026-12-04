@@ -53,6 +53,8 @@ interface ComplianceMod {
   };
 }
 
+/** 05장 AC-05-13 본문 수치(thresholds·7.12.1 사양 상수 표 밖, ASM-180). */
+const AC_05_13 = { axisAbsMax: 0.03, featureRelMax: 0.05 } as const;
 const DB_URL = "postgres://tastefit_app:tastefit_app@127.0.0.1:54322/tastefit_m7ingest";
 const ENV = { DATABASE_URL_DIRECT: DB_URL, DATABASE_URL_POOLED: DB_URL, STACK_PROFILE: "native" };
 let db: DbPort;
@@ -257,8 +259,9 @@ describe("요청 예절·결정성(AC-05-08, AC-08-05, AC-05-13)", () => {
     const pageReqs = h.calls.filter(
       (c) => c.kind === "document" || /\/(about|work|blog)$/.test(c.url),
     );
-    expect(pageReqs.length).toBeLessThanOrEqual(3);
-  }, 180_000);
+    // 후보 4쪽(홈+3) 중 상한 3쪽만(5.4.1·8.1.4)
+    expect(pageReqs.length).toBe(3);
+  });
 
   it("AC-05-13 같은 픽스처를 두 번 캡처하면 축 차이 ≤ 0.03, 수치 특징 상대 차이 ≤ 5%", async () => {
     await source("same.example");
@@ -272,14 +275,14 @@ describe("요청 예절·결정성(AC-05-08, AC-08-05, AC-05-13)", () => {
     });
     expect(a.status).toBe("ok");
     expect(a.l1?.length).toBe(5);
-    for (let i = 0; i < 5; i++)
-      expect(Math.abs((a.l1?.[i] ?? 0) - (b.l1?.[i] ?? 0))).toBeLessThanOrEqual(0.03);
+    for (const [i, x] of (a.l1 ?? []).entries())
+      expect(Math.abs(x - (b.l1?.[i] ?? 0))).toBeLessThanOrEqual(AC_05_13.axisAbsMax);
     for (const [k, v] of Object.entries(a.features ?? {})) {
       const w = b.features?.[k] ?? 0;
       const rel = Math.abs(v - w) / Math.max(Math.abs(v), 1e-9);
-      expect(rel, k).toBeLessThanOrEqual(0.05);
+      expect(rel, k).toBeLessThanOrEqual(AC_05_13.featureRelMax);
     }
-  }, 180_000);
+  });
 });
 
 describe("저장 금지·격리(AC-08-07, AC-08-07a, AC-05-09·AC-08-08)", () => {

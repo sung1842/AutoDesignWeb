@@ -90,12 +90,12 @@ async function limitPlusOne(
   windowS: number,
   tag: string,
   send: (i: number) => Promise<Res>,
-  ok?: (r: Res, i: number) => void,
+  ok?: (r: Res, i: number) => void | Promise<void>,
 ): Promise<void> {
   for (let i = 0; i < n; i++) {
     const r = await send(i);
     expect(r.status, `${tag} #${i + 1} ${JSON.stringify(r.body)}`).not.toBe(429);
-    ok?.(r, i);
+    await ok?.(r, i);
   }
   expectLimited(await send(n), windowS, `${tag} #${n + 1}`);
 }
@@ -224,7 +224,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
       },
       (r) => expect(r.status, JSON.stringify(r.body)).toBe(202),
     );
-  }, 120_000);
+  });
 
   it("생성 요청 IP 5회/분(gen:min:ip): 계정 3개가 같은 IP에서 6번째 요청 → 429", async () => {
     const IP = ip(10);
@@ -257,7 +257,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
       },
       (r) => expect(r.status, JSON.stringify(r.body)).toBe(202),
     );
-  }, 120_000);
+  });
 
   it("진단 세션 생성 IP 20회/일(survey:day:ip)", async () => {
     await limitPlusOne(
@@ -267,7 +267,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
       () => call(new Jar(), "POST", "/api/surveys", { entry: "landing" }, ip(20)),
       (r) => expect([200, 201]).toContain(r.status),
     );
-  }, 60_000);
+  });
 
   it("진단 응답 세션당 120회/분(resp:min:s): 같은 세션 121번째 → 429", async () => {
     const jar = new Jar();
@@ -288,7 +288,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
     await limitPlusOne(120, 60, "resp:min:s", () =>
       call(jar, "POST", `/api/surveys/${v.id}/responses`, body, ip(21)),
     );
-  }, 120_000);
+  });
 
   it("브리프 임시본 익명당 10회/시간(draft:hour:a)", async () => {
     const jar = new Jar();
@@ -312,7 +312,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
         ),
       (r) => expect(r.status, JSON.stringify(r.body)).toBe(201),
     );
-  }, 60_000);
+  });
 
   it("내 데이터 내려받기 계정당 3회/일(meexp:day:u)", async () => {
     const u = await user(ip(23));
@@ -323,18 +323,28 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
       () => call(u.jar, "GET", "/api/me/export", undefined, ip(23)),
       (r) => expect(r.status).toBe(200),
     );
-  }, 120_000);
+  });
 
-  it("프로젝트 생성 계정당 30회/일(proj:day:u)", async () => {
+  it("프로젝트 생성 계정당 30회/일(proj:day:u): 동시 보유 한도(PROJECT_LIMIT)를 피하려고 만들 때마다 삭제", async () => {
     const u = await user(ip(24));
     await limitPlusOne(
       30,
       86_400,
       "proj:day:u",
       () => project(u, ip(24)),
-      (r) => expect(r.status, JSON.stringify(r.body)).toBe(201),
+      async (r) => {
+        expect(r.status, JSON.stringify(r.body)).toBe(201);
+        const del = await call(
+          u.jar,
+          "DELETE",
+          `/api/projects/${String(r.body.projectId)}`,
+          undefined,
+          ip(24),
+        );
+        expect(del.status).toBe(204);
+      },
     );
-  }, 120_000);
+  });
 
   it("버전 저장 계정당 30회/분(ver:min:u): 소유 확인 전에 센다", async () => {
     const u = await user(ip(25));
@@ -351,7 +361,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
         { ...ip(25), "idempotency-key": `k_${randomUUID()}` },
       ),
     );
-  }, 60_000);
+  });
 
   it("내보내기 계정당 30회/시간(exp:hour:u): 소유 확인 전에 센다", async () => {
     const u = await user(ip(26));
@@ -367,7 +377,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
         },
       ),
     );
-  }, 60_000);
+  });
 
   it("공유 생성·전환 계정당 30회/일(share:day:u)·익명당 30회/일(share:day:a)", async () => {
     const u = await user(ip(27));
@@ -388,7 +398,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
       () => call(a, "POST", "/api/share", { targetType: "result", targetId: v.resultId }, ip(28)),
       (r) => expect([200, 201]).toContain(r.status),
     );
-  }, 120_000);
+  });
 
   it("신고·문의·권리 요청은 한 키를 나눈다: 익명당 5회/시간(rep:hour:a)", async () => {
     const jar = new Jar();
@@ -439,7 +449,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
         ),
     ];
     await limitPlusOne(5, 3600, "rep:hour:a", (i) => (sends[i % 3] ?? sends[0])!());
-  }, 60_000);
+  });
 
   it("신고·문의·권리 요청 IP 10회/일(rep:day:ip): 익명 3명이 같은 IP에서 11번째 → 429", async () => {
     const IP = ip(31);
@@ -450,7 +460,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
       "rep:day:ip",
       (i) =>
         call(
-          jars[i < 5 ? 0 : i < 10 ? 1 : 2] ?? new Jar(),
+          jars[Math.floor(i / 5)] ?? new Jar(),
           "POST",
           "/api/support",
           {
@@ -463,7 +473,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
         ),
       (r) => expect(r.status, JSON.stringify(r.body)).toBe(201),
     );
-  }, 60_000);
+  });
 
   it("이벤트 익명당 120개/분(evt:min:a)", async () => {
     const jar = new Jar();
@@ -492,7 +502,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
         ),
       (r) => expect(r.status).toBe(204),
     );
-  }, 120_000);
+  });
 
   it("매직링크 IP 10회/일(auth:day:ip): 11번째 → RATE_LIMITED(retryAfterS 1..86400)", async () => {
     for (let i = 0; i < 10; i++)

@@ -99,7 +99,7 @@ describe("09장 9.4.9 ⑪ API 계약 대조", () => {
     const r = await run("pnpm", ["-s", "verify:api-parity"], ROOT);
     expect(r.code, r.out.slice(-1500)).toBe(0);
     expect(r.out).toMatch(/누락 0/);
-  }, 120_000);
+  });
 });
 
 describe("09장 9.4.9 ⑪ 오류 코드 카탈로그(06장 6.4.2)", () => {
@@ -108,7 +108,7 @@ describe("09장 9.4.9 ⑪ 오류 코드 카탈로그(06장 6.4.2)", () => {
     return m ? [{ code: m[1] ?? "", status: Number(m[2]) }] : [];
   });
   it("카탈로그 전 항목이 ERROR_STATUS enum에 같은 HTTP 상태로 있다", () => {
-    expect(catalog.length).toBeGreaterThan(30);
+    expect(catalog.length).toBe(Object.keys(ERROR_STATUS).length);
     const enumMap = ERROR_STATUS as Record<string, number>;
     expect(catalog.filter((c) => enumMap[c.code] !== c.status).map((c) => c.code)).toEqual([]);
     expect(Object.keys(enumMap).filter((k) => !catalog.some((c) => c.code === k))).toEqual([]);
@@ -138,7 +138,7 @@ describe("기동 검사(09장 9.4.9 ⑦, 06장 AC-06-32)", () => {
       expect(r.out, app).toContain("LLM_PRIMARY_API_KEY");
       expect(r.out, app).toContain("LLM_SECONDARY_API_KEY");
     }
-  }, 120_000);
+  });
   it("AC-06-32 APP_ENV=prod에서 RETENTION_NOW가 있으면 worker 기동 거부(RETENTION_NOW 출력)", async () => {
     const r = await boot("worker", {
       ...base,
@@ -148,5 +148,5 @@ describe("기동 검사(09장 9.4.9 ⑦, 06장 AC-06-32)", () => {
     });
     expect(r.code, r.out).toBe(1);
     expect(r.out).toContain("RETENTION_NOW");
-  }, 120_000);
+  });
 });
