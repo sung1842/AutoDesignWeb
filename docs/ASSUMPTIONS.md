@@ -1201,7 +1201,7 @@
 ## ASM-170 · M7 · gap · 2026-12-04T06:23Z
 - 질문: local Turnstile의 "검증 실패 토큰", 토큰 누락 시 400/403 순서, opt-out "접수 즉시 제외"(9.4.9 ⑤)의 구현 지점, ADM-07 opt-out 요청 모양, AC-00-21 웹훅 주입, "영업일", copyright 3건 판정 단위, 메일 템플릿 식별
 - 근거 탐색: 06장 6.4.3(세 창구·verify·ADM-04/07/11)·6.13.1 TurnstilePort·AC-06-66, 00장 AC-00-21~23, 05장 5.13.3, 08장 8.1.6·AC-08-06, dev_mail_outbox(템플릿 열 없음)
-- 선택: ① TURNSTILE_DRIVER=local은 토큰 없음·공백·`local-fail`을 실패로 본다(그 외 통과). 세 창구는 본문 스키마보다 먼저 토큰을 검사해 누락도 403 TURNSTILE_FAILED ② optout_domain 접수(POST /api/rights-requests, domain 있음) 즉시 `excluded_domains(domain, reason='optout', request_id)` 등록 → similar_site_candidates 뷰와 결과 표시 시점 재확인(5.13.3)으로 다음 요청부터 제외. 데이터 삭제는 관리자 처리 시 ③ ADM-07 `PATCH /api/admin/references/:id {status:'opted_out', rightsRequestId?}` → 5.13.3 삭제(행·캡처·특징·스크린샷 객체, 프리셋 needs_review)·excluded_domains 보장·요청 done+closed_at·감사 행 1(target_type='reference'). ADM-11 PATCH {status:'done'}이 optout_domain이면 같은 절차 ④ 알림 = `Deps.notify?(event)`(기본: ALERT_WEBHOOK_URL 있으면 POST, 없으면 생략). 문의 접수 1건 = notify 1회 ⑤ 영업일 = KST 월~금(공휴일 미반영, 사람 확인 HUMAN_TODO 후보). ADM-05 목록 항목에 `overdue` ⑥ copyright·trademark 자동 비공개는 서로 다른 ip_hmac 3개째(같은 IP 반복은 1로 셈) ⑦ 메일 식별은 본문(verify URL, /me 링크)로 한다
+- 선택: ① TURNSTILE_DRIVER=local은 토큰 없음·공백·`local-fail`을 실패로 본다(그 외 통과). 세 창구는 본문 스키마보다 먼저 토큰을 검사해 누락도 403 TURNSTILE_FAILED ② optout_domain 접수(POST /api/rights-requests, domain 있음) 즉시 `excluded_domains(domain, reason='optout', request_id)` 등록 → similar_site_candidates 뷰와 결과 표시 시점 재확인(5.13.3)으로 다음 요청부터 제외. 데이터 삭제는 관리자 처리 시 ③ ADM-07 `PATCH /api/admin/references/:id {status:'opted_out', rightsRequestId?}` → 5.13.3 삭제(행·캡처·특징·스크린샷 객체, 프리셋 needs_review)·excluded_domains 보장·요청 done+closed_at·감사 행 1(target_type='reference'). ADM-11 PATCH {status:'done'}이 optout_domain이면 같은 절차 ④ 알림 = `Deps.notify?(event)`(기본: ALERT_WEBHOOK_URL 있으면 POST, 없으면 생략). 문의 접수 1건 = notify 1회 ⑤ 영업일 = KST 월~금(공휴일 미반영, 사람 확인 HUMAN_TODO 후보). ADM-05 목록 항목에 `overdue` ⑥ copyright·trademark 자동 비공개는 서로 다른 ip_hmac 3개째(같은 IP 반복은 1로 셈) ⑦ 메일 식별: local 드라이버 subject 접두 `[<템플릿 id>] `(06장 6.4.3 메일 표 아래 문장). 같은 주소·템플릿 하루 1통(8.9.5, magic_link 제외)은 발송 생략으로 처리
 - 영향 범위: apps/web/src/server/{share,support,admin}.ts, tests/acceptance/m7/{requests.test.ts,helpers.ts}
 - 되돌리기 비용: 낮음
 
@@ -1210,4 +1210,11 @@
 - 근거 탐색: 07장 7.2.1·7.2.4·7.2.7, 06장 6.10.3(T-21)·AC-06-64, 09장 9.4.9 ⑥, BLK-028(mixed 4번 미구현)
 - 선택: ① `pnpm eval:golden --mode mock|live [--smoke] [--scenario mixed] [--out <dir>(기본 eval/reports)] [--mock-cost-per-job <usd>(mock 전용, 잡 하나의 Mock 호출 원가 합이 이 값이 되게 호출마다 균등 배분)]` ② eval 잡은 시스템 eval 사용자(users 행 1개, is_internal=true)의 프로젝트로 돌리고 llm_calls.purpose='eval'로 기록해 spend_today(user_job)·사용자 한도에 넣지 않는다 ③ 매 LLM 호출 직전 spend_eval_run()+est > EVAL_RUN_BUDGET_USD면 즉시 중단, 리포트는 runsCompleted<runsPlanned·abortReason='EVAL_BUDGET_EXCEEDED'로 쓰고 종료 코드 1. 완주는 verdict와 무관하게 종료 코드 0(합격 판정은 release:check G2) ④ release:check는 M8 전체 구현 전에 `--stage G2 --golden-report <file>`만 먼저 둔다: runsCompleted<runsPlanned 또는 verdict.thresholds=FAIL이면 종료 코드 1 ⑤ 리포트 metrics.M3·M6은 {rate}(0~1), cases.runs.exposed.v는 5축 키
 - 영향 범위: scripts/eval/golden.ts, scripts/release/check.ts, package.json scripts, tests/acceptance/m7/golden-eval.test.ts
+- 되돌리기 비용: 낮음
+
+## ASM-172 · M7 · gap · 2026-12-04T06:28Z
+- 질문: verify:api-parity의 위치(scripts/verify는 잠금 경로)·출력 형식, 오류 코드의 copy/ko.ts 키 형식, 관리자 표의 "GET/PATCH …" 표기 해석
+- 근거 탐색: 09장 9.4.9 ⑪·9.5 잠금 경로, 06장 6.4.2·6.4.3 관리자 표, 01장 1.12.2(기본 규칙 U-13), 기존 api-contract ROUTES(AC-06-08)·m4 contract.test
+- 선택: ① `pnpm verify:api-parity` = `tsx scripts/data/api-parity.ts`(db:schema-parity와 같은 위치, 잠금 경로 scripts/verify 밖): FINAL 06장 6.4.3 엔드포인트(관리자 표의 GET/PATCH·말줄임 포함) ↔ ROUTES 응답 스키마 ↔ app/**/route.ts 메서드 대조, 결과 마지막 줄 `api-parity: 누락 0`(누락이 있으면 목록 + 종료 1) ② 관리자 "GET/PATCH /api/admin/references…"는 /api/admin/references 하나의 GET·PATCH로 읽고, 개별 대상 경로(:id)는 06장에 따로 적힌 것만 대조 ③ 오류 문구 키 = `KO["error.<CODE>"]`, 카탈로그 전 코드. 01장 1.12.2 표에 행이 없는 코드는 INTERNAL 행 문구와 같은 값(U-13 기본 규칙) ④ 요청 칸이 "—"가 아닌 POST·PATCH·PUT은 req 스키마 필수
+- 영향 범위: scripts/data/api-parity.ts, package.json, packages/api-contract/src/routes.ts, apps/web/src/copy/ko.ts, tests/acceptance/m7/contracts.test.ts
 - 되돌리기 비용: 낮음

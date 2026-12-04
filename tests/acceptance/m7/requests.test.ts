@@ -134,10 +134,10 @@ describe("AC-06-66 ②③ privacy_request 본인 확인", () => {
 
   it("AC-06-66 ③ 일치 주소 → privacy_verify 1통, 확인 전 처리 409, 링크 1회 302·2회째 410, 25시간 뒤 410", async () => {
     const o = await owner();
-    const send = () =>
+    const send = (email = o.email) =>
       P.call(new Jar(), "POST", "/api/rights-requests", {
         type: "privacy_request",
-        requesterEmail: o.email,
+        requesterEmail: email,
         requesterRole: "owner",
         details: "삭제 요청",
         turnstileToken: "local-ok",
@@ -145,7 +145,8 @@ describe("AC-06-66 ②③ privacy_request 본인 확인", () => {
     const r = await send();
     expect(r.status).toBe(201);
     const box = await mailsTo(P, o.email);
-    const verifyMails = box.filter((m) => VERIFY_RE.test(m.body));
+    // local 드라이버는 subject 앞에 템플릿 id를 붙인다(06장 6.4.3 메일 표 아래 문장)
+    const verifyMails = box.filter((m) => m.subject.startsWith("[privacy_verify]"));
     expect(verifyMails.length).toBe(1);
     const url = (VERIFY_RE.exec(verifyMails[0]?.body ?? "") ?? [""])[0];
     expect(url).toContain(String(r.body.requestId));
@@ -174,10 +175,11 @@ describe("AC-06-66 ②③ privacy_request 본인 확인", () => {
     expect(((await second.json()) as { error?: { code?: string } }).error?.code).toBe(
       "VERIFY_LINK_INVALID",
     );
-    // 새 요청의 링크를 25시간 뒤에 연다
-    const r2 = await send();
-    const all = (await mailsTo(P, o.email)).filter((m) =>
-      m.body.includes(String(r2.body.requestId)),
+    // 같은 주소·템플릿은 하루 1통(8.9.5)이라 다른 계정의 새 요청 링크를 25시간 뒤에 연다
+    const o2 = await owner();
+    const r2 = await send(o2.email);
+    const all = (await mailsTo(P, o2.email)).filter(
+      (m) => m.subject.startsWith("[privacy_verify]") && m.body.includes(String(r2.body.requestId)),
     );
     const url2 = (VERIFY_RE.exec(all[0]?.body ?? "") ?? [""])[0];
     expect(url2).not.toBe("");
@@ -208,7 +210,9 @@ describe("AC-00-22 · AC-06-66 ④ 신고 자동 비공개", () => {
     const g = await P.call(new Jar(), "GET", `/api/share/${o.shareId}`);
     expect(g.status).toBe(410);
     expect((g.body.error as { code?: string } | undefined)?.code).toBe("SHARE_HIDDEN");
-    const notice = (await mailsTo(P, o.email)).filter((m) => m.body.includes("/me"));
+    const notice = (await mailsTo(P, o.email)).filter((m) =>
+      m.subject.startsWith("[share_hidden_notice]"),
+    );
     expect(notice.length).toBe(1);
     expect(notice[0]?.body).not.toContain(secret);
     expect(notice[0]?.subject).not.toContain(secret);
