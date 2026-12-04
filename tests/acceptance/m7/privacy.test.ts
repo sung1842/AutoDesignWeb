@@ -614,7 +614,7 @@ describe("남용 방지 묶음(AC-08-43·43b)", () => {
       await P.call(new Jar(), "POST", "/api/support", {
         category: "other",
         email: addr,
-        body: `문의 ${i}`,
+        body: `문의 드립니다 번호 ${i} 확인 부탁`,
         turnstileToken: "local-ok",
       });
     expect(

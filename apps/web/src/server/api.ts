@@ -17,7 +17,7 @@ import {
 import type { AuthPort } from "@tastefit/auth";
 import type { DbPort } from "@tastefit/db";
 import { PUBLIC_BUCKETS, verifyFsSignature, type StoragePort } from "@tastefit/storage";
-import { callback, me, saveConsents } from "./auth";
+import { callback, me, mfaEnroll, mfaVerify, saveConsents } from "./auth";
 import { createBriefDraft, getBriefDraft } from "./brief";
 import { cancelGeneration, createGeneration, getGeneration } from "./generations";
 import { redeemInvite } from "./invites";
@@ -83,6 +83,15 @@ const PUBLIC_CACHE = "public, max-age=31536000, immutable";
 type Route = (c: Ctx, d: Deps, m: RegExpExecArray) => Promise<Response>;
 const R: [string, RegExp, Route][] = [
   ["GET", /^\/auth\/callback$/, (c, d) => callback(c, d)],
+  ["POST", /^\/api\/auth\/mfa\/enroll$/, async (c, d) => json(c, 200, await mfaEnroll(c, d))],
+  [
+    "POST",
+    /^\/api\/auth\/mfa\/verify$/,
+    async (c, d) => {
+      await mfaVerify(c, d, await readJson(c));
+      return noContent(c);
+    },
+  ],
   [
     "POST",
     /^\/api\/brief-drafts$/,

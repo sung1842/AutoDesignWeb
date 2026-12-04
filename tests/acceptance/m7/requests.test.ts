@@ -73,7 +73,7 @@ describe("AC-06-66 ① Turnstile 실패 → 403, DB·메일 변화 0", () => {
     const before = await counts();
     const bodies: [string, Record<string, unknown>][] = [
       [`/api/share/${o.shareId}/report`, { reason: "phishing", details: "x" }],
-      ["/api/support", { category: "bug", email: "t@example.com", body: "문의" }],
+      ["/api/support", { category: "bug", email: "t@example.com", body: "문의 내용입니다 확인 부탁드려요" }],
       [
         "/api/rights-requests",
         {
@@ -250,7 +250,7 @@ describe("AC-00-21 문의", () => {
       {
         category: "generation",
         email: "help@example.com",
-        body: "생성이 멈췄어요",
+        body: "시안 생성이 중간에 멈췄어요. 다시 해도 같아요",
         turnstileToken: "local-ok",
       },
       ip(70),

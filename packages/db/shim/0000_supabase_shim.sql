@@ -46,6 +46,17 @@ BEGIN
     updated_at timestamptz,
     not_after timestamptz
   );
+  -- native TOTP 요소(Supabase auth.mfa_factors 대응, ASM-166). secret은 base32, last_step = 마지막으로 쓴 30초 스텝(재사용 거부)
+  CREATE TABLE auth.mfa_factors (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
+    factor_type text NOT NULL DEFAULT 'totp',
+    status text NOT NULL CHECK (status IN ('unverified', 'verified')),
+    secret text NOT NULL,
+    last_step bigint,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz
+  );
 
   -- auth.uid()·auth.role()·auth.jwt() = request.jwt.claims(SET LOCAL, DbPort.withUser·withAnon)
   CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS

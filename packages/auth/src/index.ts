@@ -5,6 +5,9 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { q, type Aal, type DbPort } from "@tastefit/db";
 import { createLocalMail, type MailPort } from "@tastefit/mail";
+import { matchStep, newTotpSecret } from "./totp.js";
+
+export { totpAt, stepOf, base32Decode, base32Encode } from "./totp.js";
 
 export const PACKAGE_NAME = "@tastefit/auth";
 
@@ -27,7 +30,8 @@ export interface Exchanged {
   /** auth.users 행을 이번에 만들었는지. */
   isNewAuthUser: boolean;
 }
-export type AuthErrorCode = "LINK_EXPIRED" | "LINK_INVALID";
+export type AuthErrorCode =
+  "LINK_EXPIRED" | "LINK_INVALID" | "MFA_EXISTS" | "MFA_INVALID" | "SESSION_INVALID";
 export class AuthError extends Error {
   override readonly name = "AuthError";
   constructor(readonly code: AuthErrorCode) {
@@ -48,6 +52,10 @@ export interface AuthPort {
   signOut(session: string): Promise<void>;
   adminSignOutAll(uid: string): Promise<void>;
   adminDeleteUser(uid: string): Promise<void>;
+  /** TOTP 등록(미검증 요소는 새 비밀로 덮어씀). 검증된 요소가 있으면 AuthError MFA_EXISTS. */
+  enrollTotp(session: string, issuer: string): Promise<{ secret: string; otpauthUri: string }>;
+  /** TOTP 검증 → 같은 사용자의 새 aal2 세션 값. 틀림·만료·재사용은 AuthError MFA_INVALID. */
+  verifyTotp(session: string, code: string, nowMs?: number): Promise<string>;
 }
 
 // ---- HS256(JWS compact) ----
@@ -182,6 +190,66 @@ export function createLocalAuth(o: LocalAuthOptions): AuthPort {
           [uid],
         ),
       );
+    },
+
+    async enrollTotp(session, issuer) {
+      const u = await this.getUser(session);
+      if (!u) throw new AuthError("SESSION_INVALID");
+      const secret = newTotpSecret();
+      await o.db.withService(async (tx) => {
+        const v = await q(
+          tx,
+          "select 1 from auth.mfa_factors where user_id = $1 and status = 'verified'",
+          [u.id],
+        );
+        if (v.rowCount > 0) throw new AuthError("MFA_EXISTS");
+        await q(tx, "delete from auth.mfa_factors where user_id = $1 and status = 'unverified'", [
+          u.id,
+        ]);
+        await q(
+          tx,
+          "insert into auth.mfa_factors (user_id, status, secret) values ($1, 'unverified', $2)",
+          [u.id, secret],
+        );
+      });
+      const label = encodeURIComponent(`${issuer}:${u.email}`);
+      return {
+        secret,
+        otpauthUri: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`,
+      };
+    },
+
+    async verifyTotp(session, code, nowMs = Date.now()) {
+      const u = await this.getUser(session);
+      if (!u) throw new AuthError("SESSION_INVALID");
+      return o.db.withService(async (tx) => {
+        const f = (
+          await q(
+            tx,
+            "select id, secret, last_step from auth.mfa_factors where user_id = $1 order by (status = 'verified') desc, created_at desc limit 1 for update",
+            [u.id],
+          )
+        ).rows[0];
+        if (!f) throw new AuthError("MFA_INVALID");
+        const last = f.last_step === null || f.last_step === undefined ? null : Number(f.last_step);
+        const step = matchStep(String(f.secret), code, nowMs, last);
+        if (step === null) throw new AuthError("MFA_INVALID");
+        await q(
+          tx,
+          "update auth.mfa_factors set status = 'verified', last_step = $2, updated_at = now() where id = $1",
+          [f.id, step],
+        );
+        const sid = randomUUID();
+        await q(tx, "insert into auth.sessions (id, user_id) values ($1, $2)", [sid, u.id]);
+        return sign(o.secret, {
+          typ: "session",
+          sub: u.id,
+          role: "authenticated",
+          aal: "aal2",
+          sid,
+          exp: nowS() + SESSION_TTL_S,
+        });
+      });
     },
 
     async adminDeleteUser(uid) {

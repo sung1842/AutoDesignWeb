@@ -420,7 +420,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
           {
             category: "bug",
             email: "a@example.com",
-            body: "버튼이 안 눌려요",
+            body: "시작 버튼이 눌리지 않아요. 확인 부탁드려요",
             turnstileToken: "local-ok",
           },
           ip(30),
@@ -466,7 +466,7 @@ describe("6.10.1 한도 + 1 → 429 RATE_LIMITED + Retry-After", () => {
           {
             category: "other",
             email: "b@example.com",
-            body: `문의 ${i}`,
+            body: `문의 드립니다 번호 ${i} 확인 부탁`,
             turnstileToken: "local-ok",
           },
           IP,

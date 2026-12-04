@@ -162,6 +162,52 @@ export async function callback(c: Ctx, d: Deps): Promise<Response> {
   );
 }
 
+/** 6.5.4 관리자 후보 = users.role='admin' ∧ 요청 시점 ADMIN_EMAILS(세션 aal 무관). 아니면 null. */
+export async function adminCandidate(c: Ctx, d: Deps): Promise<AuthUser | null> {
+  const u = c.session ? await authOf(d).getUser(c.session) : null;
+  if (!u || !isAdminEmail(d, u.email)) return null;
+  const r = await d.db.withService((tx) => q(tx, "select role from users where id = $1", [u.id]));
+  return r.rows[0]?.role === "admin" ? u : null;
+}
+/** 6.5.4·6.11.2 관리자 = 후보 ∧ aal2(매 요청 검사, 캐시 없음). 아니면 존재 은닉 404(일반 NOT_FOUND와 같은 본문). */
+export async function requireAdmin(c: Ctx, d: Deps): Promise<AuthUser> {
+  const u = await adminCandidate(c, d);
+  if (!u || u.aal !== "aal2") throw new ApiError("NOT_FOUND", "no route");
+  return u;
+}
+/** POST /api/auth/mfa/enroll(ASM-166 ①): 후보만, 검증된 요소가 있으면 404. */
+export async function mfaEnroll(c: Ctx, d: Deps): Promise<{ secret: string; otpauthUri: string }> {
+  const u = await adminCandidate(c, d);
+  if (!u || !c.session) throw new ApiError("NOT_FOUND", "no route");
+  try {
+    return await authOf(d).enrollTotp(c.session, "TasteFit");
+  } catch (e) {
+    if (isAuthError(e)) throw new ApiError("NOT_FOUND", "no route");
+    throw e;
+  }
+}
+/** POST /api/auth/mfa/verify {code} → aal2 세션 쿠키(ASM-166 ②). 틀린 코드는 400. */
+export async function mfaVerify(c: Ctx, d: Deps, body: unknown): Promise<void> {
+  const u = await adminCandidate(c, d);
+  if (!u || !c.session) throw new ApiError("NOT_FOUND", "no route");
+  const code =
+    typeof (body as { code?: unknown })?.code === "string" ? (body as { code: string }).code : "";
+  try {
+    const s = await authOf(d).verifyTotp(
+      c.session,
+      code.trim(),
+      (d.now?.() ?? new Date()).getTime(),
+    );
+    c.cookies.push(sessionCookie(s));
+  } catch (e) {
+    if (isAuthError(e))
+      throw new ApiError("VALIDATION_FAILED", "invalid code", {
+        issues: [{ path: "code", code: "mfa" }],
+      });
+    throw e;
+  }
+}
+
 /** 헤더 서버 액션: 로그아웃. 세션 폐기 + anon_id 재발급(6.5.2). 응답에 붙일 Set-Cookie 헤더. */
 export async function logout(d: Deps, req: Request): Promise<Headers> {
   const s = readCookie(req, SESSION_COOKIE);
