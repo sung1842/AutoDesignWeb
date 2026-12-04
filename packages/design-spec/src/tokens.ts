@@ -209,17 +209,8 @@ function fontGroup(pairing: PairingFull, headlineWeight: number, data: DesignDat
 }
 
 /** 3.1.5 단계(이름 → n). 키는 type 그룹 토큰 이름, 값은 단계 이름(t-…)과 n. */
-export const TYPE_STEPS: readonly { key: string; step: string; n: number }[] = [
-  { key: "caption", step: "t-caption", n: -2 },
-  { key: "small", step: "t-small", n: -1 },
-  { key: "body", step: "t-body", n: 0 },
-  { key: "lead", step: "t-lead", n: 1 },
-  { key: "h4", step: "t-4", n: 2 },
-  { key: "h3", step: "t-3", n: 3 },
-  { key: "h2", step: "t-2", n: 4 },
-  { key: "h1", step: "t-1", n: 5 },
-  { key: "display", step: "t-display", n: 6 },
-];
+export { TYPE_STEPS } from "./type-spec.js";
+import { TYPE_STEPS } from "./type-spec.js";
 export { TYPE_SPEC } from "./type-spec.js";
 import { TYPE_SPEC } from "./type-spec.js";
 const MOBILE_RATIO: Record<string, number> = { "1.333": 1.25, "1.25": 1.2, "1.2": 1.15 };
@@ -566,20 +557,4 @@ export function deriveTokensImpl(input: DeriveInputLite, data: DesignData): Deri
   return { tokenSet, accentTextSafe, inverseButtonMode };
 }
 
-/** 3.1.5 보간: 375에서 m, 1280에서 d, clamp(m, A + B·vw/100, d). 반올림 없음. */
-export function expectedSizeImpl(
-  tokens: Record<string, unknown>,
-  step: string,
-  vw: number,
-): number {
-  const s = TYPE_STEPS.find((x) => x.step === step || x.key === step);
-  if (!s) throw new Error(`expectedSize: 단계 없음 ${step}`);
-  const tok = (tokens.type as Group | undefined)?.[s.key] as Tok | undefined;
-  if (!tok) throw new Error(`expectedSize: 토큰 없음 type.${s.key}`);
-  const d = (tok.$value as { fontSize: { value: number } }).fontSize.value;
-  const m =
-    (tok.$extensions?.["app.tastefit"] as { mobileSize?: number } | undefined)?.mobileSize ?? d;
-  const B = (d - m) / ((TYPE_SPEC.vwDesktop - TYPE_SPEC.vwMobile) / 100);
-  const A = m - B * (TYPE_SPEC.vwMobile / 100);
-  return Math.min(d, Math.max(m, A + (B * vw) / 100));
-}
+export { expectedSizeImpl } from "./type-spec.js";

@@ -9,7 +9,7 @@ import {
   type PTree,
   type SpecLike,
 } from "@tastefit/renderer/browser";
-import { applyTree, type Tree } from "./edit-apply";
+import { applyTree, type HeadlineWarn, type Tree } from "./edit-apply";
 import { kitTokens, type TokenKit } from "./edit-kit";
 
 export interface CompileKit {
@@ -23,13 +23,15 @@ export interface CompileKit {
   webOrigin: string;
   /** 서버가 서브셋 파일을 미리 만든 서체 계획 해시. 밖이면 서버 미리보기(ensureFonts)를 거친다. */
   fontHashes: string[];
+  /** blocks.json variant → text_cols(헤드라인 줄 예산 T-30). */
+  textCols: Record<string, { lg: number; base: number }>;
 }
 
 export function clientPreview(
   ck: CompileKit,
   kit: TokenKit,
   es: EditState,
-): { html: string; contrast: string[]; fonts: FontPlan } | null {
+): { html: string; contrast: string[]; fonts: FontPlan; headlineWarn: HeadlineWarn[] } | null {
   const edits = es.l2 as Record<string, string | number | undefined>;
   const hasL2 = Object.values(edits).some((v) => v !== undefined);
   let tokens = ck.tokens;
@@ -42,7 +44,7 @@ export function clientPreview(
     contrast = k.contrast;
     for (const [key, v] of Object.entries(edits)) if (v !== undefined) l2[key] = String(v);
   }
-  const t = applyTree(ck.tree, es);
+  const t = applyTree(ck.tree, es, { tokens, textCols: ck.textCols });
   const spec = { ...ck.spec, l2, tokens } as SpecLike;
   const { html, fonts } = compileEditPreview(
     spec,
@@ -50,5 +52,5 @@ export function clientPreview(
     ck.data,
     ck.webOrigin,
   );
-  return { html, contrast, fonts };
+  return { html, contrast, fonts, headlineWarn: t.headlineWarn };
 }

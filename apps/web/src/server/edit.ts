@@ -1,7 +1,13 @@
 // 편집 적용 공통 로직(R-17): 저장 게이트(saveVersion)와 편집 미리보기(previewEdit)가 같은 함수로 EditState를 v1에 적용한다.
 // mockups.ts에서 옮김(M6-05a, ASM-148). 렌더 없이 판정하는 저장 게이트 규칙은 D-0623.
 import type { EditState } from "@tastefit/api-contract";
-import { applyTree, textsOf, type Tree, type Violation } from "../lib/edit-apply";
+import {
+  applyTree,
+  textsOf,
+  type HeadlineWarn,
+  type Tree,
+  type Violation,
+} from "../lib/edit-apply";
 export * from "../lib/edit-apply";
 import { judgeAbuse } from "@tastefit/compliance";
 import { findRepoRoot, thresholdNumber } from "@tastefit/config";
@@ -43,6 +49,17 @@ export interface AppliedEdit {
   tokens: Record<string, unknown>;
   tree: Tree;
   violations: Violation[];
+  headlineWarn: HeadlineWarn[];
+}
+
+/** blocks.json variant → text_cols(헤드라인 줄 예산 T-30). */
+export function textColsOf(data: DesignData): Record<string, { lg: number; base: number }> {
+  const out: Record<string, { lg: number; base: number }> = {};
+  for (const b of data.blocks as unknown as {
+    variants?: { id: string; text_cols?: { lg: number; base: number } }[];
+  }[])
+    for (const v of b.variants ?? []) if (v.text_cols) out[v.id] = v.text_cols;
+  return out;
 }
 
 /** EditState → v1 스냅샷(tokens·layout_tree)에 적용하고 저장 게이트(G-01·02·09·10·12·13)를 판정한다. */
@@ -82,7 +99,7 @@ export function applyEdit(
     }
   }
   // ② 트리: 섹션·텍스트·이미지
-  const t = applyTree(v1.layout_tree as Tree, es);
+  const t = applyTree(v1.layout_tree as Tree, es, { tokens, textCols: textColsOf(data) });
   violations.push(...t.violations);
   const g01 = GATE_FNS["G-01"]?.({ spec: { ...spec, l2 }, tree: t.tree });
   if (g01 && !g01.pass) violations.push({ gateId: "G-01", reason: g01.violations.join("; ") });
@@ -104,5 +121,5 @@ export function applyEdit(
   for (const a of judgeAbuse(t.edited))
     violations.push({ gateId: "G-13", value: a.term, reason: a.reason });
 
-  return { l2, tokens, tree: t.tree, violations };
+  return { l2, tokens, tree: t.tree, violations, headlineWarn: t.headlineWarn };
 }

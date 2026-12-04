@@ -18,7 +18,15 @@ import {
 import { compilePage, editCsp } from "@tastefit/renderer";
 import { harmonyScore, loadHarmony } from "@tastefit/scoring";
 import { colorName } from "@tastefit/taxonomy";
-import { DESIGN, applyEdit, textNodeOf, tokenContrast, type Tree, type Violation } from "./edit";
+import {
+  DESIGN,
+  applyEdit,
+  textNodeOf,
+  tokenContrast,
+  type HeadlineWarn,
+  type Tree,
+  type Violation,
+} from "./edit";
 import { ensureFonts } from "./static-assets";
 
 export interface StepOption {
@@ -330,6 +338,8 @@ export interface EditPreview {
   harmonyWorst: string | null;
   /** 저장 게이트 위반(대비 제외). 저장 시 422가 될 항목. */
   violations: Violation[];
+  /** 하향 뒤에도 넘치는 헤드라인(T-30 경고). */
+  headlineWarn: HeadlineWarn[];
 }
 
 /** 조작 직후 미리보기(4.15.2): applyEdit → 컴파일(CSP meta) → 조화 점수. LLM 호출 0. */
@@ -357,5 +367,6 @@ export function previewEdit(
     harmonyFloor: thresholdNumber("generation.harmonyFloor"),
     harmonyWorst: worst ? harmonyName(worst.id) : null,
     violations: a.violations.filter((v) => v.gateId !== "G-02"),
+    headlineWarn: a.headlineWarn,
   };
 }

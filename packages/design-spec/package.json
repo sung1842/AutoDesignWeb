@@ -13,6 +13,10 @@
     "./tokens-css": {
       "types": "./dist/tokens-css.d.ts",
       "default": "./dist/tokens-css.js"
+    },
+    "./headline": {
+      "types": "./dist/headline.d.ts",
+      "default": "./dist/headline.js"
     }
   },
   "scripts": {

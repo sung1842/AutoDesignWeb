@@ -151,7 +151,7 @@ export function Editor({ view }: { view: EditorView }) {
         setModel(prev);
         setBanner("edit.contrastReject");
         const back = clientPreview(view.compile, view.kit, toEditState(prev));
-        if (back) setPv((p) => ({ ...p, html: back.html }));
+        if (back) setPv((p) => ({ ...p, html: back.html, headlineWarn: back.headlineWarn }));
       };
       const local = clientPreview(view.compile, view.kit, es);
       if (local && fontsReady.current.has(local.fonts.hash)) {
@@ -160,7 +160,7 @@ export function Editor({ view }: { view: EditorView }) {
           return;
         }
         setModel(next);
-        setPv((p) => ({ ...p, html: local.html }));
+        setPv((p) => ({ ...p, html: local.html, headlineWarn: local.headlineWarn }));
         setBanner((b) => (b === "edit.contrastReject" ? null : b));
         verifyTimer.current = setTimeout(() => {
           void previewAction(view.mockupId, es).then((r) => {
@@ -542,6 +542,7 @@ export function Editor({ view }: { view: EditorView }) {
           maxLength={x.maxLength}
           value={val(`T:${x.path}`)}
           alternatives={x.alternatives}
+          warnLines={pv.headlineWarn.find((w) => w.path === x.path)?.lines ?? 0}
           onCommit={(v) => op({ kind: "text", path: x.path, after: v })}
         />
       ))}
@@ -902,6 +903,8 @@ function TextField(props: {
   maxLength: number;
   value: string;
   alternatives: string[];
+  /** 0이 아니면 "제목이 길어 {n}줄로 보여요"(T-30, 저장은 막지 않음). */
+  warnLines: number;
   onCommit: (v: string) => void;
 }) {
   const [v, setV] = useState(props.value);
@@ -928,6 +931,11 @@ function TextField(props: {
         <span className="svc-muted">
           {v.length}/{props.maxLength}
         </span>
+        {props.warnLines > 0 ? (
+          <span className="svc-edit-warn" role="status">
+            {t("edit.headlineLong", { n: props.warnLines })}
+          </span>
+        ) : null}
       </label>
       {props.alternatives.length > 0 ? (
         <div

@@ -90,3 +90,40 @@ describe("S09 컴파일 키트 서체 준비(05g3)", () => {
     }
   });
 });
+
+describe("S09 헤드라인 줄 예산(T-30, ASM-164): role_overrides 하향·복원·경고, 브라우저 = 서버", () => {
+  for (const [typeId, purpose] of CASES)
+    it(`${typeId}·${purpose}: 짧은 제목 = v1 단계, 긴 제목 = 1단 하향, 아주 긴 제목 = 경고`, () => {
+      const { spec, tree } = standardTree(typeId, purpose, data);
+      const s = spec as DesignSpec;
+      const o = editOptions(s, tree, data);
+      const v1 = { tokens: s.tokens, layout_tree: tree };
+      const kit = buildTokenKit(s, o, data);
+      const ck = buildCompileKit(s, v1, kit, o, WEB, data);
+      const t = tree as unknown as {
+        sections: { id: string; block: string; role_overrides?: Record<string, string> }[];
+      };
+      const hero = t.sections.find((x) => x.block === "hero");
+      if (!hero) return;
+      const path = `slots.${hero.id}.headline`;
+      const at = (text: string) => {
+        const es: EditState = { ...empty, texts: { [path]: text } };
+        const want = previewEdit(s, v1, es, { name: "" }, WEB, data);
+        const got = clientPreview(ck, kit, es);
+        expect(got?.html === want.html, text).toBe(true);
+        expect(got?.headlineWarn, text).toEqual(want.headlineWarn);
+        const step = /<h1[^>]*data-step="([^"]+)"/.exec(want.html)?.[1] ?? null;
+        return { step, warn: want.headlineWarn };
+      };
+      const short = at("짧은 제목");
+      expect(short.step).toBe(hero.role_overrides?.headline ?? null);
+      expect(short.warn).toEqual([]);
+      const long = at("가".repeat(24));
+      const lower = long.step;
+      // 24자: 기본 단계 예산을 넘으면 1단 하향(t-display→t-1, t-1→t-2), 넘지 않으면 v1 값 유지
+      expect([hero.role_overrides?.headline ?? null, "t-1", "t-2"]).toContain(lower);
+      const huge = at("가나다라마바사 ".repeat(20).trim());
+      expect(huge.warn.length).toBe(1);
+      expect(huge.warn[0]?.lines ?? 0).toBeGreaterThan(2);
+    });
+});

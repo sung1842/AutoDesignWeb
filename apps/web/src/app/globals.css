@@ -388,6 +388,10 @@ button {
   display: grid;
   gap: 12px;
 }
+.svc-edit-warn {
+  color: var(--svc-danger);
+  font-size: 0.875rem;
+}
 .svc-edit-alts {
   display: flex;
   flex-wrap: wrap;

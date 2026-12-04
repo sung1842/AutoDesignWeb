@@ -1155,3 +1155,10 @@
 - 선택: 대상 = 단일 문구 슬롯(copy·link.label, 목록 항목·.sub 제외). 출처 = 잡의 copy_deck에서 슬롯 deck_ref 키의 다른 옵션 문구(빈 값·중복·현재 옵션 제외, `deckAlternatives`). 칩을 누르면 입력 정지 대기 없이 text op 1개. 칩 묶음은 label 밖(라벨 안 대화형 요소 금지). 헤드라인 줄 예산(T-30 role_overrides)은 다음 단위
 - 영향 범위: packages/design-spec/src/standard.ts, apps/web/src/server/{edit-options.ts,editor.ts}, apps/web/src/app/edit/[mockupId]/editor.tsx, e2e/m6/edit.spec.ts
 - 되돌리기 비용: 낮음
+
+## ASM-164 · M6 · conflict · 2026-12-04T06:20Z
+- 질문: 01장 1.8.4 헤드라인 줄 예산(T-30) "role_overrides를 op에 함께 기록"을 EditState(.strict(), role_overrides 필드 없음, ASM-138)에서 어떻게 지키나 + 브라우저 미리보기에서 headlineBudget(design-spec standard.ts, node import)을 어떻게 쓰나
+- 근거 탐색: 01장 1.8.4, 03장 3.8.1, 04장 4.5.2 role_overrides·AC-04-46 ④(클라이언트 = 서버 재컴파일)
+- 선택: ① op에 따로 적지 않고 applyTree가 편집된 헤드라인 텍스트·그 상태 tokenSet·variant text_cols에서 결정론적으로 다시 계산(기본 단계 예산 안 → v1 값, 넘으면 LOWER_STEP 1단, 하향 뒤에도 넘치면 경고 {n}줄 — n = 처음 넘친 뷰포트(1280→375)의 ⌈글자/한 줄⌉). 저장 게이트·미리보기·브라우저가 같은 함수 ② design-spec에 `./headline` 서브패스(순수: TYPE_STEPS·expectedSizeImpl을 type-spec.ts로, 3.8.1 함수를 headline.ts로 옮기고 기존 경로는 재수출) ③ 경고는 입력란 아래 role=status, 저장은 막지 않음 ④ edit-preview.test에서 3유형 × 짧은·24자·아주 긴 제목의 html·경고가 브라우저 = 서버
+- 영향 범위: packages/design-spec/src/{headline.ts,type-spec.ts,tokens.ts,standard.ts,package.json}, apps/web/src/{lib/edit-apply.ts,lib/edit-preview.ts,server/edit.ts,server/edit-options.ts,server/edit-kit.ts,app/edit/[mockupId]/editor.tsx,copy/ko.ts}
+- 되돌리기 비용: 낮음

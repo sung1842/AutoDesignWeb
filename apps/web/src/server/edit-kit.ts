@@ -11,7 +11,7 @@ import { EditStateSchema, type EditState } from "@tastefit/api-contract";
 import type { Tree } from "../lib/edit-apply";
 import { kitKey, type TokenKit } from "../lib/edit-kit";
 import { clientPreview, type CompileKit } from "../lib/edit-preview";
-import { DESIGN, tokenContrast } from "./edit";
+import { DESIGN, textColsOf, tokenContrast } from "./edit";
 import { ensureFonts } from "./static-assets";
 import type { EditOptions } from "./edit-options";
 
@@ -115,6 +115,7 @@ export function buildCompileKit(
     tokens: v1.tokens as Record<string, unknown>,
     webOrigin,
     fontHashes: [],
+    textCols: textColsOf(data),
     data: {
       blocks: d.blocks.map((b) => ({
         id: b.id,
