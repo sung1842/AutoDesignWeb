@@ -1127,3 +1127,10 @@
 - 선택: ① 토큰 키트: 서버가 편집기 선택지 값마다 deriveTokens를 돌려 tokenSet 최상위 그룹별 의존 L2 키를 섭동으로 찾고, 그룹마다 의존 키 조합 전부의 값을 표로 만든다(`server/edit-kit.ts buildTokenKit`). 브라우저는 `lib/edit-kit.ts kitTokens`(import 0)로 병합 → deriveTokens와 바이트 동일(edit-kit.test: 8유형 허용 조합 전부). 키트 밖 조합이면 null → 서버 계산으로 대체 ② 대비 위반은 color 표 항목마다 미리 계산(G-02 같은 목록) ③ 임계값은 서버에서만 읽는다(키트에는 결과만) ④ 다음 단위: applyTree를 fs 없는 모듈로 옮기고 renderer `./compile` 서브패스로 브라우저 컴파일 → 미리보기 서버 액션 제거
 - 영향 범위: apps/web/src/{lib/edit-kit.ts,server/edit-kit.ts}
 - 되돌리기 비용: 낮음
+
+## ASM-160 · M6 · conflict · 2026-12-04T03:20Z
+- 질문: ASM-159 다음 단계 — 브라우저 컴파일을 어떻게 서버 미리보기와 같게 유지하고, 조화 점수·정적 게이트·서체 서브셋은 어디서 채우나
+- 근거 탐색: 01장 1.8.5, 04장 4.9.1(isomorphic), 06장 AC-06-42(구간 네트워크 0, /fonts 캐시 적중), 06장 6.11.4 (b) CSP
+- 선택: ① renderer `./browser` 서브패스(blocks 등록 + compilePageImpl + editCsp, node import 0). m2.ts는 editCsp를 재수출 ② `lib/edit-preview.ts clientPreview` = applyTree + kitTokens(l2 편집 없으면 v1 tokens, 서버 applyEdit와 같음) + compileEditPreview. 편집기 뷰가 CompileKit(v1 명세·트리·tokens·DataLike 필드만 줄인 데이터 ~90KB)을 싣는다 ③ 서버 previewEdit와 html 바이트 동일(edit-preview.test, 3유형×스타일·팔레트·서체·순서·숨김·텍스트·이미지) ④ 서체 서브셋: 키트 생성 때 v1과 "한 키만 바꾼" 조합의 계획을 ensureFonts로 미리 만들고 해시 목록을 싣는다. 계획 해시가 목록 밖(텍스트 편집 등)이면 그 조작만 서버 미리보기 ⑤ 조화 점수·G-01/09/10/13 배너는 1.5초 디바운스 서버 확인(previewAction)이 채우고, 서버가 대비 위반을 내면 이전 모델로 되돌린다. 여러 키를 바꾼 조합에서 G-12(선택지 밖)는 화면 선택지가 막으므로 브라우저는 키트 값을 보여 주고 서버 확인이 바로잡는다
+- 영향 범위: packages/renderer/{src/browser.ts,src/m2.ts,package.json}, apps/web/src/{lib/edit-preview.ts,server/edit-kit.ts,server/editor.ts,app/edit/[mockupId]/editor.tsx}
+- 되돌리기 비용: 낮음

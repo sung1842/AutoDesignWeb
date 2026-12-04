@@ -1,5 +1,5 @@
 "use client";
-// S09 편집(01장 1.8): 스텝·후보 카드·섹션·텍스트 조작 → EditState → 서버 미리보기(ASM-148) → srcdoc 교체(더블 버퍼).
+// S09 편집(01장 1.8): 스텝·후보 카드·섹션·텍스트 조작 → EditState → 브라우저 컴파일(ASM-160, 서버 확인은 디바운스) → srcdoc 교체(더블 버퍼).
 // 표시 iframe은 sandbox="" + 스크립트 0, postMessage·message 리스너 0(R-17, AC-01-52). 슬롯 위치는 측정용 iframe
 // (sandbox="allow-same-origin", 스크립트 불가)에서 부모가 직접 잰다(04장 D-0413).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -20,10 +20,14 @@ import {
   type EditOrig,
   type OpInput,
 } from "../../../lib/editor-state";
+import { clientPreview } from "../../../lib/edit-preview";
 import { previewAction } from "./actions";
 import { ExportModal } from "./export-modal";
 import { ShareModal } from "./share-modal";
 import { backupKey, readBackup, useSave, type SaveStatus } from "./use-save";
+
+/** 브라우저 미리보기 뒤 서버 확인(조화·게이트·서체 서브셋) 지연. AC-06-42 측정 구간에 요청이 끼지 않게 1초보다 길게. */
+const VERIFY_DEBOUNCE_MS = 1500;
 
 const VIEWPORTS = [
   { w: 1280, key: "preview.desktop" },
@@ -130,24 +134,52 @@ export function Editor({ view }: { view: EditorView }) {
     else if (mode === "tablet") setVw(768);
   }, [mode]);
 
-  /** 모델 갱신 → 서버 미리보기. 대비 위반이면 조작 거부(이전 모델로, 1.8.5). */
+  /** 모델 갱신 → 브라우저 미리보기(05g3, ASM-160: 키트 병합 + isomorphic 컴파일, 네트워크 0). 대비 위반이면 조작 거부
+   *  (이전 모델 유지, 1.8.5). 조화 점수·정적 게이트 배너와 글자가 바뀐 서체 서브셋은 디바운스 서버 확인이 채운다.
+   *  키트에 없는 조합이거나 서브셋이 아직 없는 글자 집합(텍스트 편집)이면 서버 미리보기(ASM-148 경로). */
+  const fontsReady = useRef(new Set(view.compile.fontHashes));
+  const verifyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(verifyTimer.current), []);
   const commit = useCallback(
     async (next: EditModel) => {
       const prev = modelRef.current;
       if (next === prev) return;
-      setModel(next);
+      const es = toEditState(next);
       const my = (seq.current += 1);
-      const r = await previewAction(view.mockupId, toEditState(next));
-      if (my !== seq.current || !r) return;
-      if (r.contrast.length > 0) {
+      clearTimeout(verifyTimer.current);
+      const reject = () => {
         setModel(prev);
         setBanner("edit.contrastReject");
+        const back = clientPreview(view.compile, view.kit, toEditState(prev));
+        if (back) setPv((p) => ({ ...p, html: back.html }));
+      };
+      const local = clientPreview(view.compile, view.kit, es);
+      if (local && fontsReady.current.has(local.fonts.hash)) {
+        if (local.contrast.length > 0) {
+          setBanner("edit.contrastReject");
+          return;
+        }
+        setModel(next);
+        setPv((p) => ({ ...p, html: local.html }));
+        setBanner((b) => (b === "edit.contrastReject" ? null : b));
+        verifyTimer.current = setTimeout(() => {
+          void previewAction(view.mockupId, es).then((r) => {
+            if (my !== seq.current || !r) return;
+            if (r.contrast.length > 0) return reject();
+            setPv(r);
+          });
+        }, VERIFY_DEBOUNCE_MS);
         return;
       }
+      setModel(next);
+      const r = await previewAction(view.mockupId, es);
+      if (local && r) fontsReady.current.add(local.fonts.hash);
+      if (my !== seq.current || !r) return;
+      if (r.contrast.length > 0) return reject();
       setPv(r);
       setBanner((b) => (b === "edit.contrastReject" ? null : b));
     },
-    [view.mockupId],
+    [view.mockupId, view.compile, view.kit],
   );
   const op = useCallback(
     (i: OpInput) => void commit(pushOp(modelRef.current, i, newOpId(), new Date().toISOString())),

@@ -34,10 +34,8 @@ export function compilePage(
     data as Parameters<typeof compilePageImpl>[2],
   );
 }
-/** 6.11.4 (b) 편집 미리보기 srcdoc: 편집 토큰으로 컴파일하고 <head> 첫 요소로 CSP meta를 넣는다(ASM-059). */
-export function editCsp(webOrigin: string): string {
-  return `default-src 'none'; style-src 'unsafe-inline'; img-src ${webOrigin} data:; font-src ${webOrigin}; base-uri 'none'; form-action 'none'`;
-}
+export { editCsp } from "./browser.js";
+import { editCsp } from "./browser.js";
 export function compileForEdit(
   tokens: unknown,
   tree: unknown,
