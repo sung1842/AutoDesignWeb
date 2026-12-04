@@ -23,3 +23,13 @@ export {
   type JsonObject,
 } from "./thresholds.js";
 export { parseDotenv, withDotenv } from "./dotenv.js";
+export {
+  createLogger,
+  redact,
+  scrubText,
+  setLogSink,
+  type LogFields,
+  type LogLevel,
+  type LogService,
+  type Logger,
+} from "./log.js";

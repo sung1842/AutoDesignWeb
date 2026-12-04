@@ -2,6 +2,7 @@
 //   S1 명세 ×3 → S2 카피 1 + 레이아웃 6(스키마 수리 1회) → S3 확정 트리 → S4 컴파일 → S5 평가(evaluateCandidate)
 //   → S7 비전 채점(기록 전용) → S6 수정 루프 → S8 선택·폴백 → S9 저장, R-15 종료 상태(phase 순서 4.1, ASM-137).
 // 취소 신호·180s 강제 종료는 runJob(ASM-126).
+import { createLogger } from "@tastefit/config";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -46,6 +47,8 @@ import { evaluateCandidate, type EvaluateOptions } from "../quality/evaluate.js"
 import { openHarness, type Harness } from "../render/harness.js";
 import { finishGenerationJob } from "./finish.js";
 import { JOB_BEAT_MS } from "./queue.js";
+
+const LOG = createLogger("worker");
 
 const VARIANTS = ["v_true", "v_fit", "v_bal"] as const;
 /** 4.11.2 사양 상수: 잡당 레이아웃 repair_quality 상한(AC-04-23). */
@@ -662,9 +665,30 @@ export async function runGenerationJob(
   jobId: string,
   o: { claimedBy?: string } = {},
 ): Promise<{ status: string }> {
+  // 6.12.1 추적: web X-Request-Id → generation_jobs.request_id → worker 로그 requestId·jobId
+  const rid = await d.db
+    .withService((tx) => q(tx, "select request_id from generation_jobs where id = $1", [jobId]))
+    .then((r) => String(r.rows[0]?.request_id ?? ""))
+    .catch(() => "");
+  const t0 = Date.now();
+  LOG.info("job start", { requestId: rid, jobId, queue: "generate" });
   try {
-    return await runJob(d, jobId, o);
+    const r = await runJob(d, jobId, o);
+    LOG.info("job end", {
+      requestId: rid,
+      jobId,
+      queue: "generate",
+      status: r.status,
+      durationMs: Date.now() - t0,
+    });
+    return r;
   } catch (e) {
+    LOG.error("job failed", {
+      requestId: rid,
+      jobId,
+      queue: "generate",
+      errorCode: "RENDER_ERROR",
+    });
     process.stderr.write(`[generation] ${jobId} ${String((e as Error).stack ?? e)}\n`);
     await setJob(d.db, jobId, { error_message: String((e as Error).message ?? e).slice(0, 500) });
     await finishGenerationJob(d.db, jobId, {
