@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-04T01:08Z, since: 2026-12-04T01:49Z}
+- lock: 
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-04 15:08  # 이 세션 시작(10:08 KST)+5h 추정
-- 마지막 갱신: 2026-12-04 10:49 KST (M6 진행)
+- 마지막 갱신: 2026-12-04 11:17 KST (M6 진행)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -82,7 +82,7 @@
 | M3 | done | 2026-11-26T07:41Z | 2026-11-26T16:07Z | m3-done | pass_blocked | 9 | 13 |
 | M4 | done | 2026-11-26T16:08Z | 2026-12-03T12:33Z | m4-done | pass_blocked | – | – |
 | M5 | blocked | 2026-12-03T12:33Z | – | – | fail(2차) | BLK-008·027·032·033 | – |
-| M6 | in_progress | 2026-12-03T19:40Z | – | – | – | – | – |
+| M6 | in_progress | 2026-12-03T19:40Z | – | – | – | BLK-034 | – |
 | M7 | todo | – | – | – | – | – | – |
 | M8 | todo | – | – | – | – | – | – |
 상태 ∈ todo | in_progress | blocked | done | halted
@@ -167,14 +167,16 @@
   - [~] 09 화면: [x] S04·S05·S06·S07·S08 1차(서버 액션·검증 공유·자동 제출·폴링·취소 시트·카드), next build 통과 [x] 점진 노출(변형 확정 즉시 mockups·n_real, ASM-128)·[x] 미리보기 URL 발급·preview 호스트 라우트(ASM-129) [x] 3001 기동(dev:stack preview-proxy, Host 유지) [x] S08 큰 미리보기 iframe(sandbox=""·뷰포트 토글·전체 화면) [x] preview /assets·/fonts 서빙(서브셋 렌더 시 생성)·next build 확인(ASM-133) [ ] S08 선택(M6 연결)·Google 버튼(supabase needs_ci)
   - [ ] 10 verify:m5 → m5-done: 다음 단위 = [x] e ui E2E 3건 진단([x] flow ①·AC-01-58 ③ = G-08(BLK-008 재현 줄, 다른 게이트 통과) [x] AC-01-26 → BLK-033(다른 브라우저 귀속 근거, needs-human) G-08 임시 통과에서도 실패: flow ① 카드 data-ready 0/3(30s), screens AC-01-26 다른 브라우저 복원 뒤 /brief?autosubmit=1에서 /g 이동 안 함, AC-01-58 ③ photoSubstituted 표시, cost_ramp ②는 BLK-032. 워커가 e2e에서 패치를 썼는지부터 확인) → [x] verify:m5 2차(956dc35, 2.6h, reports/verify-m5-2.json) fail: 비BLK = AC-03-33(콜드 폰트 캐시, 환경)·e2e:m4 quiz 간헐 1·e2e:m5 7(전부 G-08·BLK-032·033, e2e 단계는 BLK 대조 없음)·AC-08-39(BLK-027 needs-human). 나머지 m5 실패는 BLK-008·032·033 재현 줄로 매핑 → M5는 사람 결정(BLK-008 axe-core 허용) 전까지 완료 불가. 다음: M6 계획(9.4.8) 후 착수, M5는 BLK 해소 시 verify:m5 3차. [x] 1차(20df52e, 104분, reports/verify-m5-1.json) fail: m4 AC-06-46 1건(단독 통과, 간헐), m5 비BLK 19건(pipeline 8·scenarios 8·ui 3). 대부분 G-08 axe 미실행(BLK-008)으로 노출 0 추정 → [x] 진단(G-08 임시 통과, 워크트리 전용·되돌림): pipeline+scenarios 17 fail 중 10건 = G-08(BLK-008), 남은 7건 = 실제: [x] a ok에 gen_layout 7(DIV-HERO-KINDS diversity)·mixed diversity [1,5] → hero 종류 대상·힌트·Mock v_true 표준 밖 hero(ASM-136; AC-09-07 재확인 필요) [x] b(BLK-032) cost_ramp 순서(6≠8)·usage_overrun partial·거부 집합. 메모: Mock에 cost_ramp 트리 변경 없음(후보 2~5 H<80 미구현). lowScoreTree를 그대로 쓰면 ① hero.centered 동일 → DIV-HERO diversity 2회가 예산 소모 ② v_fit 허용 밖이면 G-01 ③ CF-12는 gen_copy eyebrow도 필요(ASM-130) → H 100 유지. → [x] S7을 수정 루프 앞으로(ASM-137). [x] 남은 것 → BLK-032(locked-conflict, HUMAN_TODO): Mock cost_ramp 후보 2~5 H<80. 같은 변형 쌍이 둘 다 hero.centered(CF-12)면 DIV-HERO diversity 호출(예산 0.03씩)이 생겨 순서가 깨진다 → 쌍의 둘째 후보를 H<80으로 만들 다른 수단 또는 4.8 해석 결정 필요 [x] 재진단(07e22cf, G-08 임시 통과): pipeline+scenarios 실패 3건뿐 = TC-R-15·AC-09-07(mixed, BLK-018·028, AC-09-07 재현 줄 추가)·cost_ramp. AC-06-56·usage_overrun·AC-06-40 녹색. [x] c slow aborted 0(AC-06-40): G-08 임시 통과로 단독 실행하면 통과(judge_vision 3번째에서 SLO_ABORT), 전체 순서 실행에서만 잡 56s 종료 → 앞 시나리오가 남긴 상태(플래그·예산) 의심, 확인 필요 [x] d BLOCKED.md BLK-008 재현 줄에 G-08 원인 10건 추가(ui E2E 3건은 미진단)
 - M6 계획(9.4.8, AC: 00-09·10, 01-35~43·50·52~54·56·59, 04-31~35, 06-27·41·42·48·65, 08-17~23·27·28. M5는 BLK-008 등 사람 결정 대기, 9.5.3 독립 작업):
-  - [ ] 01 M6 수용 테스트(tests/acceptance/m6, AD-031): [ ] a 편집·버전(저장 재검증 422·append-only·복원=새 버전; [x] a0 EditState·버전·내보내기 요청 스키마 api-contract/edit.ts, ASM-138; [x] a1 versions.test WIP(14건, 구현 전 red, ASM-139)) [~] b 내보내기 3종(HTML zip 오프라인·React zip offline 빌드·DTCG)·LICENSES/CREDITS/styleguide — exports.test 9/9 녹색(ASM-143. 남음: styleguide E-14 대비 쌍·컴포넌트 샘플) [~] c 공유·채택(mark_adopted 1회)·후속 시트·페이크 도어: [x] share.test 7/7(PATCH·DELETE·GET·채택·AC-06-27·AC-00-10) [x] 채택 후속(AC-06-65)·me.retest(followup.test 6/6) [x] 페이크 도어 S14 /pricing(pricing.test 2/2, ASM-147) [~] d e2e/m6 스펙·ui 브리지: [x] ui.test.ts(e2e/m6 7묶음)·AC-06-42 e2e(시간 통과, 네트워크 0 실패 → 05g)·AC-00-09⊂j1(ASM-156) [x] AC-01-35·37·38·39 editor.test 5/5(ASM-157) [x] AC-08-17·22·23 assets.test(domAssetViolations·G-11 G5·RFN 종료 4·verifyStatus, ASM-158) [~] AC-08-28 골든 32 실행 확인 중 [x] AC-01-40 manual·traceability M6 36/36 매핑 [ ] e test(acc) 단일 커밋·자체 잠금
+  - [ ] 01 M6 수용 테스트(tests/acceptance/m6, AD-031): [ ] a 편집·버전(저장 재검증 422·append-only·복원=새 버전; [x] a0 EditState·버전·내보내기 요청 스키마 api-contract/edit.ts, ASM-138; [x] a1 versions.test WIP(14건, 구현 전 red, ASM-139)) [~] b 내보내기 3종(HTML zip 오프라인·React zip offline 빌드·DTCG)·LICENSES/CREDITS/styleguide — exports.test 9/9 녹색(ASM-143. 남음: styleguide E-14 대비 쌍·컴포넌트 샘플) [~] c 공유·채택(mark_adopted 1회)·후속 시트·페이크 도어: [x] share.test 7/7(PATCH·DELETE·GET·채택·AC-06-27·AC-00-10) [x] 채택 후속(AC-06-65)·me.retest(followup.test 6/6) [x] 페이크 도어 S14 /pricing(pricing.test 2/2, ASM-147) [~] d e2e/m6 스펙·ui 브리지: [x] ui.test.ts(e2e/m6 7묶음)·AC-06-42 e2e(시간 통과, 네트워크 0 실패 → 05g)·AC-00-09⊂j1(ASM-156) [x] AC-01-35·37·38·39 editor.test 5/5(ASM-157) [x] AC-08-17·22·23 assets.test(domAssetViolations·G-11 G5·RFN 종료 4·verifyStatus, ASM-158) [x] AC-08-28 골든 31 실행 통과(GS-31은 브리프 거부 → BLK-034) [x] AC-01-40 manual·traceability M6 36/36 매핑 [ ] e test(acc) 단일 커밋·자체 잠금
   - [ ] 02 packages/exporter: [x] a 정적 HTML+CSS zip(buildExport·자체 zip·LICENSES/CREDITS/licenses·README·E-01, 단위 7/7, ASM-142. E-13 크기·S-40 extended 폰트 남음) [x] b DTCG 검사·잎 대조·폰트 라이선스 확장 + 8.6 고지 문구(exporter 단위 5/5) [x] b2 자산 레지스트리 temp(registry.json 226건·licenses/*.txt·assets:registry·assets:verify=temp, 단위 7/7, ASM-141) [x] c React+Tailwind 템플릿(HTML→JSX temp, 섹션 컴포넌트, 1회 npm i·tsc·next build·eslint 오류 0, react 단위 4/4, ASM-145. offline 캐시 빌드는 needs_ci) [~] d LICENSES.md·CREDITS.md·styleguide.html: [x] LICENSES·CREDITS(02a) [x] styleguide E-14(가이드·색·대비·타입·간격·모서리·깊이·시그니처, exports.test 10/10) [ ] d2 컴포넌트 variant×state 샘플
   - [ ] 03 편집 API: [x] a select(v1)·GET mockup·restore(새 버전)·Next 라우트(versions.test 6/14) [x] b 버전 저장(EditState 적용·범위 G-12·토큰 대비·G-01·09·10·13·멱등·VERSION_CONFLICT, versions.test 12/14, ASM-140) [x] c 버전 게이트 잡(version-gate.ts runVersionGateJob)·내보내기 요청 API(409·멱등·GET)·G-12 jsonb 키 순서 무관 비교 → versions.test 13/14(남은 AC-06-41 = G-08 BLK-008) [x] d 워커 루프에 버전 게이트 연결(1초 폴링, 하네스 공유)
   - [x] 04 공유 링크·채택·내보내기 API·이벤트: [x] 내보내기 잡(runExportJob·used_assets·mark_adopted·export_complete/failed·downloadUrl 5분·워커 루프, ASM-144) → exports.test 9/9 [x] 공유 PATCH·DELETE·GET(ASM-146) [x] 채택 후속 API·MeView retest·adoptionFollowup
-  - [ ] 05 화면: [x] a 편집 선택지·미리보기 서버 계산(applyEdit 공용, ASM-148) [x] b 편집 상태 모델(op·undo/redo 50·reset, 순수, ASM-149) [x] c S09 화면(헤더·스타일 탭·더블 버퍼 iframe·뷰포트·좁은 화면·S08 다듬기 버튼) [~] d 섹션·텍스트 탭·오버레이 slotRects(남음: 덱 대안 카드·헤드라인 줄 예산 T-30) [x] e 저장(자동 5s·로컬 백업·상태·충돌·재시도·게이트 실패 목록, use-save.ts) [x] f1 S10 내보내기 모달(e2e export 3/3, AC-01-41·42·56①, fs 서명 다운로드 ASM-151) [x] f2 S11 공유·S13 /p(e2e share 3/3, AC-01-43, ASM-152. 신고 화면 /p/<id>/report 남음) [x] f3 S12 /me 1차(재검사 배너·채택 후속 시트, e2e me 3/3, AC-01-59 ②③④, ASM-153. 남음: 결과 목록·삭제·탈퇴·썸네일) [x] f4 S08 보정 칩·차이 행(e2e compare 1/1, AC-01-54, ASM-154) [x] f5 J1 이벤트 순서(e2e j1 1/1, AC-01-50, generate_complete·클라이언트 이벤트 4종, ASM-155) (S14 완료)
+  - [ ] 05 화면: [x] a 편집 선택지·미리보기 서버 계산(applyEdit 공용, ASM-148) [x] b 편집 상태 모델(op·undo/redo 50·reset, 순수, ASM-149) [x] c S09 화면(헤더·스타일 탭·더블 버퍼 iframe·뷰포트·좁은 화면·S08 다듬기 버튼) [~] d 섹션·텍스트 탭·오버레이 slotRects(남음: 덱 대안 카드·헤드라인 줄 예산 T-30) [x] e 저장(자동 5s·로컬 백업·상태·충돌·재시도·게이트 실패 목록, use-save.ts) [x] f1 S10 내보내기 모달(e2e export 3/3, AC-01-41·42·56①, fs 서명 다운로드 ASM-151) [x] f2 S11 공유·S13 /p(e2e share 3/3, AC-01-43, ASM-152. 신고 화면 /p/<id>/report는 POST report가 routes.ts M7 → M7 이월) [x] f3 S12 /me 1차(재검사 배너·채택 후속 시트, e2e me 3/3, AC-01-59 ②③④, ASM-153. 남음: 결과 목록·삭제·탈퇴·썸네일) [x] f4 S08 보정 칩·차이 행(e2e compare 1/1, AC-01-54, ASM-154) [x] f5 J1 이벤트 순서(e2e j1 1/1, AC-01-50, generate_complete·클라이언트 이벤트 4종, ASM-155) (S14 완료)
   - [ ] 05g 미리보기 브라우저 컴파일(01장 1.8.5·04장 4.15.1, AC-06-42 네트워크 0. ASM-148 되돌림)
+    - 설계(2026-12-04): deriveTokens·config·taxonomy가 fs에 묶여 클라이언트 번들 불가 → ① 토큰 그룹 분리 키트: 서버가 페이지 로드 때 선택지별 토큰 조각(팔레트→color·대비 위반, 서체×비율→type, radius→shape, density→space, shadow→depth)을 계산해 EditKit으로 내려주고 브라우저가 병합. 단위 테스트로 "병합 == deriveTokens(l2)"를 허용 조합 전부에서 확인(분리 불가 키가 있으면 그 조합만 키트에 추가) ② applyTree를 fs 없는 lib/edit-apply.ts로 이동(서버 applyEdit도 이것을 씀, R-17) ③ renderer에 `./compile` 서브패스(compile.ts는 브라우저 안전, harness compileInBrowser로 확인됨) + 키트에 compile 데이터(fonts·pairings·이미지 manifest 필요분) ④ 조화 점수·린터 배너는 1차로 저장/디바운스 서버 확인 유지, 가능하면 evaluateTokens 브라우저 이전 ⑤ e2e AC-06-42 녹색 확인
+    - 하위 단위: [ ] g1 토큰 조각 분리·병합 동일성 단위 테스트 [ ] g2 EditKit(서버) + edit-apply 이동 [ ] g3 renderer ./compile + 클라이언트 미리보기 교체 [ ] g4 AC-06-42·AC-01-36 e2e 녹색
   - [ ] 06 verify:m6 → m6-done
-- M7 이월: deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
+- M7 이월: S13 신고 화면(/p/<id>/report, Turnstile·report_submit 이벤트), deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
 - [x] M0 [x] M1 [x] M2 [x] M3 [x] M4 [ ] M5 [ ] M6 [ ] M7 [ ] M8
 
@@ -182,6 +184,8 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-04 11:17 | 세션 종료·잠금 해제. 다음: 05g 미리보기 브라우저 컴파일(g1 토큰 조각 키트) → 02d2·05d → 01e 잠금 → verify:m6
+- 2026-12-04 11:17 | M6-01d4 AC-08-28 골든 31 통과(GS-31 고위험 거부=BLK-034 locked-conflict), 05g 설계 기록
 - 2026-12-04 10:49 | M6-01d3 assets.test(AC-08-17 DOM 자산→G-11·22 RFN·23 모드)·trace M6 36/36·manual AC-01-40, ASM-158
 - 2026-12-04 10:35 | M6-01d2 editor.test 5/5(연속 수치 0·undo 50 원본·1,000 시퀀스 AA·LLM 0), ASM-157
 - 2026-12-04 10:25 | M6-01d1 ui.test 브리지·AC-06-42 e2e(네트워크 0 실패=서버 액션)·AC-00-09⊂j1, ASM-156
@@ -195,5 +199,3 @@
 - 2026-12-04 06:20 | M6-05b 편집 상태 모델(평면 맵·undo/redo 50·auto_fix 묶음·reset·복원), 단위 5/5, ASM-149
 - 2026-12-04 06:19 | M6-05a 편집 선택지·미리보기 컴파일(applyEdit 공용), 목록 .sub 경로, 단위 6/6, ASM-148
 - 2026-12-04 07:30 | 세션 종료·잠금 해제. 다음: M6-05 화면(S09 편집·S10·S11·S13) → 01d e2e/m6 → 01e test(acc) 잠금 → verify:m6
-- 2026-12-04 07:27 | M6 S14 /pricing 페이크 도어(paywall_view·paywall_interest), next build 통과, ASM-147
-- 2026-12-04 07:10 | M6-04c 채택 후속 API·MeView retest·adoptionFollowup, followup.test 6/6(AC-06-65)

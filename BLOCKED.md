@@ -329,3 +329,12 @@
 - 분류: 잠긴 01장 AC-01-26(테스트)이 요구하는 귀속 수단이 잠긴 06장 6.4.3·6.5.3에 없음 = 잠긴 장 사이 충돌(locked-conflict). 같은 브리지에 AC-01-58 ③(BLK-008)도 있음
 - 재현(e2e 브리지): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-01 · AC-01-26"
 - 상태: open
+
+## BLK-034 · M6 · locked-conflict · 2026-12-04T02:05Z
+- 대상: 07장 7.2.3 골든 GS-31 브랜드명 "토스Toss 페이👨‍👩‍👧"(TC-B-04도 "토스Toss 페이") ↔ 08장 8.9.2 고위험 브랜드 목록(config/high_risk_brands.json hrb-042 "토스", alias toss)
+- 증상: 브리프 남용 판정이 GS-31을 422 BLOCKED_BRAND(high_risk)로 거부 → 생성 없음. m5 golden.test(GS-31 × runsPerCase)는 P.job 201 단언에서 실패, M6 AC-08-28은 거부 케이스를 "카피 0"으로 보고 건너뛴다(ASM-158)
+- 재현: pnpm exec tsx -e 'import {judgeBrief} from "./packages/compliance/src/index.ts"; console.log(judgeBrief({name:"토스Toss 페이👨‍👩‍👧",description:"x"}))'
+- 시도: 없음(골든 원천이 잠긴 07장 표라 데이터만 바꾸면 장과 어긋남)
+- 제안(사람): ① GS-31·TC-B-04 브랜드명을 실재 회사가 아닌 한영·이모지 혼용 이름으로 교체(예: "한빛Hanbit 노트👨‍👩‍👧", 판정 통과 확인) ② 또는 GS-31을 "고위험 거부 기대" 엣지로 재정의
+- 분류: 잠긴 07장 골든 표와 잠긴 08장 고위험 목록 충돌(locked-conflict)
+- 상태: open

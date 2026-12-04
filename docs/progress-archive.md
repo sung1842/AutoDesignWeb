@@ -365,3 +365,5 @@
 - 2026-12-04 06:06 | M6-02c react_zip(HTML→JSX·Next16·TW4 템플릿, 실빌드 1회 오류 0), exports.test 9/9, ASM-145
 - 2026-12-04 06:30 | M6-02d styleguide E-14·exports.test 10/10(3회 연속), 픽스처 GS-22 취향 주입
 - 2026-12-04 06:57 | M6-04b 공유 PATCH·DELETE·GET·채택(share)·조회 한도, share.test 7/7, ASM-146
+- 2026-12-04 07:27 | M6 S14 /pricing 페이크 도어(paywall_view·paywall_interest), next build 통과, ASM-147
+- 2026-12-04 07:10 | M6-04c 채택 후속 API·MeView retest·adoptionFollowup, followup.test 6/6(AC-06-65)

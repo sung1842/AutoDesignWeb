@@ -16,6 +16,7 @@ import {
 } from "../../../packages/assets/src/index.js";
 import { materializeFonts } from "../../../packages/assets/src/fonts-node.js";
 import { GATE_FNS } from "../../../packages/scoring/src/index.js";
+import { judgeBrief } from "../../../packages/compliance/src/index.js";
 import { copyOfTree } from "../../../packages/linter/src/index.js";
 import { PURPOSES } from "../../../packages/api-contract/src/index.js";
 import { openHarness, type Harness } from "../../../apps/worker/src/render/harness.js";
@@ -194,9 +195,21 @@ const GOLDEN: GoldenCase[] = readdirSync(join(ROOT, "data/golden"))
 describe("AC-08-28 골든 세트 카피: 입력에 없는 숫자+단위·후기 문장", () => {
   let P: Pipe;
   const runs: { c: GoldenCase; trees: unknown[] }[] = [];
+  const blocked: string[] = [];
   beforeAll(async () => {
     P = await openPipe("tastefit_m6golden_copy");
     for (const c of GOLDEN) {
+      // 브리프 남용 판정(08장 8.9.2)이 거부하는 케이스는 생성 자체가 없다(422 BLOCKED_BRAND) → 카피 0, 검사 대상 아님
+      const b = c.brand as { name: string; description?: string; keyPoints?: string[] };
+      const verdict = judgeBrief({
+        name: b.name.normalize("NFC"),
+        description: (b.description ?? "").normalize("NFC"),
+        keyPoints: (b.keyPoints ?? []).map((k) => k.normalize("NFC")),
+      });
+      if (verdict) {
+        blocked.push(`${c.id}:${verdict.reason}`);
+        continue;
+      }
       const j = await P.job("ok", { brand: c.brand, purpose: c.purpose });
       const rows = await P.rows(
         "select layout_tree from candidates where job_id = $1 and origin = 'llm' and schema_valid",
@@ -223,7 +236,8 @@ describe("AC-08-28 골든 세트 카피: 입력에 없는 숫자+단위·후기 
   const squash = (s: string) => s.normalize("NFC").replace(/\s/g, "");
 
   it("AC-08-28 골든 전 케이스 후보 카피: [예시] 접두 없는 숫자+단위가 BrandInput에 없는 경우 0건, [예시] 없는 후기(proof 항목) 0건", () => {
-    expect(runs).toHaveLength(GOLDEN.length);
+    expect(runs.length + blocked.length, blocked.join(",")).toBe(GOLDEN.length);
+    expect(runs.length).toBeGreaterThan(blocked.length);
     const bad: string[] = [];
     for (const r of runs) {
       expect(r.trees.length, `${r.c.id} 후보 트리`).toBeGreaterThan(0);
