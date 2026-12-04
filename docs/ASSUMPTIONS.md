@@ -1260,3 +1260,10 @@
 - 선택: ① 마이그레이션에 뷰 `ev`(8.5 공통 그대로) + 함수 `kpi_funnel(from, to, beta) → f1_start_rate·f2_complete_rate·f5_share_rate·f6_login_rate·f7_generate_rate`, `kpi_f3(from,to) → numeric`, `kpi_f4(from,to) → f4_top2·f4_mean`, `kpi_f8_f9(from,to) → f8·f9`, `kpi_quality(from,to) → q5_success·q6_full3·first_p50_ms·g5_fail·p50_ms·p95_ms·max_cost`, `kpi_wam() → week_kst·wam·wam_fallback`, `kpi_f11(now)`, `kpi_a5()`, `kpi_a7(from,to) → a7_interest`, `kpi_blind(protocol)`(eval_judgments 기반 A1b·A2·A3). 정의는 8.5 문장 그대로(security definer 아님, service만 EXECUTE) ② `GET /api/admin/metrics?from&to` → {daily[], weekly[], totals}: totals는 위 함수 값 합본, daily·weekly는 KST 일·ISO 주 구간마다 같은 키(wam 포함) ③ kpi_a5·kpi_blind 외 함수는 events·ev·identity_links·invite_redemptions만 읽는다(AC-00-04)
 - 영향 범위: packages/db/supabase/migrations(신규), apps/web/src/server/admin.ts, tests/acceptance/m7/kpi.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-179 · M7 · gap · 2026-12-04T06:42Z
+- 질문: AC-05-01·11·12a·16~18의 명령·리포트 형태, 사람 라벨이 없을 때의 시드, 임베딩 플래그 위치
+- 근거 탐색: 05장 5.2.2·5.3·5.6·5.7.3·5.13.3·AC-05-01·11·12a·16~18, 09장 사람 데이터 묶음(temp 규칙), data/references/seed.json(temp, 쿼터 필드 없음)
+- 선택: ① `pnpm ingest quota [--seed <file>]`(기본 data/references/seed.json): 5.2.2 차원별 판정 줄 + 마지막 `위반 0`/위반 목록(종료 1). 사람 라벨이 없으면 seed:temp가 쿼터를 만족하는 temp 시드(lang·era·theme·축별 사람 라벨 수준·sourceId·maker·builder·flags·phash1280·originalitySig 7속성 포함)를 만든다(provenance temp 유지) ② `pnpm ingest optout <domain>`: 5.13.3 표 실행(ADM-07·ADM-11 opt-out과 같은 함수) ③ `pnpm ingest tag --runs N --report <file>`: ref_tagger(LLM_MODE에 따름) 리포트 {stability:{stdevMean, unstableRate}, axes:[{axis, rhoVision, rhoFusion, belowTarget}], l2:[{attr, kappa}], calls:[{images, promptHasText, processor, schemaValid, stored}]}. 미승인 공급자·예산 초과는 호출 0·종료 1 ④ 임베딩 플래그 = config/feature-flags.json `REF_EMBEDDINGS`(기본 false, R-38) ⑤ live 품질(ρ·κ 실측)은 사람 라벨·키가 생긴 뒤 재판정(HUMAN_TODO)
+- 영향 범위: apps/ingest/**, scripts/data/seed-temp.ts, data/references/seed.json(temp 재생성), config/feature-flags.json, tests/acceptance/m7/ref-data.test.ts
+- 되돌리기 비용: 중간
