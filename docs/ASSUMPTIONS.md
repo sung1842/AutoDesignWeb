@@ -1218,3 +1218,10 @@
 - 선택: ① `pnpm verify:api-parity` = `tsx scripts/data/api-parity.ts`(db:schema-parity와 같은 위치, 잠금 경로 scripts/verify 밖): FINAL 06장 6.4.3 엔드포인트(관리자 표의 GET/PATCH·말줄임 포함) ↔ ROUTES 응답 스키마 ↔ app/**/route.ts 메서드 대조, 결과 마지막 줄 `api-parity: 누락 0`(누락이 있으면 목록 + 종료 1) ② 관리자 "GET/PATCH /api/admin/references…"는 /api/admin/references 하나의 GET·PATCH로 읽고, 개별 대상 경로(:id)는 06장에 따로 적힌 것만 대조 ③ 오류 문구 키 = `KO["error.<CODE>"]`, 카탈로그 전 코드. 01장 1.12.2 표에 행이 없는 코드는 INTERNAL 행 문구와 같은 값(U-13 기본 규칙) ④ 요청 칸이 "—"가 아닌 POST·PATCH·PUT은 req 스키마 필수
 - 영향 범위: scripts/data/api-parity.ts, package.json, packages/api-contract/src/routes.ts, apps/web/src/copy/ko.ts, tests/acceptance/m7/contracts.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-173 · M7 · gap · 2026-12-04T06:30Z
+- 질문: 6.12.1 pino·6.12.2 Sentry가 허용 목록에 없음, 로그 수집(통합 테스트) 방법, 알림 중복 방지 키, 플래그 반영 지연, 관리자 변경 요청 모양(ADM-02·04·06·07·10)
+- 근거 탐색: 06장 6.12.1~6.12.4·AC-06-07c·29~31, 00장 AC-00-18·20, 08장 AC-08-56, docs/dependency-allowlist.md, alert_state DDL(rule_id·last_fired_at·last_value)
+- 선택: ① 의존성 없는 JSON 1줄 로거를 `@tastefit/config`에 둔다(`createLogger(service)`, `setLogSink(fn|null)` 테스트용, 기본 stdout). 6.12.1 공통 필드·리댁션 키·이메일/전화/IPv4 정규식 치환을 싱크 전에 적용. pino·Sentry는 쓰지 않고 SENTRY_DSN은 no-op(허용 목록 추가는 사람 결정, HUMAN_TODO) ② web handle()은 요청마다 1줄(requestId·route·status·durationMs·userHash), worker는 잡 시작·종료 줄(requestId=generation_jobs.request_id·jobId) ③ `runAlerts({db, notify, now}) → 보낸 알림[]`(apps/worker/src/jobs/alerts.ts). 중복 방지 키 = alert_state.rule_id: 규칙 단위는 'A5' 등, 잡 단위 A11은 'A11:<jobId>'(1회만), A1은 'A1:<임계>:<KST 날짜>' ④ feature_flags 읽기 캐시 TTL ≤ 60초(Deps.now 기준), 관리자 PATCH는 즉시 무효화 ⑤ 관리자 변경 본문: flags {key,value}, reports/:id {status}, users/:id {quotaDayOverride?,quotaMonthOverride?,status?,reason}, references/:id {status('approved'|'rejected'|'opted_out'), rightsRequestId?}, blocked-brands POST {name}·DELETE /:id(204). 생성은 before={}로 채운다(AC-00-20 "before/after 채움")
+- 영향 범위: packages/config/src/log.ts, apps/web/src/server/{api,admin}.ts, apps/worker/src/jobs/{alerts,generation}.ts, tests/acceptance/m7/ops.test.ts
+- 되돌리기 비용: 낮음
