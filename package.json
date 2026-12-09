@@ -17,6 +17,7 @@
     "spec:extract": "tsx scripts/spec/extract.ts",
     "dev:stack": "tsx scripts/stack/dev-stack.ts",
     "compliance:flows": "tsx scripts/compliance/flows.ts",
+    "copy:lint": "tsx scripts/qa/copy-lint.ts",
     "db:migrate-check": "tsx scripts/data/migrate-check.ts",
     "db:native": "tsx scripts/stack/native-pg.ts",
     "db:reset": "tsx scripts/stack/native-pg.ts db-reset",

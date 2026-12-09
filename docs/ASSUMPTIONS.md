@@ -1344,3 +1344,10 @@
 - 선택: ① 새 파일 responses.ts에 구현 응답과 같은 키를 필수로 둔 스키마(z.looseObject: 키 추가는 호환, 6.13.4 expand). 302 리다이렉트·202 접수는 본문 없음(null), /api/me/export는 zip 본문 ② 요청 스키마는 기존 것(ConsentReq·InviteRedeemReq·BriefDraftReq·ProjectCreateReq·GenerationReq·VersionSaveReq·RestoreReq·ExportReq)을 연결하고, server/support.ts의 지역 SupportReqSchema를 api-contract로 옮겨 원천 하나로 ③ POST /api/mockups/:id/feedback(누락돼 있던 6.4.3 라우트) = MockupFeedbackReqSchema(rating up|down, reason은 down일 때만) → 204 + mockup_feedback 서버 이벤트. S08 피드백 UI는 별도 단위 ④ 관리자 API는 경로별 route.ts(캐치올 대체). 관리자 표의 다중 메서드·health/deep은 M4 ① 51개 고정과 충돌해 ROUTES에 넣지 않는다(BLK-037 ④). verify:api-parity 남은 누락 19 = 전부 BLK-037
 - 영향 범위: packages/api-contract/src/{responses,routes,account,index}.ts, apps/web/src/server/{support,mockups,api}.ts, apps/web/src/app/api/admin/**, scripts/data/api-parity.ts
 - 되돌리기 비용: 낮음
+
+## ASM-191 · M7 · conflict · 2026-12-09T05:20Z
+- 질문: 01장 1.5.1 ⑦ 결과물 범위 문구("…디자인 토큰으로 내보내기")·1.9 내보내기 형식 이름 "디자인 토큰"이 같은 장 MC-8("화면에는 '토큰' 노출 금지", AC-01-49 금칙어 CI)과 충돌
+- 근거 탐색: 01장 1.5.1·1.9·1.13 MC-8·AC-01-49, 00장 AC-00-03(랜딩 키워드: "코드" 포함, "토큰" 없음)
+- 선택: AC-01-49(수용 기준·CI 규칙)를 따른다. landing.scope = "…HTML·React 코드와 색·서체 값 파일로 내보내기", export.f.dtcg = "색·서체·간격 값 파일(JSON)". e2e/m6/export.spec의 체크박스 선택자를 새 라벨로(M6 자체 잠금 전, BLK-035). copy:lint(pnpm copy:lint)는 금칙어를 01장 원문 줄에서 읽어 copy/ko.ts·화면 소스(S01~S15 폴더의 KO 키·JSX 한글 리터럴)·버튼 라벨 12자를 본다
+- 영향 범위: apps/web/src/copy/ko.ts, e2e/m6/export.spec.ts, scripts/qa/copy-lint.ts, package.json
+- 되돌리기 비용: 낮음

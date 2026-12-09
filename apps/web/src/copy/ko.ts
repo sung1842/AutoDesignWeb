@@ -88,7 +88,7 @@ export const KO = {
   "landing.step2": "사이트 용도와 브랜드 입력",
   "landing.step3": "시안 3개 중 골라 다듬고 내보내기",
   "landing.scope":
-    "원페이지 랜딩 1장 · SaaS·앱 소개 / 포트폴리오·개인 브랜드 / 카페·식당·공방 · HTML·React 코드와 디자인 토큰으로 내보내기",
+    "원페이지 랜딩 1장 · SaaS·앱 소개 / 포트폴리오·개인 브랜드 / 카페·식당·공방 · HTML·React 코드와 색·서체 값 파일로 내보내기",
   "landing.aiNotice": "취향핏은 생성형 AI를 이용해 시안과 문구를 만듭니다.",
   "landing.resume": "진단을 이어서 할까요? (16문항 중 {n}문항 완료)",
   "landing.resume.yes": "이어서 하기",
@@ -304,7 +304,7 @@ export const KO = {
   "export.formats": "내보낼 형식",
   "export.f.html": "바로 올릴 수 있는 웹 파일(HTML+CSS)",
   "export.f.react": "개발 프로젝트에 붙여 넣을 코드(React+Tailwind)",
-  "export.f.dtcg": "색·서체·간격 값(디자인 토큰)",
+  "export.f.dtcg": "색·서체·간격 값 파일(JSON)",
   "export.notice":
     "생성형 AI로 만든 결과물이에요. 상업적으로 이용할 수 있어요. 서체·아이콘·이미지 라이선스는 파일 안 LICENSES.md·CREDITS.md에 있어요.",
   "export.download": "내려받기",

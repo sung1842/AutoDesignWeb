@@ -65,7 +65,7 @@ test("AC-01-56 ① 200% 확대(폭 640): 1열 탭 편집 + [내보내기] → HT
   await expect(modal.getByTestId("export-toast")).toHaveText("내려받았어요");
   await expect.poll(adoption, { timeout: 10_000 }).toEqual({ adopted: true, events: 1 });
   // 두 번째 내보내기(토큰)도 채택 이벤트는 그대로 1
-  await modal.getByLabel(/디자인 토큰/).check();
+  await modal.getByLabel(/색·서체·간격 값 파일/).check(); // MC-8: 화면에 "토큰" 노출 금지(ASM-191)
   await modal.getByLabel(/HTML\+CSS/).uncheck();
   const wait2 = page.waitForEvent("download", { timeout: 120_000 });
   await dl.click();
