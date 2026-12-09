@@ -2,6 +2,7 @@
 // S07(01장 1.6): GenerationView 폴링(pollAfterMs, ETag), 단계 4단(서버 progressPct만), 경과 시간, 취소 시트.
 // S08(1.7): 노출 시안 카드(변형 라벨·설명·AI 생성 배지·기본 구성 배지), 부분 성공·폴백·템플릿 문구 안내,
 //   큰 미리보기 = 선택 변형 previewUrl iframe(sandbox="", 다른 등록 도메인, 1280·375 축소 표시, ASM-129).
+import { Feedback } from "./feedback";
 import { useEffect, useRef, useState } from "react";
 import type { GenerationView, Purpose } from "@tastefit/api-contract";
 import { AXIS_POLES, KO, t, type CopyKey } from "../../../copy/ko";
@@ -365,6 +366,7 @@ export function Gen({
                       {KO["preview.show"]}
                     </button>
                   ) : null}
+                  <Feedback mockupId={m.mockupId} />
                 </>
               ) : (
                 <div className="svc-stage" aria-hidden="true" />
