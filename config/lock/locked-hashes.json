@@ -1867,6 +1867,18 @@
       "lockedBy": "agent",
       "lockedAt": "2026-11-27T03:50:35Z",
       "commit": "5a742c9"
+    },
+    "eval/blind/baseline_assets_appendix.md": {
+      "sha256": "42b7ff0d9a320ad385de48837a7f818f7246995b5a5a5805254901d93af55b51",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-09T05:19:06Z",
+      "commit": "5d481ff"
+    },
+    "eval/blind/baseline_prompt.md": {
+      "sha256": "3640b340aa3a347f45c25cddead956519aa8d4f178db80d67899531a60865044",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-09T05:19:06Z",
+      "commit": "5d481ff"
     }
   }
 }
