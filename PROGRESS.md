@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T11:06Z}
+- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T11:11Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -188,7 +188,7 @@
   - [x] 08b docs/runbook.md·docs/runbooks/privacy-incident.md(M8 산출물 선작성)
   - [ ] 08 verify:m7 → m7-done
 - M8 계획(9.4.10, AC: 00-05·08·24, 01-03·44~48, 02-32, 03-40, 04-27~29·40~42, 05-19~21·26~32, 06-37, 07-10~12·14·19·21, 08-44·45·49~54, 09-06·10·12·16·19b. M5~M7 사람 대기 중 9.5.3 독립 작업):
-  - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [ ] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12) [x] c 보안 세트(08-44·50~53, security.test 28/28, ASM-198. 08-45 E2E·08-49는 b·e로) [ ] d 트렌드·정규화기 리포트(02-32, 05-19~21·26~32) [ ] e 사람 평가·출시 게이트 연결(00-05·08·24, 03-40, 04-27~29·40~42, 08-54 → manual-checklist) [ ] f 동시 생성 10건(06-37) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
+  - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [ ] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12) [x] c 보안 세트(08-44·50~53, security.test 28/28, ASM-198. 08-45 E2E·08-49는 b·e로) [x] d 트렌드 리포트·격리·Phase 2(02-32, 05-27~31, trend.test 8/8, ASM-199. 05-19~21·26·32는 사람 라벨·Phase 2 게이트 → e) [ ] e 사람 평가·출시 게이트 연결(00-05·08·24, 03-40, 04-27~29·40~42, 08-54 → manual-checklist) [ ] f 동시 생성 10건(06-37) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
   - [~] 02 release:check 전체(7.11.2 카탈로그 57단계·보류 허용표·종료 코드 0/1/2/3): [x] a 판정·주입·리포트·보류 조건·BLK 연결·release:streak(release-check.test 12/14, 남은 2 = 기존 테스트 이름 149건·TC 85건) [ ] b 없는 실행 명령(coverage·test:a11y·test:security·compliance:check·legal:check·fonts:budget·sim:diagnosis 등) 연결
   - [ ] 08 verify:m8 3회 → m8-done
 - M7 이월: 없음(결과 카드 이미지·OG 8장은 M7-05d, ASM-188)
@@ -199,6 +199,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-09 20:11 | M8-01d 트렌드 월간 리포트 생성기·trend-features.json·마이그레이션 리뷰 체크리스트. trend 8/8
 - 2026-12-09 20:06 | M8-01c 보안 세트 28/28: security:strings·ingest 네트워크 포트·오류 보고 스크러버·하네스 이동 204(ASM-198)
 - 2026-12-09 19:12 | M8-02a release:check 판정·주입·보류 조건·BLK 연결·release:streak. release-check 12/14
 - 2026-12-09 18:56 | M8 계획·M8-01a release:check 메타 수용 테스트 WIP(ASM-197). AC-09-10 녹색
@@ -213,4 +214,3 @@
 - 2026-12-09 14:15 | eval:golden: 이전 실행의 진행 잡 취소·thresholds/regression/failures 출력
 - 2026-12-09 14:10 | M7-08a copy:lint(01장 원문 금칙어·버튼 12자), 토큰 문구 2건 수정(ASM-191)
 - 2026-12-09 14:09 | M7-08a db:migrate-check·compliance:flows 녹색, api:parity 이름(BLK-037 ⑥). release-prep 8/9
-- 2026-12-09 14:04 | M7-08a ROUTES 응답·요청 스키마 연결(responses.ts, ASM-190). api-parity 누락 19(BLK-037만)
