@@ -1,0 +1,289 @@
+// release:check 단계 실행기(07장 7.11.2 카탈로그 "실행" 열)와 보류 조건(temp·manual·needs_live·needs_ci).
+// 실행 명령이 아직 없는 단계는 fail(근거 = 없는 명령)로 보고한다 — 보류로 숨기지 않는다.
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { BUNDLES } from "../../packages/data-contracts/src/registry.js";
+import { bundleFiles, itemsOf, loadFile } from "../data/load.js";
+import { BLOCKABLE_KIND, type Blk, type Status } from "./judge.js";
+
+export const ROOT = join(import.meta.dirname, "../..");
+
+/** 묶음 provenance가 temp인지(봉투·항목 provenance, 텍스트 머리말, tmp_ id). 빈 optional 묶음은 temp로 본다(B19). */
+export function bundleIsTemp(id: string): boolean {
+  const def = BUNDLES.find((b) => b.id === id);
+  if (!def) return false;
+  const files = bundleFiles(ROOT, def);
+  if (files.length === 0) return !!def.optional;
+  for (const f of files) {
+    const lf = loadFile(ROOT, f);
+    if (lf.json !== undefined) {
+      const j = lf.json as { provenance?: unknown } | null;
+      if (j && typeof j === "object" && !Array.isArray(j) && j.provenance === "temp") return true;
+      for (const it of itemsOf(lf.json)) {
+        if (it.provenance === "temp") return true;
+        if (typeof it.id === "string" && it.id.startsWith("tmp_")) return true;
+      }
+    } else if (/^provenance:\s*["']?temp\b/m.test(lf.text ?? "")) return true;
+  }
+  return false;
+}
+export function tempBundles(): string[] {
+  return BUNDLES.filter((b) => /^B\d+$/.test(b.id) && bundleIsTemp(b.id)).map((b) => b.id);
+}
+/** temp 보류 단계 → 데이터 묶음(카탈로그 "허용 보류" 열). data-provenance는 전체. */
+const TEMP_BUNDLES: Record<string, string[]> = {
+  "extractor-roundtrip": ["B18"],
+  "font-budget": ["B6"],
+  "asset-license-verify": ["B6", "B7"],
+  "normalizer-human": ["B18"],
+  "extractor-human-label": ["B13"],
+  "fewshot-count": ["B19"],
+  "high-risk-domains": ["B21"],
+  "legal-text": ["B17"],
+};
+function assetRegistryTemp(): boolean {
+  const p = join(ROOT, "data/assets/registry.json");
+  if (!existsSync(p)) return false;
+  return /"provenance"\s*:\s*"temp"/.test(readFileSync(p, "utf8"));
+}
+
+// ---- 사람 입력(manual) ----
+const MANUAL_PATH = join(ROOT, "release/manual-checklist.md");
+/** manual-checklist.md에서 단계 열이 이 단계인 행의 상태 열. */
+function checklistStates(step: string): string[] {
+  if (!existsSync(MANUAL_PATH)) return [];
+  const out: string[] = [];
+  for (const l of readFileSync(MANUAL_PATH, "utf8").split("\n")) {
+    const c = l.split("|").map((x) => x.trim());
+    // | ID | 확인 방법 | 단계 | 상태 |
+    if (c.length >= 6 && c[3] === step) out.push(c[4] ?? "");
+  }
+  return out;
+}
+function nonEmptyFiles(dir: string, re: RegExp): string[] {
+  const d = join(ROOT, dir);
+  if (!existsSync(d)) return [];
+  return readdirSync(d).filter(
+    (f) => re.test(f) && statSync(join(d, f)).isFile() && statSync(join(d, f)).size > 0,
+  );
+}
+/** 사람 입력 파일이 비어 있는지(manual 보류 조건). */
+export function humanInputEmpty(step: string): boolean {
+  if (step.startsWith("blind-"))
+    return nonEmptyFiles("eval/blind/reports", new RegExp(step.slice(6), "i")).length === 0;
+  if (step.startsWith("usability-"))
+    return (
+      nonEmptyFiles("release/usability", new RegExp(`^${step.slice(10)}\\.md$`, "i")).length === 0
+    );
+  return checklistStates(step).every((s) => s === "");
+}
+
+/** 보류 조건(07장 7.11.2 허용표 "조건" 열). */
+export function deferCondition(status: Status, id: string): boolean {
+  switch (status) {
+    case "temp":
+      if (id === "data-provenance") return tempBundles().length > 0;
+      if (id === "asset-license-verify")
+        return (TEMP_BUNDLES[id] ?? []).some(bundleIsTemp) || assetRegistryTemp();
+      return (TEMP_BUNDLES[id] ?? []).some(bundleIsTemp);
+    case "needs_live":
+      return process.env.LLM_MODE !== "live";
+    case "manual":
+      return humanInputEmpty(id);
+    case "needs_ci":
+      return process.env.STACK_PROFILE === "native" || !process.env.CI;
+    default:
+      return true;
+  }
+}
+
+// ---- 실행 ----
+export interface Outcome {
+  status: Status;
+  evidence: string;
+  blockedBy?: string | null;
+}
+const tail = (s: string, n = 15): string => s.trim().split("\n").slice(-n).join("\n");
+function sh(
+  cmd: string,
+  args: string[],
+  env: Record<string, string> = {},
+): { code: number; out: string } {
+  const r = spawnSync(cmd, args, {
+    cwd: ROOT,
+    env: { ...process.env, FORCE_COLOR: "0", ...env },
+    encoding: "utf8",
+    maxBuffer: 256 << 20,
+  });
+  return { code: r.status ?? -1, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
+}
+const scripts = (): Record<string, string> =>
+  (
+    JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+    }
+  ).scripts;
+/** pnpm 스크립트 실행: 0 pass, 그 밖 fail. 스크립트가 없으면 fail(없는 명령). */
+function pnpm(script: string, args: string[] = []): Outcome {
+  if (!scripts()[script]) return { status: "fail", evidence: `명령 없음: pnpm ${script}` };
+  const r = sh("pnpm", ["-s", script, ...args]);
+  return {
+    status: r.code === 0 ? "pass" : "fail",
+    evidence: `pnpm ${[script, ...args].join(" ")} → ${r.code}\n${tail(r.out)}`,
+  };
+}
+
+/** golden 리포트 판정(G2, ASM-171 ④): runsCompleted < runsPlanned 또는 thresholds ≠ PASS 또는 회귀 FAIL → fail. */
+export function judgeGoldenReport(path: string): Outcome {
+  if (!existsSync(path)) return { status: "fail", evidence: `리포트 없음 ${path}` };
+  const r = JSON.parse(readFileSync(path, "utf8")) as {
+    reportId?: string;
+    runsPlanned?: number;
+    runsCompleted?: number;
+    abortReason?: string | null;
+    verdict?: { thresholds?: string; regression?: string };
+  };
+  const p: string[] = [];
+  if (typeof r.runsPlanned !== "number" || typeof r.runsCompleted !== "number")
+    p.push("runsPlanned·runsCompleted 없음");
+  else if (r.runsCompleted < r.runsPlanned)
+    p.push(
+      `runsCompleted ${r.runsCompleted} < runsPlanned ${r.runsPlanned}(${r.abortReason ?? "-"})`,
+    );
+  if (r.verdict?.thresholds !== "PASS")
+    p.push(`verdict.thresholds ${r.verdict?.thresholds ?? "-"}`);
+  if (r.verdict?.regression === "FAIL") p.push("verdict.regression FAIL");
+  return {
+    status: p.length ? "fail" : "pass",
+    evidence: `${r.reportId ?? path}: ${p.length ? p.join("; ") : "PASS"}`,
+  };
+}
+
+/** guard 종료 코드 3(open BLK만) → fail + 첫 BLK. */
+function guardStep(): Outcome {
+  const r = sh("pnpm", ["-s", "guard"]);
+  if (r.code === 0) return { status: "pass", evidence: "pnpm guard → 0" };
+  const ids = [...new Set([...r.out.matchAll(/BLOCKED (BLK-\d+)/g)].map((m) => m[1] ?? ""))];
+  return {
+    status: "fail",
+    evidence: `pnpm guard → ${r.code}${ids.length ? ` (${ids.join(",")})` : ""}\n${tail(r.out)}`,
+    blockedBy: r.code === 3 ? (ids[0] ?? null) : null,
+  };
+}
+
+export interface RunOpts {
+  goldenLiveReport?: string;
+  blks: Blk[];
+}
+/** 단계 1개 실행. 보류 조건이 맞으면 실행 없이 보류를 돌려준다(needs_ci·needs_live·manual·temp). */
+export function runStep(id: string, o: RunOpts): Outcome {
+  const live = process.env.LLM_MODE === "live";
+  // 보류 가능 단계: 조건이 맞으면 보류
+  if (CI_STEPS.has(id) && deferCondition("needs_ci", id))
+    return { status: "needs_ci", evidence: "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)" };
+  if (LIVE_STEPS.has(id) && !live) return { status: "needs_live", evidence: "LLM_MODE≠live" };
+  if (MANUAL_STEPS(id)) {
+    if (humanInputEmpty(id)) return { status: "manual", evidence: "사람 입력 파일 비어 있음" };
+    const st = checklistStates(id);
+    const pass = st.length > 0 && st.every((s) => /^(통과|pass)$/i.test(s));
+    return {
+      status: pass ? "pass" : "fail",
+      evidence: `체크리스트 상태: ${st.join(", ") || "보고서"}`,
+    };
+  }
+  switch (id) {
+    case "data-provenance": {
+      const t = tempBundles();
+      return t.length
+        ? { status: "temp", evidence: `temp 묶음: ${t.join(", ")}` }
+        : { status: "pass", evidence: "temp 묶음 0" };
+    }
+    case "guard":
+      return guardStep();
+    case "qa-trace":
+      return pnpm("qa:trace", ["--audit"]);
+    case "data-validate":
+      return pnpm("data:validate");
+    case "survey-items-count":
+      return pnpm("survey:build", ["--check"]);
+    case "golden-live":
+      return o.goldenLiveReport
+        ? judgeGoldenReport(o.goldenLiveReport)
+        : { status: "fail", evidence: "golden-live 리포트 없음(--golden-live-report)" };
+    case "golden-mock":
+      return pnpm("eval:golden", ["--mode", "mock"]);
+    case "deps-audit": {
+      const r = sh("pnpm", ["audit", "--prod", "--audit-level", "high"]);
+      return {
+        status: r.code === 0 ? "pass" : "fail",
+        evidence: `pnpm audit --prod → ${r.code}\n${tail(r.out)}`,
+      };
+    }
+    case "asset-license-verify": {
+      const r = pnpm("assets:verify");
+      if (r.status !== "pass" && deferCondition("temp", id))
+        return { status: "temp", evidence: r.evidence };
+      return r;
+    }
+    default: {
+      const temp = TEMP_BUNDLES[id];
+      if (temp && deferCondition("temp", id))
+        return { status: "temp", evidence: `${temp.join("·")} temp` };
+      const cmd = COMMANDS[id];
+      return cmd ? pnpm(cmd[0], cmd.slice(1)) : { status: "fail", evidence: `실행기 없음(${id})` };
+    }
+  }
+}
+
+const CI_STEPS = new Set([
+  "ci-green-3x",
+  "lock-digest",
+  "supabase-db-lint",
+  "supabase-storage-policy",
+  "supabase-rest-rls",
+  "gotrue-magiclink-e2e",
+  "gotrue-mfa",
+  "gotrue-google-metadata",
+  "gotrue-auth-tables",
+  "worker-image-build",
+  "visual-docker-baseline",
+  "browser-webkit",
+  "browser-firefox",
+  "net-isolation-docker",
+]);
+const LIVE_STEPS = new Set(["golden-live", "judge-vision-live", "model-promotion"]);
+const MANUAL_STEPS = (id: string): boolean =>
+  id.startsWith("blind-") ||
+  id.startsWith("usability-") ||
+  [
+    "k6-staging",
+    "processor-approval",
+    "a11y-screenreader",
+    "device-smoke",
+    "legal-checklist",
+    "console-mfa",
+    "golden-muref-approval",
+  ].includes(id);
+/** 카탈로그 "실행" 열의 pnpm 명령(아직 없는 명령은 실행 시 fail로 드러난다). */
+const COMMANDS: Record<string, string[]> = {
+  coverage: ["test", "--coverage"],
+  "extractor-roundtrip": ["eval:extractor", "--roundtrip"],
+  "font-render": ["test:e2e", "-g", "TC-F-01"],
+  "sim-diagnosis-gate": ["sim:diagnosis"],
+  "extractor-human-label": ["eval:extractor", "--labels"],
+  "normalizer-human": ["eval:normalizer"],
+  "fewshot-count": ["data:validate", "--fewshot"],
+  "perf-lighthouse": ["perf:lighthouse"],
+  "perf-server": ["test:perf"],
+  "cost-guards": ["test:int", "-g", "cost"],
+  "font-budget": ["fonts:budget"],
+  "a11y-auto": ["test:a11y"],
+  "a11y-golden": ["eval:golden", "--mode", "mock", "--a11y"],
+  "browser-chromium": ["test:e2e", "--project=chromium*"],
+  "security-tests": ["test:security"],
+  "compliance-check": ["compliance:check"],
+  "legal-text": ["legal:check"],
+  "high-risk-domains": ["data:validate", "--b21"],
+};
+export { BLOCKABLE_KIND };

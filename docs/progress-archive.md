@@ -429,3 +429,4 @@
 - 2026-12-09 15:01 | M7-07 배포 산출물·gitleaks 설정·secrets:scan(ASM-187). Dockerfile CMD dist/main.js 수정
 - 2026-12-09 15:21 | M7-05d 결과 카드 이미지 저장·OG 8장·/r og:image(ASM-188). tmp e2e 다운로드·OG 200
 - 2026-12-09 14:00 | runbook·privacy-incident 작성. M7 테스트가 부르는 미구현 명령 8개 발견 → 08a 목록
+- 2026-12-09 13:57 | M7-08a env:check-browsers·errors:map·error 문구 35(ASM-189). release-prep 6/9, contracts 2/7

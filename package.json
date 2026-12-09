@@ -50,6 +50,7 @@
     "eval:golden": "tsx scripts/eval/golden.ts",
     "eval:golden:build-answers": "tsx scripts/eval/golden-build-answers.ts",
     "release:check": "tsx scripts/release/check.ts",
+    "release:streak": "tsx scripts/release/streak.ts",
     "ingest": "tsx apps/ingest/src/cli.ts",
     "og:build": "tsx scripts/og/build.ts",
     "secrets:scan": "tsx scripts/security/secrets-scan.ts",
