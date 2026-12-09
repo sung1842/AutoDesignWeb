@@ -434,3 +434,4 @@
 - 2026-12-09 14:04 | M7-08a ROUTES 응답·요청 스키마 연결(responses.ts, ASM-190). api-parity 누락 19(BLK-037만)
 - 2026-12-09 14:09 | M7-08a db:migrate-check·compliance:flows 녹색, api:parity 이름(BLK-037 ⑥). release-prep 8/9
 - 2026-12-09 14:10 | M7-08a copy:lint(01장 원문 금칙어·버튼 12자), 토큰 문구 2건 수정(ASM-191)
+- 2026-12-09 14:15 | eval:golden: 이전 실행의 진행 잡 취소·thresholds/regression/failures 출력

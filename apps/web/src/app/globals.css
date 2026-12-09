@@ -18,6 +18,8 @@
   --svc-radius-sm: 2px;
   --svc-radius-md: 4px;
   --svc-dur-fast: 150ms;
+  --svc-dur-base: 250ms;
+  --svc-focus: 2px solid #1a1a18;
   --svc-font-ui: "Pretendard Variable", system-ui, sans-serif;
   --svc-font-display: "Hahmlet", serif;
   --svc-font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -25,6 +27,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --svc-dur-fast: 0ms;
+    --svc-dur-base: 0ms;
   }
 }
 * {
@@ -41,7 +44,7 @@ body {
   word-break: keep-all;
 }
 :focus-visible {
-  outline: 2px solid #1a1a18;
+  outline: var(--svc-focus);
   outline-offset: 2px;
 }
 button {
