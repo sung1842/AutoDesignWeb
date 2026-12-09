@@ -1456,3 +1456,10 @@
 - 선택: e2e/m8/journey.spec.ts 한 파일 순차: ⓪ feature-flags.json 값 전부 false ① UI로 익명 진단 완주 ② 결과 CTA → S06 입력 → S04 매직링크(dev_mail_outbox) → S05 → S07, diagnosis_sessions.user_id = 잡 owner(귀속) ③ 종료 후 S08 [이 시안 다듬기] → S09 → S10 3형식 모두 체크·내려받기 3건 ④ S11 공개 전환 → 다른 브라우저에서 /p/<id> 200
 - 영향 범위: e2e/m8/journey.spec.ts
 - 되돌리기 비용: 낮음
+
+## ASM-207 · M8 · gap · 2026-12-09T13:00Z
+- 질문: AC-07-11 브라우저 9조합·미지원 배너와 E2E-01~04·06의 위치
+- 근거 탐색: 07장 7.1 E2E 표·7.6.3(9 프로젝트, 로컬 없는 엔진 needs_ci), 01장 1.3 R-33 지원 범위·배너 문구, 09장 D-0911(PR은 chromium Desktop)
+- 선택: ① playwright.config: E2E_MATRIX=1이면 {chromium, webkit, firefox} × {desktop 1280×800, Pixel 7, iPhone 14} 9 프로젝트(Firefox는 isMobile 없이), 아니면 기존 chromium 1개(verify·기준 이미지 경로 불변) ② e2e/m8/matrix.spec.ts(E2E-01·02·03·04, E2E-02의 succeeded 판정은 마지막 테스트로 분리)·matrix-fallback.spec.ts(E2E-06: production 빌드는 헤더 주입이 막혀 timeout 시나리오 잡을 큐에 직접 넣음), 야간 CI가 E2E_MATRIX=1로 두 파일 실행(webkit·firefox 설치는 CI) ③ S01 미지원 배너: 서버에서 UA로 판정(Chrome/Edge ≥ 111, Safari ≥ 16.4, Firefox ≥ 128, Samsung ≥ 22, 모르는 UA는 지원으로 봄), 차단 없음 ④ E2E-02 ⑵·E2E-06은 노출 0(BLK-008)으로 실패 → BLK-008 재현 줄
+- 영향 범위: playwright.config.ts, e2e/m8/matrix*.spec.ts·browsers.spec.ts, apps/web/src/app/page.tsx·lib/browser-support.ts·globals.css·ko.ts, ci.yml
+- 되돌리기 비용: 낮음
