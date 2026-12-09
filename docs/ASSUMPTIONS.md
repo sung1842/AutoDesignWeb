@@ -1435,3 +1435,10 @@
 - 선택: ① scripts/qa/svc-lint.ts: svcLintInPage(렌더 후 computed style·DOM, L01~L09·L12) + svcLintStatic(L10 Phosphor 밖 아이콘 import, L11 빌드 CSS shadcn 기본 HSL) ② AI 티 린터는 하네스와 같은 lintSnapshotOf(page)로 스냅숏 → lintAll 단계 D·P error ③ 대상 = S01~S14 기본 상태(화면 순회 준비와 같은 경로) × 375×812·768×1024·1280×800, 한 테스트에서 soft로 모두 모은다 ④ `pnpm lint:service-ui` = playwright test e2e/m8/svc-lint.spec.ts, CI pr 잡에서 실행. L05 원형(가로=세로·반지름 ≥ 반변) 제외, L03 면적 = 뷰포트 안 배경색 면적 합 ⑤ 위반 수정: 결과 축 막대 균형 구간을 그라디언트 → 위치 지정 요소, S13 서체 Pretendard 우선, 동의 화면 외부 링크 "↗" → 텍스트 라벨
 - 영향 범위: e2e/m8/svc-lint.spec.ts·helpers.ts, scripts/qa/svc-lint.ts, tests/acceptance/m8/ui-static.test.ts, apps/web(globals.css·result.tsx·consent.tsx·p route·ko.ts), package.json, ci.yml
 - 되돌리기 비용: 낮음
+
+## ASM-204 · M8 · gap · 2026-12-09T12:25Z
+- 질문: AC-01-48(axe·키보드·카드 이름)과 9.4.10 ② 키보드 완주의 검증 범위
+- 근거 탐색: 01장 1.4.10(숫자키·A/B)·1.13.3(Modal 포커스 트랩·Esc·트리거 복귀)·08장 8.12, BLK-008(axe-core 허용 목록 밖)
+- 선택: e2e/m8/a11y.spec.ts ① Tab·Enter·Space·숫자키만으로 S01 → S02 → S03 → S06 → S04(매직링크 이동만 URL) → S05 → S07 ② S08 [이 시안 다듬기] → S09 → [내보내기] 모달 → Esc 닫힘 → 초점 트리거 복귀(노출 시안은 ASM-150 방식으로 후보에서 만든다, BLK-008) ③ 자극물 카드 버튼 접근 가능한 이름 비어 있지 않음 ④ axe는 axe-core/axe.min.js를 주입해 S01~S14 기본 상태 serious·critical 0 — 설치 전에는 실패(BLK-008 재현 줄). 수정: S09 모달을 닫으면 연 트리거로 초점 복귀
+- 영향 범위: e2e/m8/a11y.spec.ts, apps/web/src/app/edit/[mockupId]/editor.tsx
+- 되돌리기 비용: 낮음
