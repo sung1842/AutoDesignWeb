@@ -1421,3 +1421,10 @@
 - 선택: ① 1.13.2 표의 모든 `--svc-*` 토큰이 apps/web/src/app/globals.css에 정의, 색 값은 표 HEX와 같음 ② 용도 칸의 "bg|surface|stage|on-accent|accent 위|muted 텍스트 N:1"을 globals.css 값으로 다시 계산해 ≥ N(반올림 0.005 허용) ③ 6.4.2 표의 코드 + "잡 오류 코드" 줄의 코드 전부 copy/ko.ts `error.<CODE>` ④ 옛 코드 2종 문자열은 apps·packages 소스에서 0건. 서버 오류 목 주입 E2E(정의 문구·행동 버튼)는 M8-01b E2E 단위
 - 영향 범위: tests/acceptance/m8/ui-static.test.ts, apps/web/src/app/globals.css, apps/web/src/copy/ko.ts
 - 되돌리기 비용: 낮음
+
+## ASM-202 · M8 · gap · 2026-12-09T11:50Z
+- 질문: AC-01-03 route 일치·순회의 범위와 S15 구현
+- 근거 탐색: 01장 1.3 화면 표·1.12.2(NOT_FOUND·INTERNAL), 06장 관리자 콘솔(ADM)
+- 선택: ① 정적 대조: apps/web/src/app의 page.tsx(+ /p/의 HTML route.ts) 경로 = 01장 1.3 표 route 칸의 경로(동적 세그먼트는 [] 정규화). /api·/admin(관리자 콘솔, 사용자 화면 아님)·/auth·/assets·/fonts·/render 제외, 모달(?modal=)·S15는 표 대조에서 제외 ② 순회: 각 화면 경로가 최종 200(리다이렉트 따라감), 영문 기본 오류 문구 0 ③ S15 = app/not-found.tsx(404, error.NOT_FOUND + [처음으로])·app/error.tsx(INTERNAL + [다시 시도]) 공통 화면. /d/[id]/result는 표 밖 경로라 정적 대조에서 드러난다(BLK-036)
+- 영향 범위: e2e/m8/routes.spec.ts, apps/web/src/app/not-found.tsx·error.tsx·_components/error-screen.tsx
+- 되돌리기 비용: 낮음
