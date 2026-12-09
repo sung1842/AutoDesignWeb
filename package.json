@@ -44,6 +44,8 @@
     "db:grants-snapshot": "tsx scripts/data/grants-snapshot.ts",
     "survey:build": "tsx scripts/survey/build.ts",
     "errors:map": "tsx scripts/qa/errors-map.ts",
+    "eval:blind:score": "tsx scripts/eval/blind-score.ts",
+    "eval:compare": "tsx scripts/eval/compare.ts",
     "eval:golden": "tsx scripts/eval/golden.ts",
     "eval:golden:build-answers": "tsx scripts/eval/golden-build-answers.ts",
     "release:check": "tsx scripts/release/check.ts",

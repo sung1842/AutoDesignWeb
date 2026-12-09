@@ -8,7 +8,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createDbPort, q, type DbPort } from "../../packages/db/src/index.js";
-import { assertLiveReady, loadModels } from "../../packages/llm/src/index.js";
+import { assertLiveReady, loadModels, loadProcessors } from "../../packages/llm/src/index.js";
+import { parse as parseYaml } from "yaml";
 import { thresholdNumber } from "../../packages/config/src/index.js";
 import { computeMetrics, verdictOf, type CaseRuns } from "./golden-metrics.js";
 
@@ -196,7 +197,30 @@ async function main(): Promise<number> {
   }
   const runBudget = num(process.env.EVAL_RUN_BUDGET_USD, EVAL_DEFAULTS.run);
   const monthBudget = num(process.env.EVAL_MONTHLY_BUDGET_USD, EVAL_DEFAULTS.month);
-  const models = loadModels();
+  const models = loadModels(
+    process.env.MODELS_CONFIG_PATH ? resolve(process.env.MODELS_CONFIG_PATH) : undefined,
+  );
+  // 0단계 컴플라이언스(06장 6.15, ASM-177 ②): 모든 역할의 processor_id(1차·폴백)가 processors.yaml에 있어야 한다.
+  // 실패면 리포트·LLM 호출 없이 종료 1. live는 아래에서 승인 검사(assertLiveReady)까지 본다
+  let procs = loadProcessors(models);
+  if (procs.size === 0)
+    procs = new Map(
+      (
+        (parseYaml(readFileSync(join(ROOT, "legal/processors.yaml"), "utf8")) as
+          { id: string }[] | null) ?? []
+      ).map((x) => [x.id, x]),
+    );
+  const unknownProc = Object.entries(models.roles).flatMap(([role, r]) =>
+    [r.primary, ...r.fallbacks]
+      .filter((e) => !procs.has(e.processor_id))
+      .map((e) => `${role}:${e.processor_id}`),
+  );
+  if (unknownProc.length) {
+    process.stdout.write(
+      `REJECT(compliance): processors.yaml에 없는 공급자 ${unknownProc.join(", ")}\n`,
+    );
+    return 1;
+  }
   if (mode === "live") {
     // live 공급자 어댑터는 승인 공급자 확정 뒤(BLK-027). 승인 검사부터 실패하면 여기서 끝난다
     try {

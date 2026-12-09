@@ -1351,3 +1351,10 @@
 - 선택: AC-01-49(수용 기준·CI 규칙)를 따른다. landing.scope = "…HTML·React 코드와 색·서체 값 파일로 내보내기", export.f.dtcg = "색·서체·간격 값 파일(JSON)". e2e/m6/export.spec의 체크박스 선택자를 새 라벨로(M6 자체 잠금 전, BLK-035). copy:lint(pnpm copy:lint)는 금칙어를 01장 원문 줄에서 읽어 copy/ko.ts·화면 소스(S01~S15 폴더의 KO 키·JSX 한글 리터럴)·버튼 라벨 12자를 본다
 - 영향 범위: apps/web/src/copy/ko.ts, e2e/m6/export.spec.ts, scripts/qa/copy-lint.ts, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-192 · M7 · gap · 2026-12-09T05:18Z
+- 질문: eval:compare·eval:blind:score의 판정 세부(ASM-177 계약 위), eval:golden 0단계 컴플라이언스 범위
+- 근거 탐색: 06장 6.15·AC-06-35·36, 07장 7.2.8·7.8.1~7.8.5·SC-07, thresholds release.promotion·release.blind
+- 선택: ① compare 자동 판정 = compliance(MODELS_CONFIG_PATH 공급자 ∈ processors.yaml)·thresholds(PASS ∧ 완주)·regression(≠FAIL)·schema_error_rate(1−M3)·cost_ratio(M14 평균 비)·p95_ratio(M15 p95 비). --finalize 없이 전부 통과면 verdict `PENDING_BLIND`(6.15 4단계 산출, 최종 PROMOTE/REJECT는 5단계), 하나라도 실패면 REJECT·종료 1 ② finalize: eval_judgments에서 candidate 쪽 승(tie 제외)으로 Wilson 하한 ≥ release.promotion.wilsonLbMin, 쌍 < blindPairs면 reasons에 blind_pairs ③ blind:score: 대상 쪽 = baseline이 아닌 ref, 단측 이항 p(H0 0.5), Wilson 95%, 프로토콜별 합격선(P-1 ai_like 비율·베이스라인 대비, P-2·P-4 선호율·하한, P-3 promotion, P-5 평균 점수), tie > 20%면 pass=false(7.8.1) ④ eval:golden 0단계는 mock·live 모두 "공급자가 processors.yaml에 있음"만 보고 리포트·LLM 호출 전 종료 1(REJECT(compliance)). 승인 검사(approved·effective_from)는 live에서만(assertLiveReady)
+- 영향 범위: scripts/eval/{compare,blind-score,stats,golden}.ts, package.json
+- 되돌리기 비용: 낮음
