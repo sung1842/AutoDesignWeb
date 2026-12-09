@@ -3,6 +3,8 @@ import { q } from "@tastefit/db";
 import type { Deps } from "./api";
 import { me, requireUser } from "./auth";
 import type { Ctx } from "./http";
+import { myResults } from "./support";
+import { typeNameKo } from "./survey";
 
 export interface MeProject {
   projectId: string;
@@ -19,9 +21,19 @@ export interface MeProject {
     jobId: string;
   }[];
 }
+export interface MeResult {
+  resultId: string;
+  typeName: string;
+  taxonomyVersion: string;
+  completedAt: string | null;
+  shareId: string | null;
+  shareStatus: "public" | "private" | "under_review" | null;
+}
 export interface MePage {
   me: Record<string, unknown>;
   projects: MeProject[];
+  /** 1.11 진단 결과(GET /api/surveys?mine=1과 같은 원천). */
+  results: MeResult[];
 }
 
 export async function mePage(c: Ctx, d: Deps): Promise<MePage> {
@@ -62,5 +74,13 @@ export async function mePage(c: Ctx, d: Deps): Promise<MePage> {
         })),
     }));
   });
-  return { me: view, projects };
+  const results = (await myResults(c, d)).items.map((r): MeResult => ({
+    resultId: String(r.resultId),
+    typeName: typeNameKo(String(r.typeId)),
+    taxonomyVersion: String(r.taxonomyVersion ?? ""),
+    completedAt: r.completedAt ? new Date(String(r.completedAt)).toISOString() : null,
+    shareId: r.shareId ? String(r.shareId) : null,
+    shareStatus: (r.shareStatus as MeResult["shareStatus"]) ?? null,
+  }));
+  return { me: view, projects, results };
 }

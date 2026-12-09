@@ -768,6 +768,9 @@ async function shownSites(
   });
 }
 
+/** 유형 표시 이름(데이터 파일 원천, 없으면 id). */
+export const typeNameKo = (id: string): string => typeBrief(id).nameKo;
+
 function typeBrief(id: string) {
   const t = repo().types.find((x) => x.id === id);
   return {

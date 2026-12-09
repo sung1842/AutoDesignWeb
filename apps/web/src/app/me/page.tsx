@@ -6,6 +6,7 @@ import { ApiError, makeCtx } from "../../server/http";
 import { mePage } from "../../server/me-page";
 import { appDeps } from "../../server/next";
 import { FollowupSheet } from "../_components/followup-sheet";
+import { AccountActions, ProjectMenu } from "./me-actions";
 import { RetestBanner } from "./retest-banner";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +54,7 @@ export default async function Page() {
             {v.projects.map((p) => (
               <li key={p.projectId} className="svc-card">
                 <h3>{p.title}</h3>
+                <ProjectMenu projectId={p.projectId} title={p.title} />
                 <p className="svc-muted">
                   {
                     KO[
@@ -80,6 +82,34 @@ export default async function Page() {
           </ul>
         )}
       </section>
+      <section aria-labelledby="me-results">
+        <h2 id="me-results">{KO["me.results"]}</h2>
+        {v.results.length === 0 ? (
+          <p>
+            {KO["me.results.empty"]} <a href="/">{KO["me.results.start"]}</a>
+          </p>
+        ) : (
+          <ul data-testid="me-results">
+            {v.results.map((r) => (
+              <li key={r.resultId}>
+                {r.completedAt ? `${r.completedAt.slice(0, 10)} · ` : ""}
+                {r.shareId ? <a href={`/r/${r.shareId}`}>{r.typeName}</a> : r.typeName}
+                <span className="svc-muted"> · {r.taxonomyVersion}</span>
+                {r.shareStatus === "under_review" ? (
+                  <span className="svc-badge" data-testid="share-under-review">
+                    {KO["me.share.underReview"]}
+                  </span>
+                ) : r.shareStatus ? (
+                  <span className="svc-badge">{KO[`me.share.${r.shareStatus}`]}</span>
+                ) : null}{" "}
+                <a href={`/brief?result=${encodeURIComponent(r.resultId)}`}>
+                  {KO["me.results.toBrief"]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <p data-testid="me-quota">
         {t("me.quota", {
           d: me.quota.dayLimit - me.quota.dayUsed,
@@ -88,7 +118,11 @@ export default async function Page() {
           ml: me.quota.monthLimit,
         })}
       </p>
-      <p className="svc-muted">{me.email}</p>
+      <section aria-labelledby="me-account">
+        <h2 id="me-account">{KO["me.account"]}</h2>
+        <p className="svc-muted">{me.email}</p>
+        <AccountActions />
+      </section>
       <FollowupSheet />
     </main>
   );

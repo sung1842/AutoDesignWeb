@@ -1288,3 +1288,10 @@
 - 선택: ① 화면은 서버 컴포넌트에서 같은 프로세스의 `handle()`로 `/api/admin/*`를 조회한다(server/admin-page.ts). 권한·감사·PII 제거는 admin.ts 한 곳 ② `app/admin/(console)/layout.tsx`가 비관리자 notFound()(상위 경계 = 콘솔 문구 없는 404), aal1 후보는 /admin/mfa. 없는 하위 경로는 catch-all 404 ③ ADM-02 원가는 `GET /api/admin/metrics` 응답에 `spend {todayUsd, monthUsd, topAccounts(오늘, owner 기준 상위 20)}`를 더한다(6.4.3 "ADM-01·02 지표"). 상한 대비 %는 화면이 feature_flags 값으로 계산 ④ ADM-06 데이터 삭제는 6.4.3 표에 관리자 API가 없어 화면에 두지 않는다(본인 탈퇴 DELETE /api/me 경로가 원천). 사람 확인: HUMAN_TODO 없이 이 항목으로 기록 ⑤ 운영자 문구는 copy/admin.ts(01장 1.15 표 밖, 비사용자 화면)
 - 영향 범위: apps/web/src/app/admin/**, apps/web/src/server/{admin,admin-page}.ts, apps/web/src/copy/admin.ts, app/api/admin·health/deep 라우트
 - 되돌리기 비용: 낮음
+
+## ASM-183 · M7 · gap · 2026-12-09T04:30Z
+- 질문: S12(01장 1.11) 남은 영역(진단 결과·프로젝트 삭제·계정)의 데이터 원천과 문구, 시안 썸네일
+- 근거 탐색: 01장 1.11 표·1.15, 06장 6.4.3 GET /api/surveys?mine=1·DELETE /api/projects/:id·DELETE /api/me
+- 선택: ① 진단 결과는 mePage가 myResults(= ?mine=1 원천)를 같은 프로세스에서 불러 유형 이름(데이터 파일)·시즌·shareStatus로 표시, 공유 있으면 /r/<shareId>, [이 결과로 시안 만들기] = /brief?result=<id>(S03 CTA와 같은 경로) ② 프로젝트 ⋯ 메뉴는 details 요소 + window.confirm 후 DELETE ③ 탈퇴는 입력값이 정확히 "탈퇴"일 때만 버튼 활성, 성공 시 / 이동 ④ 1.15 표에 없는 문구는 1.11 표의 따옴표 문구를 그대로 키로 추가(me.results.* 등) ⑤ 썸네일은 렌더 스크린샷 배선(screenshotUrl "") 전까지 변형 이름 텍스트로 대신한다
+- 영향 범위: apps/web/src/app/me/*, server/me-page.ts, server/survey.ts(typeNameKo), copy/ko.ts
+- 되돌리기 비용: 낮음

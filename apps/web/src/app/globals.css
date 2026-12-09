@@ -584,3 +584,12 @@ button {
   overflow-x: auto;
   max-height: 24rem;
 }
+.svc-menu {
+  display: inline-block;
+  position: relative;
+}
+.svc-menu > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0 0.5rem;
+}
