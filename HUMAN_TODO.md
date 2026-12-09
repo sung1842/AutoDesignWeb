@@ -116,3 +116,6 @@
 
 ## BLK-040 (M8) · 2026-12-09
 - AC-06-37·TC-C-02 "10건 동시·지연 20s·상한 2·최대 대기 ≤ 180s"는 수치끼리 만족할 수 없습니다(10번째 잡은 4라운드 대기, 실측 528s). 기준식을 순번 비례로 바꿀지, 지연을 잡당으로 볼지 정해 주세요. 상세: BLOCKED.md BLK-040
+
+## BLK-041 (M8) · 2026-12-09
+- release:check의 coverage·perf-lighthouse 단계에 필요한 `@vitest/coverage-v8`·`@lhci/cli`가 의존성 허용 목록에 없습니다. 추가해 주시면 연결합니다. 상세: BLOCKED.md BLK-041

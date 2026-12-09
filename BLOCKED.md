@@ -195,6 +195,7 @@
 - 대상: 9.4.5 ③④·AC-05-22·24 앵커 왕복·분리 ↔ temp 정규화기 2026-S0(B18 합성 부트스트랩). 사람 데이터 없이는 충족 불가 → locked-conflict로 기록(9.5.3)
 - 증상: 앵커 8개 측정 L1이 3.4.7 의도값과 5축 모두 0.10 초과(reliable 0축 < reliableAxesMin 3), 앵커 간 최소 거리 0.129 < anchorMinDist 0.25. depth 축이 전 프리셋 0.25로 고정(b1 0.385로 압축), shape가 0.37 근처에 몰림. 토큰 수준 자기검증(radius·배경·accent·본문 서체)은 8/8 통과라 렌더·추출은 토큰을 맞게 읽음 → 정규화기(분위·b0·b1) 문제
 - 재현: pnpm -s exec vitest run tests/acceptance/m3/extractor.test.ts -t "앵커"
+- 단계: extractor-roundtrip
 - 시도: 5.9 temp 분기 규칙상 앵커 실패를 이유로 정규화기를 재적합하지 않는다(09장 F19) → 수정하지 않음
 - 제안(사람): human 정규화기(사람 라벨 코퍼스, 5.8) 마련, 또는 5.9 앵커 실패 절차 1~4(블라인드 라벨)로 3.4.7 의도값·프리셋 토큰 조정
 - 상태: open
@@ -403,4 +404,14 @@
 - 시도: 측정만(테스트·임계값 완화 금지). 순번 단조 감소·동시 running ≤ 2·전원 202는 통과
 - 제안(사람): ① 최대 대기 기준을 "N번째 잡 대기 ≤ ceil((N−1)/상한) × p95" 같은 순번 비례식으로 바꾸거나 ② 지연을 잡당 20s(호출당 아님)로 해석한다고 07장에 적기 ③ 또는 실효 상한을 올리는 결정. BLK-008 해소 전에는 "전원 완료" 판정도 실패
 - 분류: 잠긴 06·07장 수치 간 충돌(locked-conflict)
+- 상태: open
+
+## BLK-041 · M8 · locked-conflict · 2026-12-09T12:35Z
+- 대상: 07장 7.11.2 release:check 단계 `coverage`(`pnpm test --coverage`, 7.12.1 coverage.* 기준)·`perf-lighthouse`(Lighthouse CI) ↔ docs/dependency-allowlist.md(사람 잠금)에 커버리지 측정기(@vitest/coverage-v8 등)·Lighthouse CI(@lhci/cli) 없음
+- 증상: 두 단계를 실행할 도구를 설치하면 guard:deps가 허용 목록 위반으로 실패한다. 지금은 release:check가 두 단계를 fail(명령 없음·측정기 없음)로 보고
+- 재현: pnpm -s release:check  (coverage·perf-lighthouse 행 확인)
+- 단계: coverage, perf-lighthouse
+- 시도: 없음(허용 목록 밖 의존성 설치는 우회 금지)
+- 제안(사람): dependency-allowlist에 `@vitest/coverage-v8`(MIT)·`@lhci/cli`(Apache-2.0) 추가 → relock. 그러면 coverage = `vitest run --coverage`, perf-lighthouse = `lhci autorun`(07장 7.5.1 예산)으로 연결
+- 분류: 잠긴 07장 단계 정의와 잠긴 허용 목록 충돌(locked-conflict)
 - 상태: open

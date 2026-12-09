@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { BUNDLES } from "../../packages/data-contracts/src/registry.js";
+import { getThresholds } from "../../packages/config/src/index.js";
 import { bundleFiles, itemsOf, loadFile } from "../data/load.js";
 import { BLOCKABLE_KIND, type Blk, type Status } from "./judge.js";
 
@@ -160,6 +161,21 @@ export function judgeGoldenReport(path: string): Outcome {
   };
 }
 
+/** 최신 정규화기(data/normalizers)의 reliable 축 수. */
+function reliableAxes(): number {
+  const dir = join(ROOT, "data/normalizers");
+  if (!existsSync(dir)) return 0;
+  const f = readdirSync(dir)
+    .filter((x) => x.endsWith(".json"))
+    .sort()
+    .pop();
+  if (!f) return 0;
+  const n = JSON.parse(readFileSync(join(dir, f), "utf8")) as {
+    reliable?: Record<string, boolean>;
+  };
+  return Object.values(n.reliable ?? {}).filter(Boolean).length;
+}
+
 /** guard 종료 코드 3(open BLK만) → fail + 첫 BLK. */
 function guardStep(): Outcome {
   const r = sh("pnpm", ["-s", "guard"]);
@@ -220,6 +236,19 @@ export function runStep(id: string, o: RunOpts): Outcome {
         evidence: `pnpm audit --prod → ${r.code}\n${tail(r.out)}`,
       };
     }
+    case "extractor-roundtrip": {
+      // 7.11.2(T-06): B18 temp면 실패 축만 temp, 단 reliable 축 < release.extractor.reliableAxesMin이면 fail
+      const r = pnpm("eval:extractor:selfcheck");
+      if (r.status === "pass" || !bundleIsTemp("B18")) return r;
+      const reliable = reliableAxes();
+      const min = Number(
+        (getThresholds() as { release?: { extractor?: { reliableAxesMin?: number } } }).release
+          ?.extractor?.reliableAxesMin ?? NaN,
+      );
+      return reliable >= min
+        ? { status: "temp", evidence: `B18 temp, reliable 축 ${reliable} ≥ ${min}\n${r.evidence}` }
+        : { status: "fail", evidence: `reliable 축 ${reliable} < ${min}(B18 temp)\n${r.evidence}` };
+    }
     case "asset-license-verify": {
       const r = pnpm("assets:verify");
       if (r.status !== "pass" && deferCondition("temp", id))
@@ -268,10 +297,10 @@ const MANUAL_STEPS = (id: string): boolean =>
 /** 카탈로그 "실행" 열의 pnpm 명령(아직 없는 명령은 실행 시 fail로 드러난다). */
 const COMMANDS: Record<string, string[]> = {
   coverage: ["test", "--coverage"],
-  "extractor-roundtrip": ["eval:extractor", "--roundtrip"],
+  "extractor-roundtrip": ["eval:extractor:selfcheck"],
   "font-render": ["test:e2e", "-g", "TC-F-01"],
   "sim-diagnosis-gate": ["sim:diagnosis"],
-  "extractor-human-label": ["eval:extractor", "--labels"],
+  "extractor-human-label": ["eval:extractor"],
   "normalizer-human": ["eval:normalizer"],
   "fewshot-count": ["data:validate", "--fewshot"],
   "perf-lighthouse": ["perf:lighthouse"],

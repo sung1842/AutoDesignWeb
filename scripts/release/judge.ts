@@ -30,6 +30,8 @@ export interface Blk {
   kind: string;
   open: boolean;
   repro: string[];
+  /** "- 단계: a, b" 줄에 적힌 release:check 단계 ID(그 단계의 fail에 자동 연결). */
+  steps: string[];
 }
 /** 보류 상태별 조건이 지금 충족되는지(단계 ID별). */
 export type DeferCondition = (status: Status, id: string) => boolean;
@@ -42,12 +44,20 @@ export function readBlocked(path: string): Blk[] {
   for (const l of readFileSync(path, "utf8").split("\n")) {
     const h = /^## (BLK-\d+) · [^·]+ · ([\w-]+)/.exec(l);
     if (h?.[1] && h[2]) {
-      cur = { id: h[1], kind: h[2], open: false, repro: [] };
+      cur = { id: h[1], kind: h[2], open: false, repro: [], steps: [] };
       out.push(cur);
     } else if (cur && /^- 재현/.test(l)) {
       const cmd = l.replace(/^- 재현[^:]*:\s*/, "").trim();
       if (cmd) cur.repro.push(cmd);
-    } else if (cur && /^- 상태:\s*open/.test(l)) cur.open = true;
+    } else if (cur && /^- 단계:/.test(l))
+      cur.steps.push(
+        ...l
+          .replace(/^- 단계:\s*/, "")
+          .split(/[,\s]+/)
+          .map((x) => x.replace(/`/g, ""))
+          .filter(Boolean),
+      );
+    else if (cur && /^- 상태:\s*open/.test(l)) cur.open = true;
   }
   return out;
 }
@@ -93,6 +103,9 @@ export function judge(
     const kind = BLOCKABLE_KIND[s.id];
     if (s.status === "fail" && !s.blockedBy && kind)
       s.blockedBy = blks.find((b) => b.open && b.kind === kind && b.repro.length > 0)?.id ?? null;
+    // BLK 항목이 "- 단계:"로 이 단계를 가리키면 연결한다(blockable 판정은 아래에서 BLK 유형으로)
+    if (s.status === "fail" && !s.blockedBy)
+      s.blockedBy = blks.find((b) => b.open && b.steps.includes(s.id))?.id ?? null;
     steps.push(s);
   }
   for (const id of catalog.keys()) if (!seen.has(id)) problems.push(`누락 단계 ${id}`);
