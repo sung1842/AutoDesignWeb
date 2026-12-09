@@ -1449,3 +1449,10 @@
 - 선택: ① 공유 카드 = 결과 이미지 저장 시 캔버스 fillText·strokeText 호출을 가로채 그린 글자 전체에 reference_sites.title_ko(DB 전체)·화면에 보인 닮은 사이트 이름 0 ② OG = scripts/og/build.ts가 쓰는 html(t)을 내보내 유형 8개 모두 렌더한 본문 텍스트에 사이트명 0(빌드는 직접 실행할 때만) ③ 결과 영역 검사는 M4 AC-01-17·18과 같은 조건을 M8 파일에서 다시 확인
 - 영향 범위: e2e/m8/similar-sites.spec.ts, scripts/og/build.ts
 - 되돌리기 비용: 낮음
+
+## ASM-206 · M8 · gap · 2026-12-09T12:45Z
+- 질문: AC-00-08 "P0 기능만 활성화된 빌드에서 RC 조건 ① E2E"의 구성
+- 근거 탐색: 00장 §7.2 RC 행, 01장 화면 흐름, config/feature-flags.json, ASM-150(BLK-008 동안 후보로 시안 행 생성)
+- 선택: e2e/m8/journey.spec.ts 한 파일 순차: ⓪ feature-flags.json 값 전부 false ① UI로 익명 진단 완주 ② 결과 CTA → S06 입력 → S04 매직링크(dev_mail_outbox) → S05 → S07, diagnosis_sessions.user_id = 잡 owner(귀속) ③ 종료 후 S08 [이 시안 다듬기] → S09 → S10 3형식 모두 체크·내려받기 3건 ④ S11 공개 전환 → 다른 브라우저에서 /p/<id> 200
+- 영향 범위: e2e/m8/journey.spec.ts
+- 되돌리기 비용: 낮음
