@@ -209,7 +209,15 @@ export function Gen({
   return (
     <main className="svc-wrap" data-screen={done ? "S08" : "S07"} data-state={st}>
       <header className="svc-header">
-        <h1 className="svc-display">{done ? KO["gen.phase.done"] : KO["gen.title"]}</h1>
+        <h1 className="svc-display">
+          {!done
+            ? KO["gen.title"]
+            : v.status === "failed"
+              ? KO["gen.failedTitle"]
+              : v.status === "canceled"
+                ? KO["gen.canceledTitle"]
+                : KO["gen.phase.done"]}
+        </h1>
         {!done ? <span data-testid="elapsed">{mmss(elapsed)}</span> : null}
         {!done ? (
           <button className="svc-btn svc-btn--text" type="button" onClick={() => void cancel()}>

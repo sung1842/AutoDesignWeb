@@ -270,6 +270,8 @@ export const KO = {
   "gen.loadFailed": "시안 정보를 불러오지 못했어요. 만든 시안은 안전해요.",
   "gen.failed": "시안을 만들지 못했어요. 생성 횟수는 줄지 않았어요",
   "gen.retry": "다시 만들기",
+  "gen.failedTitle": "시안을 만들지 못했어요",
+  "gen.canceledTitle": "만들기를 취소했어요",
   "gen.regenSame": "같은 정보로 다시 만들기",
   "gen.regenConfirm": "생성 횟수 1회가 사용돼요(오늘 남은 {d}회)",
   "gen.regenGo": "다시 만들기",
