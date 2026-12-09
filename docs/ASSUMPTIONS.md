@@ -1386,3 +1386,10 @@
 - 선택: eval:golden이 GEN_MAX_CONCURRENT_JOBS(기본 2)개 lane으로 동시 실행. lane마다 평가 사용자(eval-golden+k@tastefit.invalid, is_internal), 결과 배열은 케이스→seed 순서 유지, 예산 판정은 진행 중 잡 추정 원가를 더해 보수적으로. 같은 입력 2회 지표·판정 동일 확인, smoke 224s→146s
 - 영향 범위: scripts/eval/golden.ts
 - 되돌리기 비용: 낮음(GEN_MAX_CONCURRENT_JOBS=1이면 순차)
+
+## ASM-197 · M8 · gap · 2026-12-09T10:50Z
+- 질문: release:check 메타 테스트(AC-07-10·19·21, AC-09-06·19b)·3회 연속(AC-09-16)·태그 기록(AC-09-10)을 어떤 인터페이스로 검증하나
+- 근거 탐색: 07장 7.11.2(카탈로그·허용표·종료 코드), 09장 9.9.1·9.9.2·9.5.7 표, config/test-policy.json steps·deferrable·blockable
+- 선택: ① `pnpm release:check [--results <json>] [--omit <id>] [--blocked <BLOCKED.md>] [--out <path>] [--golden-live-report <path>]`. --results = {단계ID: {status, blockedBy?, evidence?}} 주입(주입 단계는 실행하지 않음, 나머지 카탈로그 단계는 실행), --omit은 그 단계를 보고하지 않는 메타 테스트용 훅 ② 리포트 {gitSha, exitCode, gates[{id: G1~G6·G7a·G7b·G7c, status, steps, evidence}], steps[{id, gate, status, blockedBy, evidence}], tempBundles[B 번호]} ③ blockable 단계(sim-diagnosis-gate·survey-items-count)가 fail이고 blockedBy가 없으면 같은 유형의 open BLK(sim-limit·survey-items)를 자동 연결 ④ 보류 조건 검사: temp=해당 묶음 provenance temp, needs_live=LLM_MODE≠live, manual=사람 입력 파일 비어 있음, needs_ci=STACK_PROFILE=native 또는 CI 아님 ⑤ `pnpm release:streak --milestone m8 [--dir reports]`: verify-m8-<n>.json 최근 3개가 같은 gitSha·녹색(pass|pass_blocked)이면 "streak: 3"·종료 0 ⑥ AC-09-10은 태그 커밋 시점에 그 커밋의 보고서를 넣을 수 없으므로(보고서는 검증 후 커밋) "HEAD reports/verify-mN*.json 중 녹색이고 gitSha가 태그 커밋 또는 조상인 것"으로 해석 ⑦ AC-09-12 테스트 이름 = vitest list 전체 이름(describe > it)
+- 영향 범위: tests/acceptance/m8/release-check.test.ts, scripts/release/*.ts, package.json
+- 되돌리기 비용: 중간(메타 테스트 계약)

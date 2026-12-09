@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T09:49Z}
+- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T09:56Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -84,7 +84,7 @@
 | M5 | blocked | 2026-12-03T12:33Z | – | – | fail(2차) | BLK-008·027·032·033 | – |
 | M6 | in_progress | 2026-12-03T19:40Z | – | – | – | BLK-034·035 | – |
 | M7 | todo | – | – | – | – | – | – |
-| M8 | todo | – | – | – | – | – | – |
+| M8 | in_progress | 2026-12-09T10:25Z | – | – | – | – | – |
 상태 ∈ todo | in_progress | blocked | done | halted
 
 데이터 provenance: B1~B25 전부 temp(seed:temp, human 0). B15 골격·B18 부트스트랩은 M3에서 교체(ASM-020·021)
@@ -187,6 +187,10 @@
   - [ ] 08a M7 테스트가 부르는 미구현 명령: [x] env:check-browsers(AC-06-34) [x] errors:map(AC-01-60①)+error.<CODE> 문구 35(ASM-189) [x] db:migrate-check(AC-06-33) [~] api-parity(⑪, 이름은 api:parity — verify:* 잠금 BLK-037 ⑥): 스크립트·관리자 라우트 파일 23개·POST /api/mockups/:id/feedback(API) 추가, 누락 89→19(ROUTES res/req 연결 ASM-190, 남은 19 = 관리자 다중 메서드·health/deep, M4 ① 51개 고정과 충돌 BLK-037) [x] S08 시안 피드백 UI(1.7, 좋아요·별로예요·사유 칩) [x] copy:lint(AC-01-49, MC-8 충돌 ASM-191) [x] compliance:flows(AC-06-58, processors 확정 전 country 표시) [~] ingest: [x] capture·captureMany·compliance 버킷·트렌드(ingest.test 11/11, ASM-193) [x] CLI ingest quota·optout(ASM-194) [ ] ingest tag(BLK-027 대기) · AC-05-12a embedding = BLK-038 [x] eval:blind:score [x] eval:compare(ASM-192) [x] eval:golden 0단계 compliance [x] eval:baseline(Mock 2종, 잠금 프롬프트·부록 자체 잠금) [x] eval:golden 끊긴 잡 정리·판정 줄 출력(AC-07-03) [!] ERROR_STATUS enum 대조·live 키 web 기동 거부(⑦) → BLK-037
   - [x] 08b docs/runbook.md·docs/runbooks/privacy-incident.md(M8 산출물 선작성)
   - [ ] 08 verify:m7 → m7-done
+- M8 계획(9.4.10, AC: 00-05·08·24, 01-03·44~48, 02-32, 03-40, 04-27~29·40~42, 05-19~21·26~32, 06-37, 07-10~12·14·19·21, 08-44·45·49~54, 09-06·10·12·16·19b. M5~M7 사람 대기 중 9.5.3 독립 작업):
+  - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [ ] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12) [ ] c 보안 세트(08-44·45·49~53) [ ] d 트렌드·정규화기 리포트(02-32, 05-19~21·26~32) [ ] e 사람 평가·출시 게이트 연결(00-05·08·24, 03-40, 04-27~29·40~42, 08-54 → manual-checklist) [ ] f 동시 생성 10건(06-37) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
+  - [ ] 02 release:check 전체(7.11.2 카탈로그 57단계·보류 허용표·종료 코드 0/1/2/3)
+  - [ ] 08 verify:m8 3회 → m8-done
 - M7 이월: 없음(결과 카드 이미지·OG 8장은 M7-05d, ASM-188)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
 - [x] M0 [x] M1 [x] M2 [x] M3 [x] M4 [ ] M5 [ ] M6 [ ] M7 [ ] M8
@@ -195,6 +199,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-09 18:56 | M8 계획·M8-01a release:check 메타 수용 테스트 WIP(ASM-197). AC-09-10 녹색
 - 2026-12-09 18:49 | eval:golden 2-lane 동시 실행(ASM-196): smoke 224→146s, AC-07-03 녹색
 - 2026-12-09 18:31 | AC-08-31 오탐 수정: gen_layout 입력 실수 소수 3자리(promptSummary, ASM-195). m7 비BLK 점검
 - 2026-12-09 14:33 | golden-eval 5/10(나머지 BLK-008 4·BLK-039 1, 재현 줄 등록)
@@ -209,4 +214,3 @@
 - 2026-12-09 14:04 | M7-08a ROUTES 응답·요청 스키마 연결(responses.ts, ASM-190). api-parity 누락 19(BLK-037만)
 - 2026-12-09 14:01 | M7-08a api-parity 스크립트·관리자 라우트 파일·feedback API, BLK-037(계약 테스트 충돌). 누락 62
 - 2026-12-09 13:57 | M7-08a env:check-browsers·errors:map·error 문구 35(ASM-189). release-prep 6/9, contracts 2/7
-- 2026-12-09 14:00 | runbook·privacy-incident 작성. M7 테스트가 부르는 미구현 명령 8개 발견 → 08a 목록
