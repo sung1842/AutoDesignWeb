@@ -1519,3 +1519,10 @@
 - 선택: ① qa:trace도 guard와 같이 종료 코드 3이면 출력의 첫 BLK를 blockedBy로 ② -g를 vitest 이름 필터 -t로 읽는다 ③ BLOCKED.md에 "- 단계:" 줄 추가(BLK-022 sim-diagnosis-gate, BLK-040 perf-server, BLK-008 a11y-auto). browser-chromium은 BLK 밖 실패(e2e/m6 me·m8 routes 준비 등)가 섞여 있어 연결하지 않고 원인부터 본다
 - 영향 범위: scripts/release/steps.ts, BLOCKED.md
 - 되돌리기 비용: 낮음
+
+## ASM-216 · M8 · gap · 2026-12-09T18:25Z
+- 질문: release:check `browser-chromium`(카탈로그 `pnpm test:e2e --project=chromium*`)을 한 번에 돌리면 서버 목 시나리오가 ok가 아닌 브리지 전용 테스트(e2e/m5/screens.spec.ts의 needScenario ≠ ok: AC-01-58 ①②, AC-01-51)가 MOCK_LLM_SCENARIO 불일치로 실패한다. 이 테스트를 어떻게 세나
+- 근거 탐색: ASM-115 ②(시나리오는 웹 서버 env, ui.test 브리지가 스펙을 시나리오별로 실행), 07장 7.11.2 browser-chromium "chromium 전체 E2E 녹색", e2e/m5는 잠금 파일(수정 불가)
+- 선택: 실행기가 잠금 스펙을 읽어 needScenario ≠ ok 테스트 제목을 시나리오별로 모은다(bridgeScenarios). ① 전체 chromium 실행(MOCK_LLM_SCENARIO=ok)에서 그 제목들을 --grep-invert로 빼고 ② 시나리오마다 해당 스펙·제목만 MOCK_LLM_SCENARIO=그 시나리오로 따로 실행. 모든 실행이 종료 0이어야 pass. 테스트를 빼는 것이 아니라 올바른 서버 시나리오에서 실행하는 것(전부 실행됨)
+- 영향 범위: scripts/release/steps.ts(browserChromium·bridgeScenarios)
+- 되돌리기 비용: 낮음

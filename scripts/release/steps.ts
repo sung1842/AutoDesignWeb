@@ -252,6 +252,8 @@ export function runStep(id: string, o: RunOpts): Outcome {
         ? { status: "temp", evidence: `B18 temp, reliable 축 ${reliable} ≥ ${min}\n${r.evidence}` }
         : { status: "fail", evidence: `reliable 축 ${reliable} < ${min}(B18 temp)\n${r.evidence}` };
     }
+    case "browser-chromium":
+      return browserChromium();
     case "asset-license-verify": {
       const r = pnpm("assets:verify");
       if (r.status !== "pass" && deferCondition("temp", id))
@@ -266,6 +268,59 @@ export function runStep(id: string, o: RunOpts): Outcome {
       return cmd ? pnpm(cmd[0], cmd.slice(1)) : { status: "fail", evidence: `실행기 없음(${id})` };
     }
   }
+}
+
+/** 브리지 전용 E2E(needScenario ≠ ok) 스펙 → 시나리오 → 테스트 제목(ASM-216). */
+const BRIDGE_SPECS = ["e2e/m5/screens.spec.ts"];
+export function bridgeScenarios(text: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const parts = text.split(/^test\(/m).slice(1);
+  for (const p of parts) {
+    const t = /^\s*(["'`])(.*?)\1/.exec(p);
+    const sc = /needScenario\(\s*["']([^"']+)["']/.exec(p)?.[1];
+    if (!t || !sc || sc === "ok") continue;
+    const title = (t[2] ?? "").replace(/\\(["'`])/g, "$1");
+    out.set(sc, [...(out.get(sc) ?? []), title]);
+  }
+  return out;
+}
+const reEsc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/**
+ * browser-chromium(ASM-216): 기본(ok) 시나리오로 전체 chromium E2E를 돌리되, 서버 시나리오가 다른
+ * 브리지 전용 테스트는 빼고, 그 테스트만 시나리오별로 MOCK_LLM_SCENARIO를 바꿔 따로 돌린다(ASM-115 ②, ui.test 브리지와 같은 방식).
+ * 모든 실행이 종료 0이어야 pass.
+ */
+function browserChromium(): Outcome {
+  const runs: { label: string; args: string[]; env: Record<string, string> }[] = [];
+  const excluded: string[] = [];
+  for (const spec of BRIDGE_SPECS) {
+    const map = bridgeScenarios(readFileSync(join(ROOT, spec), "utf8"));
+    for (const [sc, titles] of map) {
+      const re = titles.map(reEsc).join("|");
+      excluded.push(...titles);
+      runs.push({
+        label: `${spec} @${sc}`,
+        args: [spec, "--project=chromium*", "-g", re],
+        env: { MOCK_LLM_SCENARIO: sc },
+      });
+    }
+  }
+  runs.unshift({
+    label: "전체(ok)",
+    args: [
+      "--project=chromium*",
+      ...(excluded.length ? ["--grep-invert", excluded.map(reEsc).join("|")] : []),
+    ],
+    env: { MOCK_LLM_SCENARIO: "ok" },
+  });
+  const ev: string[] = [];
+  let ok = true;
+  for (const r of runs) {
+    const x = sh("pnpm", ["-s", "test:e2e", ...r.args], r.env);
+    if (x.code !== 0) ok = false;
+    ev.push(`[${r.label}] → ${x.code}\n${tail(x.out)}`);
+  }
+  return { status: ok ? "pass" : "fail", evidence: ev.join("\n") };
 }
 
 const CI_STEPS = new Set([
@@ -313,7 +368,6 @@ const COMMANDS: Record<string, string[]> = {
   "font-budget": ["fonts:budget"],
   "a11y-auto": ["test:a11y"],
   "a11y-golden": ["eval:golden", "--mode", "mock", "--a11y"],
-  "browser-chromium": ["test:e2e", "--project=chromium*"],
   "security-tests": ["test:security"],
   "compliance-check": ["compliance:check"],
   "legal-text": ["legal:check"],
