@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { KO, t } from "../copy/ko";
+import { serverText, toErr, type ErrBody, type ServerErr } from "../lib/gen-errors";
 import { track } from "../lib/track";
 
 interface Current {
@@ -28,6 +29,8 @@ export function StartButton({
     fixtureResume ? { id: "fixture", answered: fixtureResume } : null,
   );
   const [purpose, setPurpose] = useState<string | null>(fixturePurpose ?? null);
+  /** 시작 거부(1.12: RATE_LIMITED 토스트·SURVEY_ITEMS_INSUFFICIENT 등 INTERNAL 문구 + [다시 시도]). */
+  const [err, setErr] = useState<ServerErr | null>(null);
   useEffect(() => {
     // 첫 방문: landing_view 응답이 anon_id 쿠키를 심은 뒤에 세션을 만든다(동시 발급 경합 방지)
     landing.current = track("landing_view", { path: window.location.pathname });
@@ -38,6 +41,7 @@ export function StartButton({
   }, [fixtureResume]);
   async function start(restart: boolean) {
     setBusy(true);
+    setErr(null);
     await landing.current;
     const r = await fetch("/api/surveys", {
       method: "POST",
@@ -49,7 +53,9 @@ export function StartButton({
       }),
     });
     setBusy(false);
-    if (r.ok) router.push(`/d/${((await r.json()) as { id: string }).id}`);
+    if (r.ok) return router.push(`/d/${((await r.json()) as { id: string }).id}`);
+    const j = (await r.json().catch(() => ({}))) as { error?: ErrBody };
+    setErr(toErr(j.error));
   }
   return (
     <div>
@@ -91,6 +97,24 @@ export function StartButton({
           {KO["landing.cta"]}
         </button>
       </p>
+      {err ? (
+        <p role="alert" data-testid="start-error" data-code={err.code}>
+          {serverText(err)}
+          {err.code !== "RATE_LIMITED" ? (
+            <>
+              {" "}
+              <button
+                type="button"
+                className="svc-btn svc-btn--text"
+                onClick={() => void start(true)}
+                disabled={busy}
+              >
+                {KO["s15.retry"]}
+              </button>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <p className="svc-muted">
         {KO["landing.consent"]} <a href="/privacy">개인정보처리방침</a>
       </p>

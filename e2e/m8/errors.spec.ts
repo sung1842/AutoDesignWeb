@@ -217,3 +217,133 @@ test("AC-01-45 S06 생성 거부 후 재제출은 같은 프로젝트(중복 프
   expect(projects).toBe(1);
   expect(gens).toBe(2);
 });
+
+// ── S01 시작·S02 진단(1.12 표·1.4.9) ──
+for (const [name, status, body, text, retry] of [
+  [
+    "RATE_LIMITED",
+    429,
+    err(429, "RATE_LIMITED", { retryAfterS: 20 }).error,
+    t("error.RATE_LIMITED", { retryAfterS: 20 }),
+    false,
+  ],
+  [
+    "SURVEY_ITEMS_INSUFFICIENT",
+    503,
+    err(503, "SURVEY_ITEMS_INSUFFICIENT").error,
+    KO["error.INTERNAL"],
+    true,
+  ],
+] as const)
+  test(`AC-01-45 S01 진단 시작 ${name}: 1.12 문구${retry ? " + [다시 시도]" : ""}, 원문 코드 0`, async ({
+    page,
+  }) => {
+    await page.route("**/api/surveys", (r) =>
+      r.request().method() === "POST" ? r.fulfill({ status, json: { error: body } }) : r.continue(),
+    );
+    await page.goto("/");
+    await page.getByRole("button", { name: KO["landing.cta"] }).click();
+    const e = page.getByTestId("start-error");
+    await expect(e).toContainText(text);
+    await expect(e.getByRole("button", { name: KO["s15.retry"] })).toHaveCount(retry ? 1 : 0);
+    expect(await page.locator("body").innerText()).not.toMatch(/\b[A-Z]{3,}_[A-Z_]+\b|english /);
+  });
+
+/** S02 목: 현재 세션·자극물(자산 없음 → 대체 텍스트로 선택 가능)·응답 핸들러. */
+type SView = Record<string, unknown>;
+function sview(answered: number, canUndo = true): SView {
+  const ab = answered >= 8;
+  const ids = ab ? [`a${answered}`, `b${answered}`] : [1, 2, 3, 4].map((i) => `p${answered}-${i}`);
+  return {
+    id: DUMMY,
+    status: "in_progress",
+    stage: ab ? 2 : 1,
+    answered,
+    question: {
+      seq: answered + 1,
+      itemKey: `k${answered}`,
+      kind: ab ? "ab" : "pick4",
+      items: ids,
+      allowNone: !ab,
+      allowCantTell: ab,
+    },
+    canUndo,
+    state: {},
+  };
+}
+async function survey(page: Page, start: SView): Promise<{ cur: { v: SView } }> {
+  const cur = { v: start };
+  await page.route("**/api/surveys/current", (r) => r.fulfill({ json: cur.v }));
+  await page.route("**/api/survey-items", (r) => {
+    const items: { id: string; altText: string; assets: null }[] = [];
+    for (let a = 0; a < 16; a += 1)
+      for (const id of (sview(a).question as { items: string[] }).items)
+        items.push({ id, altText: `선택지 {n}: 차분한 화면 ${id}`, assets: null });
+    return r.fulfill({ json: { items } });
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`/d/${DUMMY}`);
+  await expect(page.getByTestId("question")).toHaveAttribute("aria-busy", "false");
+  return { cur };
+}
+const pick = (page: Page) => page.locator("[data-testid=question] button.svc-card").first();
+
+test("AC-01-45 S02 UNDO_NOT_ALLOWED 409: 토스트 문구", async ({ page }) => {
+  await page.route(`**/api/surveys/${DUMMY}/undo`, (r) =>
+    r.fulfill({ status: 409, json: { error: err(409, "UNDO_NOT_ALLOWED").error } }),
+  );
+  await survey(page, sview(3));
+  await page.getByRole("button", { name: KO["quiz.back"] }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: KO["error.UNDO_NOT_ALLOWED"] }),
+  ).toBeVisible();
+});
+
+test("AC-01-45 S02 SEQ_CONFLICT 409: 표시 없이 GET /api/surveys/current로 동기화", async ({
+  page,
+}) => {
+  const { cur } = await survey(page, sview(3));
+  await page.route(`**/api/surveys/${DUMMY}/responses`, (r) => {
+    cur.v = sview(5);
+    return r.fulfill({ status: 409, json: { error: err(409, "SEQ_CONFLICT").error } });
+  });
+  await pick(page).click();
+  await expect(page.getByTestId("question")).toHaveAttribute("data-seq", "6");
+  await expect(page.locator("main [role=alert]")).toHaveCount(0);
+  expect(await page.locator("body").innerText()).not.toMatch(/SEQ_CONFLICT|english /);
+});
+
+test("AC-01-45 S02 CLIENT_OFFLINE: 배너 + 응답 보관, 연결되면 같은 seq로 재전송 후 해제", async ({
+  page,
+}) => {
+  await survey(page, sview(3));
+  const seqs: number[] = [];
+  let offline = true;
+  await page.route(`**/api/surveys/${DUMMY}/responses`, (r) => {
+    seqs.push(Number((r.request().postDataJSON() as { seq: number }).seq));
+    return offline ? r.abort("internetdisconnected") : r.fulfill({ json: sview(4) });
+  });
+  await pick(page).click();
+  const banner = page.getByTestId("offline-banner");
+  await expect(banner).toHaveText(KO["quiz.offline"]);
+  offline = false;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(banner).toHaveCount(0);
+  await expect(page.getByTestId("question")).toHaveAttribute("data-seq", "5");
+  expect(seqs).toEqual([4, 4]);
+});
+
+test("1.4.1 ⑤ 빠른 응답 3연속 → '천천히 보셔도 돼요' 1회", async ({ page }) => {
+  const { cur } = await survey(page, sview(1));
+  await page.route(`**/api/surveys/${DUMMY}/responses`, (r) => {
+    const a = Number((cur.v as { answered: number }).answered) + 1;
+    cur.v = sview(a);
+    return r.fulfill({ json: cur.v });
+  });
+  for (const seq of [3, 4, 5]) {
+    await pick(page).click();
+    await expect(page.getByTestId("question")).toHaveAttribute("data-seq", String(seq));
+    await expect(page.getByTestId("question")).toHaveAttribute("aria-busy", "false");
+  }
+  await expect(page.getByRole("status").filter({ hasText: KO["quiz.slow"] })).toBeVisible();
+});
