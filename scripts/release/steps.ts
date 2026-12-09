@@ -316,7 +316,8 @@ function browserChromium(): Outcome {
   const ev: string[] = [];
   let ok = true;
   for (const r of runs) {
-    const x = sh("pnpm", ["-s", "test:e2e", ...r.args], r.env);
+    // test:e2e(= playwright test)를 pnpm run으로 부르면 인자가 셸 문자열로 다시 따옴표 처리돼 정규식 역슬래시가 깨진다 → exec로 직접
+    const x = sh("pnpm", ["-s", "exec", "playwright", "test", ...r.args], r.env);
     if (x.code !== 0) ok = false;
     ev.push(`[${r.label}] → ${x.code}\n${tail(x.out)}`);
   }
