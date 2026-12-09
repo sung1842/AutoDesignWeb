@@ -577,3 +577,10 @@ button {
     border-bottom: 1px solid var(--svc-border);
   }
 }
+.adm-pre {
+  font: 0.75rem/1.4 var(--svc-font-mono);
+  background: var(--svc-band);
+  padding: 0.5rem;
+  overflow-x: auto;
+  max-height: 24rem;
+}

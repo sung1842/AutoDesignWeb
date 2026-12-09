@@ -1281,3 +1281,10 @@
 - 선택: ① `apps/web/scripts/render-page.ts`는 서버 컴포넌트만 쓰는 S14 문서(/terms·/privacy·/sources·/licenses)를 renderToStaticMarkup으로 렌더한다. S01·S14 /support처럼 클라이언트 훅을 쓰는 화면은 공용 `SiteFooter` 사용을 정적 확인하고 실제 화면은 e2e로 본다 ② legal/*.md는 frontmatter(version·effective_date·previous_versions·provenance: temp) + 8.11.2(15)·8.11.3(조항)·8.11.4(6) 헤딩을 갖춘 임시 문안(사람 확정, HUMAN_TODO B17) ③ /privacy 6번 절 표는 processors.yaml approved:true만(data-processor 속성), 지금은 전부 false라 "승인 업체 없음" 문구 ④ /support 양식은 local에서 토큰 "local-ok", NEXT_PUBLIC_TURNSTILE_SITE_KEY가 있으면 위젯 토큰이 필요하다(위젯 연결은 supabase/prod 프로파일 needs_ci)
 - 영향 범위: apps/web/src/app/{_components/site-footer,_components/legal-doc,terms,privacy,sources,licenses,support}/*, apps/web/scripts/render-page.ts, legal/*.md, apps/web/src/lib/terms.ts
 - 되돌리기 비용: 낮음
+
+## ASM-182 · M7 · gap · 2026-12-09T04:10Z
+- 질문: /admin 화면(ADM-01~13)을 어떻게 데이터에 연결하나, ADM-02 원가 지표의 원천, ADM-06 "데이터 삭제 실행" 경로
+- 근거 탐색: 00장 10.1, 06장 6.4.3 관리자 API 표·6.5.4·6.11.2·6.12.3 v_spend
+- 선택: ① 화면은 서버 컴포넌트에서 같은 프로세스의 `handle()`로 `/api/admin/*`를 조회한다(server/admin-page.ts). 권한·감사·PII 제거는 admin.ts 한 곳 ② `app/admin/(console)/layout.tsx`가 비관리자 notFound()(상위 경계 = 콘솔 문구 없는 404), aal1 후보는 /admin/mfa. 없는 하위 경로는 catch-all 404 ③ ADM-02 원가는 `GET /api/admin/metrics` 응답에 `spend {todayUsd, monthUsd, topAccounts(오늘, owner 기준 상위 20)}`를 더한다(6.4.3 "ADM-01·02 지표"). 상한 대비 %는 화면이 feature_flags 값으로 계산 ④ ADM-06 데이터 삭제는 6.4.3 표에 관리자 API가 없어 화면에 두지 않는다(본인 탈퇴 DELETE /api/me 경로가 원천). 사람 확인: HUMAN_TODO 없이 이 항목으로 기록 ⑤ 운영자 문구는 copy/admin.ts(01장 1.15 표 밖, 비사용자 화면)
+- 영향 범위: apps/web/src/app/admin/**, apps/web/src/server/{admin,admin-page}.ts, apps/web/src/copy/admin.ts, app/api/admin·health/deep 라우트
+- 되돌리기 비용: 낮음
