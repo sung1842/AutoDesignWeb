@@ -1414,3 +1414,10 @@
 - 선택: tests/acceptance/m8/concurrency.test.ts 한 파일 안에서 ① 요청·워커 기동 ②~⑤ 관찰 구간(각 ≤ 165s, 끝나면 즉시 통과) ⑥ 판정으로 나눈 순차 it. 워커는 실제 apps/worker/src/main.ts 프로세스(머신 1대), 실효 상한은 .env.example WORKER_GEN_CONCURRENCY, "전원 완료" = succeeded·partial·fallback, 최대 대기 = started_at − queued_at
 - 영향 범위: tests/acceptance/m8/concurrency.test.ts
 - 되돌리기 비용: 낮음
+
+## ASM-201 · M8 · gap · 2026-12-09T11:35Z
+- 질문: AC-01-45(문구 키)·AC-01-47(--svc-* 토큰·대비) 정적 검사의 원천과 범위
+- 근거 탐색: 01장 1.13.2 표, 06장 6.4.2 표·"잡 오류 코드" 줄, R-13
+- 선택: ① 1.13.2 표의 모든 `--svc-*` 토큰이 apps/web/src/app/globals.css에 정의, 색 값은 표 HEX와 같음 ② 용도 칸의 "bg|surface|stage|on-accent|accent 위|muted 텍스트 N:1"을 globals.css 값으로 다시 계산해 ≥ N(반올림 0.005 허용) ③ 6.4.2 표의 코드 + "잡 오류 코드" 줄의 코드 전부 copy/ko.ts `error.<CODE>` ④ 옛 코드 2종 문자열은 apps·packages 소스에서 0건. 서버 오류 목 주입 E2E(정의 문구·행동 버튼)는 M8-01b E2E 단위
+- 영향 범위: tests/acceptance/m8/ui-static.test.ts, apps/web/src/app/globals.css, apps/web/src/copy/ko.ts
+- 되돌리기 비용: 낮음
