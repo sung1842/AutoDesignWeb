@@ -319,7 +319,12 @@ function browserChromium(): Outcome {
     // test:e2e(= playwright test)를 pnpm run으로 부르면 인자가 셸 문자열로 다시 따옴표 처리돼 정규식 역슬래시가 깨진다 → exec로 직접
     const x = sh("pnpm", ["-s", "exec", "playwright", "test", ...r.args], r.env);
     if (x.code !== 0) ok = false;
-    ev.push(`[${r.label}] → ${x.code}\n${tail(x.out)}`);
+    // 웹 서버 로그([WebServer])를 빼야 끝의 실패 목록이 근거에 남는다
+    const own = x.out
+      .split("\n")
+      .filter((l) => !l.startsWith("[WebServer]"))
+      .join("\n");
+    ev.push(`[${r.label}] → ${x.code}\n${tail(own, 40)}`);
   }
   return { status: ok ? "pass" : "fail", evidence: ev.join("\n") };
 }
