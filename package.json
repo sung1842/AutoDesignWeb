@@ -21,6 +21,7 @@
     "guard": "tsx scripts/guard/index.ts",
     "guard:count": "tsx scripts/guard/stages/count.ts",
     "qa:trace": "tsx scripts/qa/trace.ts",
+    "verify:api-parity": "tsx scripts/data/api-parity.ts",
     "verify:fast": "tsx scripts/verify/run.ts fast",
     "verify:m0": "tsx scripts/verify/run.ts m0",
     "verify:m1": "tsx scripts/verify/run.ts m1",

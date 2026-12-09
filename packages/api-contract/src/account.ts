@@ -52,3 +52,20 @@ export const FOLLOWUP_ANSWERS = [
 ] as const;
 export const AdoptionFollowupReqSchema = z.object({ answer: z.enum(FOLLOWUP_ANSWERS) }).strict();
 export type AdoptionFollowupReq = z.infer<typeof AdoptionFollowupReqSchema>;
+
+/** 06장 6.4.3 POST /api/mockups/:id/feedback {rating, reason?}(01장 1.7 S08 시안 피드백). 사유는 "별로예요"일 때만. */
+export const FEEDBACK_REASONS = [
+  "ai_feel",
+  "not_my_taste",
+  "broken_layout",
+  "bad_copy",
+  "other",
+] as const;
+export const MockupFeedbackReqSchema = z
+  .object({ rating: z.enum(["up", "down"]), reason: z.enum(FEEDBACK_REASONS).optional() })
+  .strict()
+  .refine((v) => v.rating === "down" || v.reason === undefined, {
+    path: ["reason"],
+    message: "reason only for down",
+  });
+export type MockupFeedbackReq = z.infer<typeof MockupFeedbackReqSchema>;

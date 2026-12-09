@@ -23,7 +23,14 @@ import { createBriefDraft, getBriefDraft } from "./brief";
 import { cancelGeneration, createGeneration, getGeneration } from "./generations";
 import { redeemInvite } from "./invites";
 import { createExport, getExport } from "./exports";
-import { adoptionFollowup, getMockup, restoreVersion, saveVersion, selectMockup } from "./mockups";
+import {
+  adoptionFollowup,
+  getMockup,
+  mockupFeedback,
+  restoreVersion,
+  saveVersion,
+  selectMockup,
+} from "./mockups";
 import { createProject, deleteProject, getProject, listProjects } from "./projects";
 import { clientEvents } from "./events";
 import { applyRateLimits, rateLimitsFor } from "./limits";
@@ -176,6 +183,14 @@ const R: [string, RegExp, Route][] = [
     /^\/api\/mockups\/([^/]+)\/adoption-followup$/,
     async (c, d, m) => {
       await adoptionFollowup(c, d, m[1] ?? "", await readJson(c));
+      return noContent(c);
+    },
+  ],
+  [
+    "POST",
+    /^\/api\/mockups\/([^/]+)\/feedback$/,
+    async (c, d, m) => {
+      await mockupFeedback(c, d, m[1] ?? "", await readJson(c));
       return noContent(c);
     },
   ],

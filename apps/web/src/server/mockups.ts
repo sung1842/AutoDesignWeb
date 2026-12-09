@@ -5,6 +5,7 @@ import {
   AdoptionFollowupReqSchema,
   CHANGE_SOURCE_OF,
   IDEMPOTENCY_KEY,
+  MockupFeedbackReqSchema,
   RestoreReqSchema,
   VersionSaveReqSchema,
 } from "@tastefit/api-contract";
@@ -349,6 +350,30 @@ export async function adoptionFollowup(c: Ctx, d: Deps, id: string, body: unknow
       userId: u.id,
       tv: await currentSeason(tx),
       props: { mockup_id: id, answer: b.answer },
+    });
+  });
+}
+
+/** POST /api/mockups/:id/feedback(06장 6.4.3, 01장 1.7): 소유자만, 마지막 값으로 덮어씀 + mockup_feedback 서버 이벤트. 204. */
+export async function mockupFeedback(c: Ctx, d: Deps, id: string, body: unknown): Promise<void> {
+  const u = await requireUser(c, d);
+  const b = parsed(MockupFeedbackReqSchema.safeParse(body));
+  const anon = ensureAnon(c);
+  if (!UUID.test(id)) throw new ApiError("NOT_FOUND", "no mockup");
+  await d.db.withService(async (tx) => {
+    const r = await q(
+      tx,
+      `update mockups set feedback = $3, feedback_reason = $4, feedback_at = now()
+        where id = $1 and owner_id = $2 returning id`,
+      [id, u.id, b.rating, b.reason ?? null],
+    );
+    if (r.rowCount === 0) throw new ApiError("NOT_FOUND", "no mockup");
+    await serverEvent(tx, {
+      name: "mockup_feedback",
+      anonId: anon,
+      userId: u.id,
+      tv: await currentSeason(tx),
+      props: { mockup_id: id, rating: b.rating, ...(b.reason ? { reason: b.reason } : {}) },
     });
   });
 }

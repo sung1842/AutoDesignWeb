@@ -9,13 +9,13 @@ export const KO = {
   "error.ACCOUNT_SUSPENDED":
     "이 계정은 이용이 제한되어 있어요. 저장된 데이터는 그대로 있어요. 문의로 확인해 주세요.",
   "error.FORBIDDEN_ORIGIN": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
-  "error.TURNSTILE_FAILED": "확인이 만료됐어요. 다시 확인해 주세요",
+  "error.TURNSTILE_FAILED": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
   "error.NOT_FOUND": "찾는 페이지가 없어요. 링크가 잘못됐거나 삭제·공유 해제됐을 수 있어요.",
   "error.SHARE_HIDDEN": "신고로 검토 중인 페이지입니다.",
   "error.JOB_IN_PROGRESS": "이미 만들고 있는 시안이 있어요. 끝나면 새로 만들 수 있어요.",
   "error.JOB_ALREADY_FINISHED": "이미 끝난 작업이에요. 진행 상황을 다시 불러올게요.",
-  "error.FOLLOWUP_ALREADY_ANSWERED": "이미 답해 주셨어요.",
-  "error.REQUEST_NOT_VERIFIED": "본인 확인이 끝나지 않은 요청이에요.",
+  "error.FOLLOWUP_ALREADY_ANSWERED": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
+  "error.REQUEST_NOT_VERIFIED": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
   "error.PROJECT_LIMIT":
     "프로젝트는 10개까지 만들 수 있어요. 오래된 프로젝트를 지우면 새로 만들 수 있어요. 입력하신 내용은 저장돼 있어요.",
   "error.VERSION_CONFLICT": "다른 창에서 수정된 내용이 있어요.",

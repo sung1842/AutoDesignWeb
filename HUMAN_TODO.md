@@ -101,3 +101,6 @@
 
 ## ASM-187 (M7) · 2026-12-09
 - CI(.github/workflows/ci.yml)는 에이전트가 고칠 수 없어 gitleaks 단계가 없습니다. PR 잡에 `gitleaks detect --config .gitleaks.toml`(또는 gitleaks-action) 단계를 추가해 주세요. 로컬은 `pnpm secrets:scan`으로 대신 확인하고 있습니다(현재 탐지 0). 배포 설정 초안: deploy/fly.worker{,.stg}.toml·apps/web/vercel.json — 앱 이름·리전·머신 크기를 실제 계정에 맞게 확인해 주세요.
+
+## BLK-037 (M7) · 2026-12-09
+- M7 contracts.test의 오류 카탈로그 대조가 06장 6.4.2의 묶음 행(QUOTA_DAY / QUOTA_MONTH)을 못 읽고, 초대 소진 409 코드(INVITE_EXHAUSTED)가 카탈로그에 없으며, "live·키 없음이면 web도 기동 거부" 기대가 06장 env 표(키는 worker 전용)와 다릅니다. 테스트를 고칠지 06장을 고칠지 정해 주세요. 상세: BLOCKED.md BLK-037

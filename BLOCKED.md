@@ -357,3 +357,13 @@
 - 제안(사람): ① 1.5.2를 "결과 화면(/d/<id>/result)에서 링크 자동 발급, 공유 시 /r 링크 사용"으로 고치기(현재 구현) ② 또는 M4 E2E 기대 URL을 `/r/<shareId>`로 바꾸고 재잠금
 - 분류: 잠긴 01장과 잠긴 M4 수용 테스트 충돌(locked-conflict). 재현 줄 = AC-01-05(e2e quiz 완료 착지)
 - 상태: open
+
+## BLK-037 · M7 · locked-conflict · 2026-12-09T05:15Z
+- 대상: tests/acceptance/m7/contracts.test.ts(자체 잠금 대상, ASM-172) ↔ 06장 6.4.2 카탈로그·6.4.3 표·6.13.2 env 표
+- 증상: ① "카탈로그 전 항목이 ERROR_STATUS enum에 같은 HTTP 상태로" — 테스트 파서(`^| \`CODE\` | ddd |`)가 6.4.2의 묶음 행 `` `QUOTA_DAY` / `QUOTA_MONTH` ``를 읽지 못해 카탈로그 33개로 세고, enum의 QUOTA_DAY·QUOTA_MONTH(실사용)를 "카탈로그 밖"으로 본다 ② enum의 INVITE_EXHAUSTED(POST /api/invites/redeem 409, 6.4.3 표 "404, 409")가 6.4.2 카탈로그에 없다 ③ "⑦ LLM_MODE=live·키 없음 → web·worker 종료 1" — 06장 6.13.2는 LLM_*_API_KEY·LLM_MODE를 worker(·스크립트) 전용으로 정했다. web에 공급자 키를 요구하면 비밀이 web(Vercel)로 퍼진다
+- 재현: pnpm exec vitest run tests/acceptance/m7/contracts.test.ts -t "ERROR_STATUS|LLM_MODE=live"
+- 시도: 없음(enum에서 QUOTA_*를 빼거나 web에 키를 요구하면 동작·보안이 나빠진다). error.<CODE> 문구·errors:map은 녹색
+- 제안(사람): ① 테스트 파서가 묶음 행의 코드 여러 개를 읽게 고치거나 6.4.2를 행 둘로 나누기 ② 6.4.2에 `INVITE_EXHAUSTED | 409 | 초대 코드 사용 수 소진` 행 추가(또는 redeem 409를 다른 카탈로그 코드로 지정) ③ ⑦ 테스트를 worker만으로 좁히거나, web도 키를 요구한다고 06장 6.13.2를 고치기
+- 분류: 잠긴 수용 테스트와 잠긴 06장 사이 충돌(locked-conflict)
+- 상태: open
+- 추가(2026-12-09): ④ M4 contract.test ①은 ROUTES = 6.4.3 단일 메서드 행 51개(추가 0)를 요구하고, M7 contracts.test는 관리자 표의 `GET/PATCH …`·한 칸에 여러 경로가 있는 행까지 ROUTES에 있기를 요구한다 → 동시에 만족 불가 ⑤ M4 contract.test ②는 빌드된 모든 라우트에 M4 계약 사례(cases)를 요구해 M5~M7에서 추가된 라우트(/api/me 등)마다 실패한다(M5부터 있던 실패). 재현: pnpm exec vitest run tests/acceptance/m4/contract.test.ts
