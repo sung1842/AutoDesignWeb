@@ -9,12 +9,31 @@ import { notFound } from "next/navigation";
 import { AXIS_POLES, KO } from "../../../copy/ko";
 import { ApiError, makeCtx } from "../../../server/http";
 import { appDeps } from "../../../server/next";
-import { getShare } from "../../../server/share";
+import { getShare, shareOgType } from "../../../server/share";
 import type { PublicResultView } from "../../../server/survey";
 import { Result } from "../../d/[id]/result/result";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+/** noindex + 01장 1.5.2.3 OG(유형별 사전 생성 이미지, 개인 축 값 없음, ASM-188). */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ shareId: string }>;
+}): Promise<Metadata> {
+  const { shareId } = await params;
+  const t = await shareOgType(appDeps(), shareId).catch(() => null);
+  return {
+    robots: { index: false, follow: false },
+    ...(t
+      ? {
+          openGraph: {
+            title: KO["result.label"],
+            images: [{ url: `/og/${t}.png`, width: 1200, height: 630 }],
+          },
+        }
+      : {}),
+  };
+}
 
 const pct = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 100);
 

@@ -1,12 +1,13 @@
 "use client";
 // 1.5.2.3 "결과 공유하기" 시트: [링크 복사] / [공유…](Web Share API 지원 시만). 이벤트 result_share{channel}.
 // 링크는 결과 화면 진입 시 자동 발급(POST /api/share {targetType:'result'}, 기본 공개·멱등, 1.5.2 머리말, ASM-185).
-// [이미지 저장](1080×1350 서버 PNG)은 결과 카드 이미지 생성기와 함께 별도 단위.
+// [이미지 저장] = 결과 카드 1080×1350 PNG(브라우저 캔버스, ASM-188).
 import { useEffect, useRef, useState } from "react";
 import { KO } from "../../../../copy/ko";
 import { track } from "../../../../lib/track";
+import { drawResultCard, type CardInput } from "./result-card";
 
-export function ShareSheet({ resultId }: { resultId: string }) {
+export function ShareSheet({ resultId, card }: { resultId: string; card: CardInput }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -54,6 +55,26 @@ export function ShareSheet({ resultId }: { resultId: string }) {
             }}
           >
             {KO["result.share.copy"]}
+          </button>{" "}
+          <button
+            type="button"
+            className="svc-btn"
+            onClick={() => {
+              const cv = document.createElement("canvas");
+              drawResultCard(cv, card);
+              cv.toBlob((b) => {
+                if (!b) return;
+                const href = URL.createObjectURL(b);
+                const a = document.createElement("a");
+                a.href = href;
+                a.download = "tastefit-result.png";
+                a.click();
+                URL.revokeObjectURL(href);
+              }, "image/png");
+              void track("result_share", { result_id: resultId, channel: "image_save" });
+            }}
+          >
+            {KO["result.share.image"]}
           </button>{" "}
           {canShare ? (
             <button

@@ -413,3 +413,22 @@ export async function getShare(c: Ctx, d: Deps, shareId: string): Promise<Record
     };
   });
 }
+
+/**
+ * /r 메타데이터용(01장 1.5.2.3 OG): 공개·숨김 아님 결과 공유의 유형 id(최종 표시 = 앵커 보정 우선). 없으면 null.
+ * 레이트리밋·이벤트 없는 읽기 전용(같은 요청의 getShare가 이미 센다).
+ */
+export async function shareOgType(d: Deps, shareId: string): Promise<string | null> {
+  if (!SHARE_ID.test(shareId)) return null;
+  const r = await d.db.withService((tx) =>
+    q(
+      tx,
+      `select coalesce(r.anchor_override_type_id, r.type_id) as t
+         from share_links s join diagnosis_results r on r.id = s.result_id
+        where s.id = $1 and s.target_type = 'result' and s.is_public and s.hidden_at is null`,
+      [shareId],
+    ),
+  );
+  const t = r.rows[0]?.t;
+  return typeof t === "string" && /^T[1-8]$/.test(t) ? t : null;
+}

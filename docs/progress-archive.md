@@ -412,3 +412,4 @@
 - 2026-12-04 15:55 | M7-02a 레이트리밋 전 행 구현(limits.ts, ASM-167), m7 테스트 guard 정리(ASM-180). guard ok(BLOCKED만)
 - 2026-12-04 15:56 | M7-02b 구조화 로그(@tastefit/config log.ts, 의존성 없음), web·worker 연결, 단위 2/2
 - 2026-12-04 15:57 | M7-02c 알림 잡 runAlerts(apps/worker/src/jobs/alerts.ts), 크론 등록은 02e
+- 2026-12-04 15:59 | M7-03a TOTP(RFC 6238, node:crypto)·MFA 라우트·requireAdmin. admin.test 3/8(나머지는 관리자 API). 테스트 support 본문 10자 이상으로 수정

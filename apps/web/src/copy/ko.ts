@@ -71,6 +71,7 @@ export const KO = {
   "result.cta": "이 취향으로 내 사이트 시안 만들기",
   "result.share": "결과 공유하기",
   "result.share.copy": "링크 복사",
+  "result.share.image": "이미지 저장",
   "result.share.native": "공유…",
   "result.share.close": "닫기",
   "result.retest": "다시 진단하기",

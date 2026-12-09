@@ -1323,3 +1323,10 @@
 - 선택: ① docker/worker.Dockerfile: CMD를 실제 진입점 dist/main.js로 고치고 런타임 데이터(config·data·legal)와 HEALTHCHECK(/health 8081)를 추가. 빌드는 needs_ci(worker-image-build) ② deploy/fly.worker{,.stg}.toml: 6.13.1 앱 이름·리전·머신·드레인 30s·비밀 아닌 env만(비밀은 fly secrets). apps/web/vercel.json: icn1·pnpm 설치·typecheck+next build. 배포 실행 명령은 저장소 스크립트에 두지 않는다(D-0912, guard REMOTE 규칙) ③ .gitleaks.toml(기본 규칙 + 테스트 픽스처 allowlist)을 CI용으로 두고, 로컬은 `pnpm secrets:scan`(고신뢰 규칙 11개, git 추적 파일, 같은 allowlist)으로 ⑨를 확인한다. 실제 gitleaks 실행은 CI 6.13.3 PR 단계(ci.yml에 gitleaks 단계 추가는 사람 일 — HUMAN_TODO)
 - 영향 범위: docker/worker.Dockerfile, deploy/*.toml, apps/web/vercel.json, .gitleaks.toml, scripts/security/secrets-scan.ts, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-188 · M7 · gap · 2026-12-09T06:20Z
+- 질문: 1.5.2.3 결과 카드 이미지(1080×1350 "서버 생성 ≤2초")와 OG 이미지 8장(1200×630)을 어떻게 만드나 — 06장 API 표에 카드 이미지 엔드포인트가 없고, web에는 playwright·sharp를 쓸 수 없다(9.5.6·허용 목록)
+- 근거 탐색: 01장 1.5.2.3, 06장 6.4.3, docs/dependency-allowlist.md(sharp = data-contracts·assets·worker)
+- 선택: ① OG 8장은 `pnpm og:build`(스크립트, /opt/pw-browsers chromium, 시스템 Noto Sans CJK)로 사전 생성해 apps/web/public/og/T1~T8.png에 커밋. 내용 = 라벨·유형 이름·요약·키워드 3개·워드마크(개인 축 값·레퍼런스 사이트명 없음). /r generateMetadata가 공개·숨김 아님 결과 공유의 최종 유형(앵커 보정 우선)으로 og:image 지정(shareOgType, 레이트리밋·이벤트 없는 읽기), 루트 metadataBase = WEB_ORIGIN ② 결과 카드는 새 API 없이 브라우저 캔버스로 그린다(result-card.ts: 라벨·유형 이름·키워드 3개·5축 막대(열린 축은 문구)·워드마크) → "이미지 저장" 버튼이 PNG 내려받기 + result_share{image_save}. "서버 생성"과 다르지만 같은 내용·크기이고 서버 부하 0. 사람 확인 필요 시 06장에 카드 API를 추가하는 결정으로 바꾼다
+- 영향 범위: scripts/og/build.ts, apps/web/public/og/*.png, apps/web/src/app/r/[shareId]/page.tsx, app/layout.tsx, server/share.ts(shareOgType), app/d/[id]/result/{result-card.ts,share-sheet.tsx,result.tsx}, copy/ko.ts, package.json
+- 되돌리기 비용: 낮음

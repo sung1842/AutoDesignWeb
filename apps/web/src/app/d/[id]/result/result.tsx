@@ -121,7 +121,10 @@ export function Result({ id }: { id: string }) {
         >
           {KO["result.cta"]}
         </button>{" "}
-        <ShareSheet resultId={r.resultId} />{" "}
+        <ShareSheet
+          resultId={r.resultId}
+          card={{ typeName: shown.nameKo, keywords: shown.keywordsKo ?? [], axes: r.axes }}
+        />{" "}
         <button className="svc-btn svc-btn--text" onClick={() => router.push("/")}>
           {KO["result.retest"]}
         </button>
