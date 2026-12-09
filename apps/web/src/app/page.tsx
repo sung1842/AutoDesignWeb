@@ -2,10 +2,18 @@
 import { KO } from "../copy/ko";
 import { StartButton } from "./start-button";
 import { SiteFooter } from "./_components/site-footer";
+import { headers } from "next/headers";
+import { isSupportedBrowser } from "../lib/browser-support";
 
-export default function Home() {
+export default async function Home() {
+  const supported = isSupportedBrowser((await headers()).get("user-agent"));
   return (
     <>
+      {supported ? null : (
+        <div className="svc-banner" role="status" data-testid="unsupported-browser">
+          {KO["landing.unsupported"]}
+        </div>
+      )}
       <main className="svc-wrap">
         <p className="svc-muted">취향핏</p>
         <h1 className="svc-display" style={{ fontSize: 40 }}>

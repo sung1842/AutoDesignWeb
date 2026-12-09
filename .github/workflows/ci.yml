@@ -66,4 +66,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify:m8
       - run: pnpm eval:golden --mode mock
+      # 07장 7.6.3 브라우저 매트릭스 9조합(E2E-01~04·06)
+      - run: pnpm exec playwright install --with-deps webkit firefox
+      - run: pnpm exec playwright test e2e/m8/matrix.spec.ts e2e/m8/matrix-fallback.spec.ts --retries=0
+        env:
+          E2E_MATRIX: "1"
       - run: docker build -f docker/worker.Dockerfile .

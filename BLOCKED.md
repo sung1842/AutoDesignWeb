@@ -79,6 +79,7 @@
 - 재현: pnpm add -D axe-core 후 pnpm guard
 - 재현(M3 폴백 G-08): pnpm -s exec vitest run tests/acceptance/m3/golden.test.ts -t "폴백"
 - 재현(M8 AC-01-48 axe, 2026-12-09): pnpm exec playwright test e2e/m8/a11y.spec.ts -g "axe serious" --retries=0
+- 재현(M8 E2E-02 succeeded·E2E-06 fallback, 2026-12-09): pnpm exec playwright test e2e/m8/matrix.spec.ts e2e/m8/matrix-fallback.spec.ts --retries=0
 - 시도: (1) 허용 목록 패키지로 대체 → 같은 규칙 세트 없음 (2) 자체 구현 → G-08 정의(axe 규칙)와 달라 판정이 바뀜
 - 처리: M2 수용 테스트는 AC-03-15의 렌더·케이스 수·G-02·G-07만 검사. axe 검사는 허용 목록에 추가된 뒤 수용 테스트에 넣는다(relock)
 - 제안 수정안(사람): dependency-allowlist에 `axe-core`(MPL-2.0, apps/worker·e2e) 추가 → guard 라이선스 허용 목록에 MPL-2.0 → relock

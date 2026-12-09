@@ -614,3 +614,11 @@ button {
 .svc-radio {
   display: block;
 }
+
+/* 01장 1.13.3 Banner: 페이지 상단 전체 폭, surface + 왼쪽 4px 막대(정보 fg) */
+.svc-banner {
+  background: var(--svc-surface);
+  border-left: 4px solid var(--svc-fg);
+  padding: 12px 16px;
+  font-size: 14px;
+}

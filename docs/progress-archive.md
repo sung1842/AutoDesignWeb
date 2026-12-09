@@ -440,3 +440,4 @@
 - 2026-12-09 14:22 | M7-08a apps/ingest 캡처(robots·TDM·차단·간격·특징)·compliance 버킷 검사(ASM-193). ingest 11/11
 - 2026-12-09 14:27 | M7-08a pnpm ingest quota·optout, temp 시드 쿼터 필드(ASM-194), BLK-038(embedding 컬럼)
 - 2026-12-09 14:28 | S08 시안 피드백 UI(좋아요·별로예요·사유 5칩 → POST feedback)
+- 2026-12-09 14:33 | golden-eval 5/10(나머지 BLK-008 4·BLK-039 1, 재현 줄 등록)

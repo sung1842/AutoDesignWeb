@@ -110,6 +110,7 @@ export const KO = {
   "landing.scope":
     "원페이지 랜딩 1장 · SaaS·앱 소개 / 포트폴리오·개인 브랜드 / 카페·식당·공방 · HTML·React 코드와 색·서체 값 파일로 내보내기",
   "landing.aiNotice": "취향핏은 생성형 AI를 이용해 시안과 문구를 만듭니다.",
+  "landing.unsupported": "이 브라우저에서는 일부 기능이 동작하지 않을 수 있어요",
   "landing.resume": "진단을 이어서 할까요? (16문항 중 {n}문항 완료)",
   "landing.resume.yes": "이어서 하기",
   "landing.resume.restart": "처음부터",
