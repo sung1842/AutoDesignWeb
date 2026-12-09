@@ -220,6 +220,22 @@ export const KO = {
   "brief.blocked":
     "금융·공공기관 등 사칭 위험이 큰 이름은 시안을 만들 수 없어요. 본인 소유 브랜드라면 문의해 주세요.",
   "brief.attest": "이 브랜드의 소유자이거나 사용 권한이 있습니다",
+  "brief.blocked.phishing_term":
+    "이 문구에는 쓸 수 없는 표현이 들어 있어요. 오해라면 문의해 주세요.",
+  "brief.blocked.prohibited_category":
+    "이 서비스로 만들 수 없는 업종이에요. 오해라면 문의해 주세요.",
+  "brief.support": "문의하기",
+  "brief.sample": "예시로 채우기",
+  "brief.sampleFilled":
+    "예시 내용으로 채웠어요. 고치지 않고 만들면 시안에 '예시 콘텐츠' 표시가 붙어요.",
+  "brief.restored": "작성하던 내용을 불러왔어요.",
+  "brief.autosubmitting": "로그인을 마쳤어요. 이어서 시안을 만들고 있어요…",
+  "brief.pii.phone": "전화번호",
+  "brief.pii.email": "이메일",
+  "brief.pii.rrn": "주민등록번호",
+  "brief.pii.bizno": "사업자번호",
+  "brief.pii.card": "카드번호",
+  "brief.pii.account": "계좌정보",
   "gen.title": "시안을 만들고 있어요",
   "gen.slow": "평소보다 조금 걸리고 있어요. 이 화면을 닫아도 계속 만들어요",
   "gen.cancel": "만들기 취소",

@@ -1470,3 +1470,10 @@
 - 선택: ① 트리거 허용 = NODE_ENV ≠ production 또는 APP_ENV ∈ {local, test}(배포 환경 staging·production에서는 항상 무시) ② 상태 화면은 실데이터 대신 화면별 고정 픽스처 뷰로 렌더해 시각 회귀가 결정적이게 한다(경로의 id는 무시) ③ 화면 뿌리 요소에 data-state=<state> ④ e2e/m8/states.spec.ts가 표를 읽어 96 상태 × 3뷰포트를 순회하며 렌더·문구 검사와 toHaveScreenshot(기준 이미지는 렌더 환경 지문 폴더, D-0910)
 - 영향 범위: e2e/m8/states.spec.ts, apps/web 화면 S01~S13, apps/web/src/lib/dev-state.ts
 - 되돌리기 비용: 중간
+
+## ASM-209 · M8 · gap · 2026-12-09T15:55Z
+- 질문: 01장 1.5.5.4 "예시로 채우기"의 용도별 고정 예시 브리프 1종(→ 04장 예시 데이터)이 04장에 정의되어 있지 않다. 또 S06이 서버 거부 원문 코드·PII 종류 키(phone 등)를 그대로 보였다.
+- 근거 탐색: 01장 1.5.5.3·1.5.5.4·1.12 오류 표(BLOCKED_BRAND reason별 문구), 04장 4.x 입력(BrandInput, is_sample), 06장 POST /api/projects useSampleContent
+- 선택: ① 용도별 가상 브랜드 예시 3종을 apps/web/src/lib/brief-states.ts SAMPLE_BRIEFS에 temp로 둔다(실존 상호와 겹치지 않는 일반 명사 조합, 04장 예시 데이터 확정 시 교체) ② 채운 직후 폼과 제출 폼이 같으면 useSampleContent=true ③ 서버 거부는 error.<CODE> 문구, BLOCKED_BRAND는 reason별 문구 + [문의하기](/support), 알 수 없는 코드는 error.INTERNAL ④ maskedFields 키는 한국어 이름 + "N건"
+- 영향 범위: apps/web/src/app/brief, apps/web/src/lib/brief-states.ts, copy/ko.ts
+- 되돌리기 비용: 낮음
