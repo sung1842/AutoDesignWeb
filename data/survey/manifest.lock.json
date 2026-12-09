@@ -11572,18 +11572,18 @@
       "domHash": "fae25197a18bf0cfdcf4f984875c8ed03c0ab0d5a1bca34cfa96f83509b9e3c2",
       "assets": {
         "desktop": {
-          "path": "survey-assets/2026-S4/C-SV02-grid.desktop.db8eec14c6fa.webp",
-          "sha256": "db8eec14c6fa813494e65a51a41db8c309d4b9c7ebdedec1774f12ea68d87bce",
+          "path": "survey-assets/2026-S4/C-SV02-grid.desktop.e597a7cbd009.webp",
+          "sha256": "e597a7cbd009dc52e44d720e7ffa2c5767b5605c5a1cadf5abafebc65de4c955",
           "w": 1280,
           "h": 800,
-          "bytes": 7778
+          "bytes": 7828
         },
         "mobile": {
-          "path": "survey-assets/2026-S4/C-SV02-grid.mobile.f67841e8e34f.webp",
-          "sha256": "f67841e8e34f26f7d92620db5648672e163b0e54ac227880699dfaa7f6f877c7",
+          "path": "survey-assets/2026-S4/C-SV02-grid.mobile.45d2e20cedd9.webp",
+          "sha256": "45d2e20cedd9637ca8e12495fa0821fcf408fd3e59b7aa2dbeffdbb5e66f7ae0",
           "w": 780,
           "h": 1560,
-          "bytes": 8298
+          "bytes": 8340
         }
       },
       "altText": "선택지 {n}: 6칸 그리드 구성, 회색 바탕에 푸른 포인트인, 모서리가 직각인, 그림자 없이 평평한",
@@ -12254,7 +12254,7 @@
       ],
       "x": [
         0.6202,
-        0.7181,
+        0.718,
         0.4525,
         0.4273,
         0.2521
@@ -12428,35 +12428,35 @@
         0.7
       ],
       "x": [
-        0.509,
+        0.5091,
         0.273,
         0.3679,
-        0.4251,
+        0.4216,
         0.2521
       ],
       "inputHash": "6904b7179da6afce04100b572d0660cf202f1a7c71f7150a7040005390cb6e86",
       "domHash": "fae25197a18bf0cfdcf4f984875c8ed03c0ab0d5a1bca34cfa96f83509b9e3c2",
       "assets": {
         "desktop": {
-          "path": "survey-assets/2026-S4/C-SV07-grid.desktop.682ab9f368f9.webp",
-          "sha256": "682ab9f368f95bdae34ed52f49cd538ced5cce9d6d4cc9dd8cda02bf97e7dfae",
+          "path": "survey-assets/2026-S4/C-SV07-grid.desktop.a2d6dd7a9202.webp",
+          "sha256": "a2d6dd7a92027c4a759aab5c01cac053ce548b3b64ec99523ef0830b2e6967c1",
           "w": 1280,
           "h": 800,
-          "bytes": 7936
+          "bytes": 8062
         },
         "mobile": {
-          "path": "survey-assets/2026-S4/C-SV07-grid.mobile.cd43ae1820fb.webp",
-          "sha256": "cd43ae1820fbba2672e07ab14ae435c468729f5525091161b5b1dff437ca159b",
+          "path": "survey-assets/2026-S4/C-SV07-grid.mobile.b578522a7286.webp",
+          "sha256": "b578522a7286cdcb873f3666d5b3d55cdb776eaf3f505a30735dd591c98310c8",
           "w": 780,
           "h": 1560,
-          "bytes": 8698
+          "bytes": 8850
         }
       },
       "altText": "선택지 {n}: 6칸 그리드 구성, 회색 바탕에 푸른 포인트인, 모서리가 살짝 둥근, 그림자가 겹겹이 있는",
       "dominantColors": [
-        "#0B1015",
+        "#0D1218",
         "#51DAA7",
-        "#13191F"
+        "#B5B5B5"
       ],
       "focusRegion": {
         "x": 0,
@@ -12465,7 +12465,7 @@
         "h": 1
       },
       "reasons": [
-        "gate:A4 |Δ|=0.195 > 0.15",
+        "gate:A4 |Δ|=0.198 > 0.15",
         "gate:A5 |Δ|=0.448 > 0.15"
       ]
     },
@@ -12775,25 +12775,25 @@
         0.4992,
         0.2974,
         0.3679,
-        0.4239,
+        0.4204,
         0.2521
       ],
       "inputHash": "8ea263e6061e94413e1498f5105500790d991cf072a4cae1adb84509d524eab1",
       "domHash": "fae25197a18bf0cfdcf4f984875c8ed03c0ab0d5a1bca34cfa96f83509b9e3c2",
       "assets": {
         "desktop": {
-          "path": "survey-assets/2026-S4/C-SV09-grid.desktop.0c5c6b925af8.webp",
-          "sha256": "0c5c6b925af8819b5d3805f18fd2a894bfead1b712ebf80be02ef353d57dc60d",
+          "path": "survey-assets/2026-S4/C-SV09-grid.desktop.4201b277352b.webp",
+          "sha256": "4201b277352bcd166016c0648e8376b87ca7ab0e90e6d6da4cd390c280cbce27",
           "w": 1280,
           "h": 800,
-          "bytes": 8138
+          "bytes": 8206
         },
         "mobile": {
-          "path": "survey-assets/2026-S4/C-SV09-grid.mobile.c874ef5874fd.webp",
-          "sha256": "c874ef5874fde76cde77f644155b741fd6247e15914a3b7fe441059c2b90d803",
+          "path": "survey-assets/2026-S4/C-SV09-grid.mobile.2d1126117be1.webp",
+          "sha256": "2d1126117be17aa638b77d3b8013bff3c186902f7f21f1cf81196cd57dd7ec19",
           "w": 780,
           "h": 1560,
-          "bytes": 10004
+          "bytes": 10020
         }
       },
       "altText": "선택지 {n}: 6칸 그리드 구성, 장식 없이 무채색 위주인, 정보가 아주 촘촘한, 반투명·오프셋 효과로 입체적인",
@@ -12811,7 +12811,7 @@
       "reasons": [
         "gate:A1 |Δ|=0.349 > 0.15",
         "gate:A3 |Δ|=0.282 > 0.15",
-        "gate:A4 |Δ|=0.426 > 0.15",
+        "gate:A4 |Δ|=0.430 > 0.15",
         "gate:A5 |Δ|=0.548 > 0.15"
       ]
     },
@@ -14001,25 +14001,25 @@
         0.4844,
         0.3915,
         0.3679,
-        0.4226,
+        0.4189,
         0.2521
       ],
       "inputHash": "ce5f0be3944be1ebe8f5e28dfe4cad8a2e04cb4e7ef711b43181ae9abfe55a04",
       "domHash": "fae25197a18bf0cfdcf4f984875c8ed03c0ab0d5a1bca34cfa96f83509b9e3c2",
       "assets": {
         "desktop": {
-          "path": "survey-assets/2026-S4/C-SV16-grid.desktop.c1bc60b19524.webp",
-          "sha256": "c1bc60b195243f2ed0a9a46d294cf7b24d6d266cdc4bf3436b9de9220ce0a752",
+          "path": "survey-assets/2026-S4/C-SV16-grid.desktop.8dc1e9773d26.webp",
+          "sha256": "8dc1e9773d26b1185f4bc7194c90d75ba8fd1912e2edcc2f4178498bf8bfd4c8",
           "w": 1280,
           "h": 800,
-          "bytes": 7048
+          "bytes": 7142
         },
         "mobile": {
-          "path": "survey-assets/2026-S4/C-SV16-grid.mobile.b60c4436432c.webp",
-          "sha256": "b60c4436432c676e468e80056b024fbcc6ca368de7664481fbbf9da090d74198",
+          "path": "survey-assets/2026-S4/C-SV16-grid.mobile.1650002369c6.webp",
+          "sha256": "1650002369c6d81e898b3e731d3eee49fd3b55f5440f0c80869f6f8af92ccc3a",
           "w": 780,
           "h": 1560,
-          "bytes": 8914
+          "bytes": 8930
         }
       },
       "altText": "선택지 {n}: 6칸 그리드 구성, 장식 없이 무채색 위주인, 모서리가 살짝 둥근, 여백이 넓은",
@@ -14036,7 +14036,7 @@
       },
       "reasons": [
         "gate:A1 |Δ|=0.334 > 0.15",
-        "gate:A4 |Δ|=0.223 > 0.15",
+        "gate:A4 |Δ|=0.219 > 0.15",
         "gate:A5 |Δ|=0.398 > 0.15"
       ]
     },
