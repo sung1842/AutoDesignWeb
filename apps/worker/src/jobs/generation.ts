@@ -168,7 +168,7 @@ async function recordCall(
       `insert into llm_calls (job_id, owner_id, candidate_id, role, call_kind, purpose, processor_id, model, prompt_id, prompt_version,
          prompt_sha256, attempt, is_fallback, mode, tokens_in, tokens_out, cached_tokens_in, cache_write_tokens_in, cost_usd, latency_ms,
          started_at, first_token_at, status, error_code, request_hash)
-       values ($1,$2,$3,$4,$5,'user_job',$6,$7,$8,$9,$10,$11,$12,'mock',$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
+       values ($1,$2,$3,$4,$5,$24,$6,$7,$8,$9,$10,$11,$12,'mock',$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
       [
         x.job.id,
         x.job.owner_id,
@@ -195,6 +195,8 @@ async function recordCall(
         status ?? (r.kind === "skipped" ? "budget_skipped" : STATUS_OF[r.kind]),
         errorCode,
         requestHash(o.role, `${o.role}@v${Number(rs.promptVersion ?? 1)}`, o.input ?? null),
+        // T-21(06장 6.10.3): eval:golden 잡은 config_snapshot.purpose='eval' → GEN_* 예산·spend_today 밖(ASM-171 ②)
+        x.snapshot.purpose === "eval" ? "eval" : "user_job",
       ],
     ),
   );

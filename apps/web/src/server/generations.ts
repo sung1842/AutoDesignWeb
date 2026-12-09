@@ -33,7 +33,7 @@ const fileSha = (rel: string): string | null => {
 };
 
 /** 06장 6.9.3 config_snapshot(잡 생성 시 고정). mock이면 공급자 = mock(9.6.2). */
-function configSnapshot(scenario: string | null): Record<string, unknown> {
+export function configSnapshot(scenario: string | null): Record<string, unknown> {
   const mode = parseMode(process.env.LLM_MODE);
   const m = loadModels();
   const roles = Object.fromEntries(

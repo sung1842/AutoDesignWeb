@@ -410,3 +410,4 @@
 - 2026-12-04 15:41 | M7-01f-7 kpi.test(00-04·06·13, JS 참조 구현 대조, ASM-178). M7 미매핑 6
 - 2026-12-04 15:42 | M7-01f-8 ref-data.test(05-01·11·12a·16~18, ASM-179). qa:trace M7 미매핑 0 → 01f 완료
 - 2026-12-04 15:55 | M7-02a 레이트리밋 전 행 구현(limits.ts, ASM-167), m7 테스트 guard 정리(ASM-180). guard ok(BLOCKED만)
+- 2026-12-04 15:56 | M7-02b 구조화 로그(@tastefit/config log.ts, 의존성 없음), web·worker 연결, 단위 2/2

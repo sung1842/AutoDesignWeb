@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T03:41Z, since: 2026-12-09T05:06Z}
+- lock: {owner: 2026-12-09T03:41Z, since: 2026-12-09T05:46Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -182,7 +182,7 @@
   - [x] 03 /admin(ADM-01~13): [x] a TOTP aal2(auth totp.ts·shim mfa_factors·/api/auth/mfa/*)·requireAdmin 404 은닉 [x] b 관리자 API 전 라우트·감사·pii_view(admin.ts, admin.test 8/8) [x] c KPI SQL 함수(0010_kpi.sql)·metrics(kpi.test 5/5) [x] d /admin 화면: [x] d1 콘솔 레이아웃(404·aal1→/admin/mfa)·/admin/mfa·/api/admin 라우트·홈·ADM-01 KPI(CSV)·ADM-02 원가·플래그(metrics.spend) [x] d2 ADM-03~06(잡 목록·상세·신고·문의·사용자, ASM-182) [x] d3 ADM-07~13(레퍼런스·문항 토글·평가 세트·고위험 브랜드·권리 요청·초대·감사)
   - [~] 04 개인정보: [x] a 보관 기간 잡(retention/rules.ts 20규칙·runRetention·retention:sweep, retention.test 8/8) [x] b 계정 삭제(me.ts DELETE /api/me, worker account-delete·owned-renders·project-cleanup, main 루프: 삭제 폴링·alerts 5분·retention 18:00 UTC. account-delete 8/8) [x] c me/export(zip) [x] d S12 진단 결과·프로젝트 삭제 메뉴·로그아웃·탈퇴(ASM-183, 썸네일은 스크린샷 배선 전 텍스트) [x] e 약관·처리방침·출처·라이선스 화면·SiteFooter·/support·render-page(ASM-181)
   - [~] 05 신고·문의·권리 요청: [x] a API(support.ts: 문의·verify 링크·자동 비공개·메일 하루 1통·mine=1 shareStatus, 메일 템플릿 5종, requests.test 8/8) [x] b 신고 모달(S13 #report 인라인·/r ReportDialog, report_submit 서버 이벤트, ASM-184. S14 /support는 04e) [x] c 결과 공유 자동 발급·공유 시트(ASM-185). /r 이동은 BLK-036(잠긴 M4 E2E 충돌), [이미지 저장]은 이월
-  - [ ] 06 live provider 어댑터(키 있을 때만, 테스트는 mock)·eval:golden mock/live 예산
+  - [~] 06 [ ] live provider 어댑터(공급자 미확정 → BLK-027) [x] eval:golden 실행기·지표 M1~M15·G·판정·release:check G2(ASM-186). 스모크 8잡: 전부 NO_ELIGIBLE(BLK-008) → verdict FAIL [ ] golden-eval.test 전체 실행(약 70분)
   - [ ] 07 배포 산출물(Dockerfile·설정, 빌드는 needs_ci)·gitleaks
   - [ ] 08 verify:m7 → m7-done
 - M7 이월: 결과 카드 이미지 [이미지 저장](1.5.2.3 1080×1350 PNG)·OG 8장, deleteOwnedRenders(U-04)·DELETE 즉시 잡·renders_orphan(ASM-124)
@@ -193,6 +193,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-09 14:46 | M7-06 eval:golden 실행기·지표·release:check G2(ASM-186), llm_calls.purpose=eval. 스모크 8/8 실행(노출 0 = BLK-008)
 - 2026-12-09 14:06 | M7-05c 결과 공유 자동 발급·공유 시트(ASM-185), /r 이동은 BLK-036. e2e m4 21/21
 - 2026-12-09 13:46 | M7-05b 신고 모달 S13·/r(ASM-184)·report_submit. tmp e2e 신고 접수 2경로 녹색, requests·events 15/15
 - 2026-12-09 13:31 | M7-04d S12 진단 결과·프로젝트 삭제·로그아웃·탈퇴(ASM-183). e2e m6 me 4/4, 탈퇴 스모크 deleting
@@ -207,4 +208,3 @@
 - 2026-12-04 16:03 | M7-03b·c 관리자 API(admin.ts)·opt-out 공용 함수(db optout.ts)·KPI 마이그레이션 0010. admin 8/8·kpi 5/5
 - 2026-12-04 15:59 | M7-03a TOTP(RFC 6238, node:crypto)·MFA 라우트·requireAdmin. admin.test 3/8(나머지는 관리자 API). 테스트 support 본문 10자 이상으로 수정
 - 2026-12-04 15:57 | M7-02c 알림 잡 runAlerts(apps/worker/src/jobs/alerts.ts), 크론 등록은 02e
-- 2026-12-04 15:56 | M7-02b 구조화 로그(@tastefit/config log.ts, 의존성 없음), web·worker 연결, 단위 2/2
