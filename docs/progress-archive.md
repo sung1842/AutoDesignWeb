@@ -432,3 +432,4 @@
 - 2026-12-09 13:57 | M7-08a env:check-browsers·errors:map·error 문구 35(ASM-189). release-prep 6/9, contracts 2/7
 - 2026-12-09 14:01 | M7-08a api-parity 스크립트·관리자 라우트 파일·feedback API, BLK-037(계약 테스트 충돌). 누락 62
 - 2026-12-09 14:04 | M7-08a ROUTES 응답·요청 스키마 연결(responses.ts, ASM-190). api-parity 누락 19(BLK-037만)
+- 2026-12-09 14:09 | M7-08a db:migrate-check·compliance:flows 녹색, api:parity 이름(BLK-037 ⑥). release-prep 8/9
