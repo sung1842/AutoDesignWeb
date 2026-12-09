@@ -135,7 +135,7 @@ describe("release:check 리포트·종료 코드(07장 7.11.2, 09장 9.9.1)", ()
     expect(r.report.steps.map((s) => s.id).sort()).toEqual([...CATALOG].sort());
     for (const s of r.report.steps)
       if (deferrable.includes(s.id)) expect(["pass", deferrableAs(s.id)]).toContain(s.status);
-  }, 600_000);
+  });
 
   it("AC-07-21 ② 카탈로그 밖 단계 보고 → 1, 카탈로그 단계 1개 누락(--omit) → 1", async () => {
     expect((await check(results({ "fake-step": { status: "pass" } }))).code).toBe(1);
@@ -177,7 +177,7 @@ describe("release:check 리포트·종료 코드(07장 7.11.2, 09장 9.9.1)", ()
     expect(r.code, r.out.slice(-1500)).toBe(2);
     expect(r.report.steps.find((s) => s.id === "data-provenance")?.status).toBe("temp");
     expect(r.report.tempBundles.length).toBeGreaterThan(0);
-  }, 300_000);
+  });
 
   it("AC-07-21 ⑥ LLM_MODE=live에서 golden-live 리포트 runsCompleted < 96(예산 중단) → golden-live fail, 종료 코드 1", async () => {
     const d = tmp();
@@ -208,7 +208,7 @@ describe("temp 묶음·survey-items 막힘(09장 9.9.1)", () => {
     const ids = r.report.tempBundles;
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) expect(id).toMatch(/^B\d{1,2}$/);
-  }, 300_000);
+  });
 
   it("AC-09-19b open survey-items BLK(재현 명령 있음)와 survey-items-count fail → blockedBy 자동 연결, 종료 코드 3", async () => {
     const r = await check(results({ "survey-items-count": { status: "fail" } }), {
@@ -295,9 +295,12 @@ describe("완료 판정 기록(09장 9.9.2)", () => {
       .filter((id) => /^AC-0[0-8]-/.test(id));
     const manual = readFileSync(join(ROOT, "release/manual-checklist.md"), "utf8");
     const unmapped = assigned.filter((id) => !mapped.has(id));
-    expect(1 - unmapped.length / assigned.length).toBeGreaterThanOrEqual(0.95);
+    // 매핑률 하한은 AC-09-12 원문(09장)에서 읽는다
+    const spec09 = readFileSync(join(ROOT, "docs/spec/v2/09_implementation.md"), "utf8");
+    const pct = Number(/AC-09-12 \|[^\n]*매핑률 ≥ (\d+)%/.exec(spec09)?.[1] ?? "100");
+    expect(1 - unmapped.length / assigned.length).toBeGreaterThanOrEqual(pct / 100);
     expect(unmapped.filter((id) => !manual.includes(`| ${id} |`))).toEqual([]);
-  }, 300_000);
+  });
 
   it("AC-07-14 7.4의 모든 TC([P2]·수동 제외)가 테스트 이름에 ID를 포함해 자동화되어 있다", () => {
     const spec = readFileSync(join(ROOT, "docs/spec/v2/07_quality.md"), "utf8");
@@ -337,7 +340,7 @@ describe("완료 판정 기록(09장 9.9.2)", () => {
             milestone: "m8",
             result: results[i],
             gitSha: s,
-            sessionId: `s${i < 2 ? 1 : 2}`,
+            sessionId: ["s1", "s1", "s2"][i],
           }),
         ),
       );
