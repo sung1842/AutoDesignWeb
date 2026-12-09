@@ -61,6 +61,8 @@
     "release:streak": "tsx scripts/release/streak.ts",
     "ingest": "tsx apps/ingest/src/cli.ts",
     "og:build": "tsx scripts/og/build.ts",
+    "legal:check": "tsx scripts/legal/check.ts",
+    "fonts:budget": "tsx scripts/fonts/budget.ts",
     "security:strings": "tsx scripts/security/strings.ts",
     "secrets:scan": "tsx scripts/security/secrets-scan.ts",
     "fixtures:layouts": "tsx scripts/data/fixtures-layouts.ts",

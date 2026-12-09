@@ -1498,3 +1498,10 @@
 - 선택: ① 서버 페이지가 소유 잡의 project_id를 읽어 넘긴다(API 계약 불변) ② 실패·폴백(환불됨)은 확인 없이 바로 요청, 성공·부분 성공은 확인 시트 "생성 횟수 1회가 사용돼요(오늘 남은 {d}회)"(d = /api/me quota) ③ 거부는 S06과 같은 lib/gen-errors(1.12 문구·행동 링크) ④ 202면 새 잡 /g/[jobId]로 이동
 - 영향 범위: apps/web/src/app/g/[jobId], server/generations.ts jobProjectId, lib/gen-errors.ts
 - 되돌리기 비용: 낮음
+
+## ASM-213 · M8 · gap · 2026-12-09T18:45Z
+- 질문: 7.11.2 카탈로그 `legal-text`(pnpm legal:check)·`font-budget`(pnpm fonts:budget) 명령이 없었다. "법무 원문 확정"·"폰트 용량 예산"의 판정 기준
+- 근거 탐색: 07장 7.11.2 카탈로그, 08장 8.11.1~8.11.4(frontmatter·필수 헤딩), 09장 9.2.4 B17 temp 문안 표지, 03장 3.7 예산 표(첫 화면 ≤ 300KB·시안 전체 ≤ 450KB), thresholds generation.firstViewFontKbMax
+- 선택: ① legal:check = 3문서 frontmatter(version = effective_date YYYY-MM-DD, previous_versions 배열, provenance ≠ temp) + 표지 0("[임시 문안", "[원문 확인]", TODO, TBD) + FINAL 08장 필수 헤딩(AC-08-46과 같은 파서) ② fonts:budget = 8유형 × 3용도 표준 트리 첫 화면(1280·375) 폰트 전송 최댓값 ≤ firstViewFontKbMax(AC-03-24와 같은 하네스). 시안 전체 450KB는 thresholds 키가 없어 판정하지 않는다(임계값은 thresholds에서만) ③ B6·B17이 temp인 동안 release:check는 실행 없이 temp 보류(기존 동작)
+- 영향 범위: scripts/legal/check.ts, scripts/fonts/budget.ts, package.json
+- 되돌리기 비용: 낮음
