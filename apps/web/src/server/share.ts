@@ -203,6 +203,12 @@ export async function reportShare(c: Ctx, d: Deps, shareId: string, body: unknow
         now.toISOString(),
       ],
     );
+    await serverEvent(tx, {
+      name: "report_submit",
+      anonId: reporter,
+      tv: await currentSeason(tx),
+      props: { target_type: String(s.target_type), reason: b.reason },
+    });
     const hide = await shouldAutoHide(tx, shareId, b.reason, ip, now);
     return { reportId: String(r.rows[0]?.id), hide };
   });

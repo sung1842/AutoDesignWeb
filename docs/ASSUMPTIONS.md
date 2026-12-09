@@ -1295,3 +1295,10 @@
 - 선택: ① 진단 결과는 mePage가 myResults(= ?mine=1 원천)를 같은 프로세스에서 불러 유형 이름(데이터 파일)·시즌·shareStatus로 표시, 공유 있으면 /r/<shareId>, [이 결과로 시안 만들기] = /brief?result=<id>(S03 CTA와 같은 경로) ② 프로젝트 ⋯ 메뉴는 details 요소 + window.confirm 후 DELETE ③ 탈퇴는 입력값이 정확히 "탈퇴"일 때만 버튼 활성, 성공 시 / 이동 ④ 1.15 표에 없는 문구는 1.11 표의 따옴표 문구를 그대로 키로 추가(me.results.* 등) ⑤ 썸네일은 렌더 스크린샷 배선(screenshotUrl "") 전까지 변형 이름 텍스트로 대신한다
 - 영향 범위: apps/web/src/app/me/*, server/me-page.ts, server/survey.ts(typeNameKo), copy/ko.ts
 - 되돌리기 비용: 낮음
+
+## ASM-184 · M7 · gap · 2026-12-09T04:45Z
+- 질문: 1.10.3 신고 모달을 스크립트 0인 S13(ASM-152)과 React S03 공개 보기(/r)에 어떻게 두나, report_submit 이벤트 위치. ASM-152 ④의 `/p/<id>/report`는 1.2 route 표 밖이다
+- 근거 탐색: 01장 1.2·1.10.2·1.10.3, 00장 §10.3, 06장 6.4.3, api-contract events.report_submit(source server)
+- 선택: ① 새 route 없이 모달로: /r은 `ReportDialog`(native dialog, 클라이언트 컴포넌트), S13은 `#report` :target 오버레이 + 인라인 스크립트 1개(CSP `script-src 'sha256-…'`·`connect-src 'self'`만 추가, form-action 'none' 유지) ② Turnstile 토큰은 /support와 같은 규칙(local "local-ok", 사이트 키 있으면 위젯 필요 → 위젯 연결 needs_ci, ASM-181 ④) ③ report_submit은 reportShare 트랜잭션 안의 서버 이벤트(target_type·reason) ④ ASM-152 ④ 링크는 `#report`로 대체
+- 영향 범위: apps/web/src/app/p/[shareId]/route.ts, app/r/[shareId]/page.tsx, app/_components/report-{dialog,reasons}.ts(x), server/share.ts, copy/ko.ts
+- 되돌리기 비용: 낮음

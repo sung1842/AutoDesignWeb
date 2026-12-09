@@ -1,6 +1,7 @@
 // S03 결과 공유 보기 /r/[shareId](01장 1.5.2 보기 모드, ASM-165): 소유자면 전체 구성(소유자 보기 컴포넌트 재사용),
 // 아니면 공개 보기 = ShareView.result(유형·축·가이드·닮은 사이트)만. 공감 평가·지난 결과·삭제·시안 만들기·재검사 안내 숨김.
 // noindex(08장 8.9.4): metadata robots + next.config x-robots-tag.
+import { ReportDialog } from "../../_components/report-dialog";
 import { SiteFooter } from "../../_components/site-footer";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -46,7 +47,8 @@ export default async function Page({ params }: { params: Promise<{ shareId: stri
       <p>
         <a className="svc-btn svc-btn--primary" href="/?ref=r">
           {KO["share.r.cta"]}
-        </a>
+        </a>{" "}
+        <ReportDialog shareId={shareId} />
       </p>
 
       <section className="svc-section" aria-labelledby="axes-h">
