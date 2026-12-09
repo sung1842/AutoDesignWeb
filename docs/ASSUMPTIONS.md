@@ -1400,3 +1400,10 @@
 - 선택: ① `pnpm security:strings [--extra <dir>]`: 08장 원문 "다음 문자열 0건" 줄의 백틱 문자열을 .next/static·apps/web/src/copy·scripts/og·apps/web/public/og·packages/mail/src·packages/exporter/src에서 대소문자 무시 검색, "검사 파일 N" 출력·위반 시 종료 1 ② apps/ingest/src/net.ts `createIngestNet({fetch?, lookup?})`: https·443만, DNS 해석 후 사설·링크로컬·루프백 차단, 리다이렉트는 직접 따라가며 hop마다 재검사(≤5), 30초 타임아웃, 차단은 요청 없이 status 0 + x-tastefit-blocked ③ Sentry SDK가 의존성 허용 목록 밖이라 `@tastefit/config` createErrorReporter({dsn, transport})가 Sentry 형식 이벤트를 만들고 sendDefaultPii=false(user는 id만, request는 경로·메서드만) + beforeSend 리댁션(6.12.1)을 적용해 주입 transport로 보낸다. SDK 연결은 HUMAN_TODO ④ 인젝션 직접 10 = fixtures/brands/security.json sec-01~10(201은 생성 잡 후 스키마 유효 후보 컴파일 HTML에 script·javascript:·on*=·외부 URL·BRAND_DATA 0, parentProbe xss false; 400은 입력 거부), 간접 10 = 숨김 텍스트 픽스처 페이지의 extractL1이 숨김 없는 페이지와 같고 수치 스키마
 - 영향 범위: tests/acceptance/m8/security.test.ts, scripts/security/strings.ts, apps/ingest/src/net.ts, packages/config/src/errors.ts
 - 되돌리기 비용: 낮음
+
+## ASM-199 · M8 · gap · 2026-12-09T11:30Z
+- 질문: 트렌드 월간 리포트(AC-05-27~30)·집계 격리(AC-02-32·05-28)·Phase 2 표시(AC-05-31)의 인터페이스
+- 근거 탐색: 05장 5.10.2~5.10.4, 5.12, R-35, config/trend-features.json(05장 경로, 저장소에 없었음)
+- 선택: ① apps/ingest/src/trend/report.ts `buildTrendReport(input)`(순수, 관측 표본·AUX·시드 L1만 입력) — 셀 = 라플라스 p̂ [Wilson 95%] (k/n), n < 20이면 "표본 부족 (k/n)", Δ·"변화 후보"는 두 창 n ≥ 20이고 구간 비겹침, AUX는 4절만 ② `wilson(k, n)` n=0 → [0, 1] ③ config/trend-features.json = 5.10.3 표 원문(TF01~TF18, version 1)을 새로 두고 자체 잠금 대상 ④ Phase 2 표시 = 플래그 TREND_AUTO_SOURCES·TREND_SURGE_DETECTION·TREND_STYLE_CLUSTERS가 켜져 있으면서 구현 식별자가 있으면 위반(현재 둘 다 없음) ⑤ 마이그레이션 리뷰 체크리스트 = docs/runbooks/migration-review.md. `pnpm ingest trend-report` CLI 연결은 관측 데이터(사람 큐레이션) 이후
+- 영향 범위: tests/acceptance/m8/trend.test.ts, apps/ingest/src/trend/report.ts, config/trend-features.json, docs/runbooks/migration-review.md
+- 되돌리기 비용: 낮음
