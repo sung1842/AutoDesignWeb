@@ -291,6 +291,11 @@ button {
   .svc-bottombar {
     height: calc(120px + env(safe-area-inset-bottom));
   }
+  /* 하단 바(120px) 위로 띄워 응답 버튼을 가리지 않는다 */
+  .svc-bottombar ~ .svc-toast,
+  section:has(.svc-bottombar) ~ .svc-toast {
+    bottom: calc(136px + env(safe-area-inset-bottom));
+  }
 }
 
 /* S09 편집(01장 1.8.2): 패널 320px 고정, 미리보기 축소, 오버레이 점선(1.8.5) */
@@ -493,12 +498,19 @@ button {
 }
 .svc-toast {
   position: fixed;
+  z-index: 101;
+  /* 하단 바(z 100) 위에 보이되 그 아래 버튼 클릭은 막지 않는다(닫기 버튼만 받음) */
+  pointer-events: none;
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   padding: 8px 16px;
   background: var(--svc-fg);
   color: var(--svc-surface);
+}
+.svc-toast button {
+  color: inherit;
+  pointer-events: auto;
 }
 
 /* /admin 운영 콘솔(00장 10.1: 서비스 토큰 + 밀도 높은 표 허용) */

@@ -143,6 +143,12 @@ export function Survey({ id, forced }: { id: string; forced?: S02State | undefin
   /** 1.4.7 막대 표시값 = max(이전 표시값, p): 이전 문항으로 가도 줄지 않는다. */
   const shownP = useRef(0);
   const backToast = useRef(false);
+  useEffect(() => {
+    // 상태 픽스처(?__state=fast_toast)는 기준 이미지용으로 토스트를 유지한다
+    if (!toast || toast === KO["quiz.back.409"] || forced === "fast_toast") return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast, forced]);
 
   const q = view?.question ?? null;
   const lay = useMemo(() => (q ? decideLayout(q.kind, vw) : null), [q, vw]);
@@ -642,8 +648,14 @@ export function Survey({ id, forced }: { id: string; forced?: S02State | undefin
         ) : null}
       </section>
       {toast ? (
-        <div role="status" className="svc-bottombar" onAnimationEnd={() => setToast(null)}>
+        // 1.13 Toast: 하단 중앙 svc-toast, 4초 후 사라짐(오류 토스트 409는 수동 닫기). 하단 바를 덮지 않는다
+        <div role="status" className="svc-toast">
           {toast}
+          {toast === KO["quiz.back.409"] ? (
+            <button className="svc-btn svc-btn--text" onClick={() => setToast(null)}>
+              {KO["report.close"]}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </main>

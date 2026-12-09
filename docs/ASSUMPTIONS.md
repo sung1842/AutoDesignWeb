@@ -1526,3 +1526,10 @@
 - 선택: 실행기가 잠금 스펙을 읽어 needScenario ≠ ok 테스트 제목을 시나리오별로 모은다(bridgeScenarios). ① 전체 chromium 실행(MOCK_LLM_SCENARIO=ok)에서 그 제목들을 --grep-invert로 빼고 ② 시나리오마다 해당 스펙·제목만 MOCK_LLM_SCENARIO=그 시나리오로 따로 실행. 모든 실행이 종료 0이어야 pass. 테스트를 빼는 것이 아니라 올바른 서버 시나리오에서 실행하는 것(전부 실행됨)
 - 영향 범위: scripts/release/steps.ts(browserChromium·bridgeScenarios)
 - 되돌리기 비용: 낮음
+
+## ASM-217 · M8 · gap · 2026-12-09T19:50Z
+- 질문: S02 빠른 응답 토스트("천천히 보셔도 돼요", 034c1b2)가 `svc-bottombar` 클래스로 그려져 mobile 하단 바(썸네일·응답 버튼)를 덮고, onAnimationEnd가 오지 않아 사라지지 않았다(e2e/m4 quiz AC-01-08·11, survey ⑧ 375 회귀)
+- 근거 탐색: 01장 1.4.1 ⑤(세션당 1회 토스트), 1.13 컴포넌트 표 Toast(하단 중앙, fg 배경·surface 글자, 4초 후 사라짐, 오류 토스트는 수동 닫기, role=status)
+- 선택: ① 토스트는 `svc-toast`(z 101, pointer-events 없음 = 아래 버튼 클릭을 막지 않음)로, mobile에서 하단 바가 있으면 그 위(136px)로 띄운다 ② 4초 뒤 자동으로 닫고, 오류 토스트(quiz.back.409)만 [닫기] 버튼으로 수동 닫기 ③ ?__state=fast_toast 픽스처는 기준 이미지용으로 유지. 기준 이미지 S02-fast-toast 375·768 2장 갱신
+- 영향 범위: apps/web/src/app/d/[id]/survey.tsx, apps/web/src/app/globals.css, e2e/__screenshots__/…/states.spec.ts/S02-fast-toast-*.png
+- 되돌리기 비용: 낮음
