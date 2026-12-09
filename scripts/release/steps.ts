@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { BUNDLES } from "../../packages/data-contracts/src/registry.js";
 import { getThresholds } from "../../packages/config/src/index.js";
+import { withDotenv } from "../../packages/config/src/dotenv.js";
 import { bundleFiles, itemsOf, loadFile } from "../data/load.js";
 import { BLOCKABLE_KIND, type Blk, type Status } from "./judge.js";
 
@@ -113,7 +114,8 @@ function sh(
 ): { code: number; out: string } {
   const r = spawnSync(cmd, args, {
     cwd: ROOT,
-    env: { ...process.env, FORCE_COLOR: "0", ...env },
+    // 로컬 실행은 .env·.env.local을 읽는다(프로세스 env가 우선, CI는 env만). 단계 명령마다 dotenv를 따로 읽지 않게
+    env: { ...withDotenv(ROOT), FORCE_COLOR: "0", ...env },
     encoding: "utf8",
     maxBuffer: 256 << 20,
   });
