@@ -9,7 +9,7 @@ export const PG_PORT = "54322";
 export const PG_DB = "tastefit";
 const SHIM = "packages/db/shim/0000_supabase_shim.sql";
 
-function pgBin(name: string): string {
+export function pgBin(name: string): string {
   const base = "/usr/lib/postgresql";
   if (existsSync(base)) {
     const vers = readdirSync(base).sort().reverse();
@@ -22,7 +22,7 @@ function pgBin(name: string): string {
 }
 
 /** postgres는 root로 못 돈다. root면 postgres 사용자로 실행한다. */
-function asPg(cmd: string, args: string[], input?: string): string {
+export function asPg(cmd: string, args: string[], input?: string): string {
   const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
   const [file, argv] = isRoot ? ["runuser", ["-u", "postgres", "--", cmd, ...args]] : [cmd, args];
   const r = spawnSync(file, argv, { encoding: "utf8", input, cwd: "/tmp" });

@@ -2224,6 +2224,8 @@ function genProcessors(ctx: Ctx): Out[] {
         procs.push({
           id,
           name: "(확정 전 — 08장 8.7.6에 항목 없음)",
+          // 06장 6.1.3 ③ country 비어 있지 않음: 공급자 확정 전 표시(사람이 원문 확인 후 기입, approved:false 유지)
+          country: "(확정 전 — 공급자 확정 후 사람 기입)",
           purpose: f.component,
           items,
           items_note: "06장 6.1.3 흐름표에서 생성",

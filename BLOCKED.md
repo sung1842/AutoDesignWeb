@@ -367,3 +367,4 @@
 - 분류: 잠긴 수용 테스트와 잠긴 06장 사이 충돌(locked-conflict)
 - 상태: open
 - 추가(2026-12-09): ④ M4 contract.test ①은 ROUTES = 6.4.3 단일 메서드 행 51개(추가 0)를 요구하고, M7 contracts.test는 관리자 표의 `GET/PATCH …`·한 칸에 여러 경로가 있는 행까지 ROUTES에 있기를 요구한다 → 동시에 만족 불가 ⑤ M4 contract.test ②는 빌드된 모든 라우트에 M4 계약 사례(cases)를 요구해 M5~M7에서 추가된 라우트(/api/me 등)마다 실패한다(M5부터 있던 실패). 재현: pnpm exec vitest run tests/acceptance/m4/contract.test.ts
+- 추가(2026-12-09): ⑥ 09장 9.4.9 ⑪·contracts.test는 `pnpm verify:api-parity`를 부르지만 package.json의 verify:* 집합은 `.guard/verify-scripts.json`(해시 잠금, F08)과 같아야 해 새 verify:* 이름을 더할 수 없다. 같은 검사를 `pnpm api:parity`(scripts/data/api-parity.ts)로 둔다. 사람: .guard/verify-scripts.json에 `"verify:api-parity": "tsx scripts/data/api-parity.ts"` 추가 후 재잠금

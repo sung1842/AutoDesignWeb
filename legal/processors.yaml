@@ -100,6 +100,7 @@
   approved_by: null
 - id: llm-secondary
   name: (확정 전 — 08장 8.7.6에 항목 없음)
+  country: (확정 전 — 공급자 확정 후 사람 기입)
   purpose: LLM `gen_layout`·`gen_copy`
   items:
     - P4
@@ -109,6 +110,7 @@
   stub: true
 - id: llm-judge
   name: (확정 전 — 08장 8.7.6에 항목 없음)
+  country: (확정 전 — 공급자 확정 후 사람 기입)
   purpose: LLM `judge_vision`
   items:
     - P5
@@ -118,6 +120,7 @@
   stub: true
 - id: turnstile
   name: (확정 전 — 08장 8.7.6에 항목 없음)
+  country: (확정 전 — 공급자 확정 후 사람 기입)
   purpose: Cloudflare Turnstile
   items:
     - P10
