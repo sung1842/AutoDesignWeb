@@ -1,5 +1,52 @@
 // 01장 1.15 마이크로카피(사용자 노출 문자열 원천). 화면 문구는 여기서만 가져온다.
 export const KO = {
+  // 1.12.2 API 오류 코드 문구(06장 6.4.2 카탈로그 전 항목, AC-01-45·60, ASM-189). 표에 문구가 없는 행(—)은 행동을 설명하는 짧은 문구
+  "error.VALIDATION_FAILED": "입력한 내용을 확인해 주세요",
+  "error.UNAUTHORIZED": "로그인이 필요해요",
+  "error.CONSENT_REQUIRED": "이용 약관 동의가 필요해요",
+  "error.INVITE_REQUIRED":
+    "지금은 초대받은 분만 시안을 만들 수 있어요. 입력하신 내용은 저장돼 있어요. 초대 코드가 있다면 입력해 주세요.",
+  "error.ACCOUNT_SUSPENDED":
+    "이 계정은 이용이 제한되어 있어요. 저장된 데이터는 그대로 있어요. 문의로 확인해 주세요.",
+  "error.FORBIDDEN_ORIGIN": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
+  "error.TURNSTILE_FAILED": "확인이 만료됐어요. 다시 확인해 주세요",
+  "error.NOT_FOUND": "찾는 페이지가 없어요. 링크가 잘못됐거나 삭제·공유 해제됐을 수 있어요.",
+  "error.SHARE_HIDDEN": "신고로 검토 중인 페이지입니다.",
+  "error.JOB_IN_PROGRESS": "이미 만들고 있는 시안이 있어요. 끝나면 새로 만들 수 있어요.",
+  "error.JOB_ALREADY_FINISHED": "이미 끝난 작업이에요. 진행 상황을 다시 불러올게요.",
+  "error.FOLLOWUP_ALREADY_ANSWERED": "이미 답해 주셨어요.",
+  "error.REQUEST_NOT_VERIFIED": "본인 확인이 끝나지 않은 요청이에요.",
+  "error.PROJECT_LIMIT":
+    "프로젝트는 10개까지 만들 수 있어요. 오래된 프로젝트를 지우면 새로 만들 수 있어요. 입력하신 내용은 저장돼 있어요.",
+  "error.VERSION_CONFLICT": "다른 창에서 수정된 내용이 있어요.",
+  "error.SEQ_CONFLICT": "다른 창에서 진행한 내용으로 맞췄어요.",
+  "error.UNDO_NOT_ALLOWED": "이전 문항으로는 한 번만 돌아갈 수 있어요",
+  "error.SURVEY_NOT_COMPLETED": "진단을 마저 끝내 주세요.",
+  "error.VERSION_GATE_NOT_PASSED": "확인이 끝난 저장본만 내보내거나 공유할 수 있어요.",
+  "error.IDEMPOTENCY_KEY_REUSED": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
+  "error.IDEMPOTENCY_KEY_REQUIRED": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
+  "error.BLOCKED_BRAND":
+    "입력한 내용으로는 시안을 만들 수 없었어요. 생성 횟수는 줄지 않았어요. 내용을 바꿔 다시 시도하거나 문의해 주세요.",
+  "error.BRAND_ATTESTATION_REQUIRED":
+    "이 이름과 같은 공개 사이트가 있어요. 브랜드 소유자이거나 사용 권한이 있다면 확인해 주세요.",
+  "error.EDIT_GATE_FAILED":
+    "글자 대비가 부족한 조합이라 저장하지 않았어요. 바로 전 상태로 되돌렸어요.",
+  "error.DRAFT_EXPIRED":
+    "임시 저장한 입력이 만료됐어요(24시간). 이 기기에 남은 내용으로 다시 채웠어요.",
+  "error.VERIFY_LINK_INVALID": "확인 링크가 만료됐거나 이미 쓰였어요. 다시 요청해 주세요.",
+  "error.RATE_LIMITED": "요청이 많아 잠시 쉬어 가요. {retryAfterS}초 뒤에 다시 시도해 주세요.",
+  "error.QUOTA_DAY":
+    "오늘 만들 수 있는 시안 3회를 모두 썼어요. 입력하신 내용은 저장돼 있어요. 내일 0시에 다시 만들 수 있어요.",
+  "error.QUOTA_MONTH": "이번 달 만들 수 있는 시안 15회를 모두 썼어요. 다음 달 1일에 다시 열려요.",
+  "error.GEN_BUDGET_EXCEEDED":
+    "오늘 생성이 마감되었어요. 내일 0시에 다시 열려요. 진단과 편집은 그대로 할 수 있어요.",
+  "error.GEN_DISABLED":
+    "지금은 시안 생성이 잠시 멈춰 있어요. 진단과 편집은 그대로 할 수 있어요. 생성 횟수는 줄지 않았어요.",
+  "error.SURVEY_ITEMS_INSUFFICIENT": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
+  "error.SHARE_DISABLED": "지금은 공유 페이지를 잠시 볼 수 없어요.",
+  "error.SIGNUP_DISABLED":
+    "현재 신규 가입을 일시 중단했어요. 진단과 결과 보기는 그대로 할 수 있어요.",
+  "error.INTERNAL": "잠시 문제가 생겼어요. 저장된 내용은 안전해요.",
   // 1.3.2 푸터(08장 8.11.1: 개인정보처리방침은 굵게)
   "footer.terms": "이용약관",
   "footer.privacy": "개인정보처리방침",

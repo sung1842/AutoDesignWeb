@@ -1330,3 +1330,10 @@
 - 선택: ① OG 8장은 `pnpm og:build`(스크립트, /opt/pw-browsers chromium, 시스템 Noto Sans CJK)로 사전 생성해 apps/web/public/og/T1~T8.png에 커밋. 내용 = 라벨·유형 이름·요약·키워드 3개·워드마크(개인 축 값·레퍼런스 사이트명 없음). /r generateMetadata가 공개·숨김 아님 결과 공유의 최종 유형(앵커 보정 우선)으로 og:image 지정(shareOgType, 레이트리밋·이벤트 없는 읽기), 루트 metadataBase = WEB_ORIGIN ② 결과 카드는 새 API 없이 브라우저 캔버스로 그린다(result-card.ts: 라벨·유형 이름·키워드 3개·5축 막대(열린 축은 문구)·워드마크) → "이미지 저장" 버튼이 PNG 내려받기 + result_share{image_save}. "서버 생성"과 다르지만 같은 내용·크기이고 서버 부하 0. 사람 확인 필요 시 06장에 카드 API를 추가하는 결정으로 바꾼다
 - 영향 범위: scripts/og/build.ts, apps/web/public/og/*.png, apps/web/src/app/r/[shareId]/page.tsx, app/layout.tsx, server/share.ts(shareOgType), app/d/[id]/result/{result-card.ts,share-sheet.tsx,result.tsx}, copy/ko.ts, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-189 · M7 · gap · 2026-12-09T05:10Z
+- 질문: copy/ko.ts의 error.<CODE> 문구(AC-01-45, contracts.test)와 errors:map 대조 범위
+- 근거 탐색: 01장 1.12.2(API·잡·클라이언트 세 소절), 06장 6.4.2
+- 선택: ① 6.4.2 카탈로그 35코드 전부 error.<CODE> 키를 둔다. 문구 = 1.12.2 행의 문구(사유별 행이 여럿이면 기본 행: BLOCKED_BRAND=content_policy, QUOTA_DAY=quota), 문구 칸이 "—"인 행과 표에 없는 코드는 행동을 설명하는 짧은 문구 또는 INTERNAL 문구(기본 규칙 U-13) ② errors:map은 1.12.2의 "API 오류(HTTP)" 소절만 6.4.2와 대조(잡·클라이언트 코드는 카탈로그 밖). 관리자 전용 = 조건 칸이 "관리자 처리"만 말하는 코드(REQUEST_NOT_VERIFIED) ③ env:check-browsers는 package.json 정확 버전 → 설치 playwright-core 버전·browsers.json chromium 리비전 디렉터리·worker 이미지 태그 순으로 본다
+- 영향 범위: apps/web/src/copy/ko.ts, scripts/qa/errors-map.ts, scripts/env/check-browsers.ts, package.json
+- 되돌리기 비용: 낮음

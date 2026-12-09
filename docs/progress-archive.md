@@ -414,3 +414,4 @@
 - 2026-12-04 15:57 | M7-02c 알림 잡 runAlerts(apps/worker/src/jobs/alerts.ts), 크론 등록은 02e
 - 2026-12-04 15:59 | M7-03a TOTP(RFC 6238, node:crypto)·MFA 라우트·requireAdmin. admin.test 3/8(나머지는 관리자 API). 테스트 support 본문 10자 이상으로 수정
 - 2026-12-04 16:03 | M7-03b·c 관리자 API(admin.ts)·opt-out 공용 함수(db optout.ts)·KPI 마이그레이션 0010. admin 8/8·kpi 5/5
+- 2026-12-04 16:08 | M7-05a 익명 창구 API(문의·본인 확인·자동 비공개·opt-out 즉시 제외·mine=1). requests 8/8, m5 abuse 41b 2건은 기존 실패
