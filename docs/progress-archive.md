@@ -435,3 +435,4 @@
 - 2026-12-09 14:09 | M7-08a db:migrate-check·compliance:flows 녹색, api:parity 이름(BLK-037 ⑥). release-prep 8/9
 - 2026-12-09 14:10 | M7-08a copy:lint(01장 원문 금칙어·버튼 12자), 토큰 문구 2건 수정(ASM-191)
 - 2026-12-09 14:15 | eval:golden: 이전 실행의 진행 잡 취소·thresholds/regression/failures 출력
+- 2026-12-09 14:17 | M7-08a eval:compare·eval:blind:score·golden 0단계(ASM-192). eval-tools 4/6(남은 baseline·smoke)

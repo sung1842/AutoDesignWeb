@@ -1,62 +1,25 @@
-// M8 E2E: 사용자 화면 route = S01~S15(01장 1.3 표, AC-01-03). 정적 대조 + Playwright 순회(200·정의된 리다이렉트·오류 상태).
+// M8 E2E: 사용자 화면 route 순회(01장 1.3 표, AC-01-03): 200·정의된 리다이렉트·오류 상태. 정적 대조는 routes-static.spec.ts.
 // S15는 404 공통 화면(1.12.2 NOT_FOUND 문구·[처음으로], 영문 기본 문구 0). 계약: ASSUMPTIONS ASM-202.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createDbPort, q } from "../../packages/db/src/index.js";
 import { api, DB, editableMockup } from "../m6/helpers.js";
 
 const ROOT = join(import.meta.dirname, "../..");
-const APP = join(ROOT, "apps/web/src/app");
 const KO_SRC = readFileSync(join(ROOT, "apps/web/src/copy/ko.ts"), "utf8");
 const NOT_FOUND = /"error\.NOT_FOUND":\s*"([^"]+)"/.exec(KO_SRC)?.[1] ?? "";
-
-/** 01장 1.3 화면 표의 route 칸에서 경로 패턴(`/x/[id]`)을 모은다. 모달(?modal=)·S15(상태 공통)는 제외. */
-function specRoutes(): Set<string> {
-  const md = readFileSync(join(ROOT, "docs/spec/v2/01_ux_screens.md"), "utf8");
-  const out = new Set<string>();
-  for (const l of md.split("\n")) {
-    const m = /^\| (S\d{2}) \| [^|]+ \| ([^|]+) \|/.exec(l);
-    if (!m || m[1] === "S15") continue;
-    for (const r of (m[2] ?? "").matchAll(/`(\/[^`?\s]*)/g))
-      out.add((r[1] ?? "").replace(/\[[^\]]+\]/g, "[]"));
-  }
-  return out;
-}
-/** 앱의 사용자 화면 route(page.tsx·HTML route.ts). /admin(06장 관리자 콘솔)·/api·/auth·정적 자원 라우트는 사용자 화면이 아니다. */
-function appRoutes(): Set<string> {
-  const out = new Set<string>();
-  const walk = (d: string, rel: string): void => {
-    for (const n of readdirSync(d)) {
-      const p = join(d, n);
-      if (statSync(p).isDirectory()) {
-        if (/^(api|admin|auth|assets|fonts|render|_)/.test(n) && rel === "") continue;
-        walk(p, n.startsWith("(") ? rel : `${rel}/${n}`);
-      } else if (n === "page.tsx" || (n === "route.ts" && /^\/p\//.test(rel)))
-        out.add((rel || "/").replace(/\[[^\]]+\]/g, "[]"));
-    }
-  };
-  walk(APP, "");
-  return out;
-}
 
 let ctx: BrowserContext;
 let page: Page;
 const ids = { session: "", result: "", rShare: "", jobId: "", mockupId: "", pShare: "" };
 test.describe.configure({ mode: "serial" });
 test.beforeAll(async ({ browser }) => {
-  ctx = await browser.newContext();
+  ctx = await browser.newContext({ baseURL: "http://localhost:3100" });
   page = await ctx.newPage();
 });
 test.afterAll(async () => {
   await ctx?.close();
-});
-
-test("AC-01-03 앱 사용자 화면 route 목록 = S01~S14 표의 route(S15는 상태 공통 화면)", () => {
-  const spec = specRoutes();
-  const app = appRoutes();
-  expect([...app].filter((r) => !spec.has(r)).sort()).toEqual([]);
-  expect([...spec].filter((r) => !app.has(r)).sort()).toEqual([]);
 });
 
 test("AC-01-03 준비: 진단 결과·결과 공유·생성 잡·시안·시안 공유·진행 중 진단 세션", async () => {
@@ -79,7 +42,7 @@ test("AC-01-03 준비: 진단 결과·결과 공유·생성 잡·시안·시안 
   expect([200, 201], JSON.stringify(rs.body)).toContain(rs.status);
   ids.rShare = String(rs.body.shareId);
   const m = await api(page, "GET", `/api/mockups/${ids.mockupId}`);
-  const versionId = String((m.body.currentVersion as { id?: string } | undefined)?.id ?? "");
+  const versionId = String((m.body.currentVersion as { versionId?: string } | undefined)?.versionId ?? "");
   const ps = await api(page, "POST", "/api/share", {
     targetType: "mockup",
     targetId: ids.mockupId,
@@ -109,13 +72,15 @@ const ROUTES: [string, () => string][] = [
   ["S12", () => "/me"],
   ["S13", () => `/p/${ids.pShare}`],
   ...["/terms", "/privacy", "/sources", "/licenses", "/pricing", "/support"].map(
-    (p) => ["S14", () => p] as [string, () => string],
+    (p) => [`S14 ${p}`, () => p] as [string, () => string],
   ),
 ];
 for (const [screen, path] of ROUTES)
   test(`AC-01-03 ${screen} 순회: 200(정의된 리다이렉트 포함), 오류 화면·영문 기본 문구 없음`, async () => {
     const res = await page.goto(path());
     expect(res?.status(), path()).toBe(200);
+    // 클라이언트 렌더 화면(S02 등)은 첫 데이터 요청이 끝난 뒤 본문을 본다
+    await page.waitForLoadState("networkidle");
     const text = await page.locator("body").innerText();
     expect(text).not.toMatch(
       /Application error|could not be found|Internal Server Error|Unhandled Runtime Error/i,
