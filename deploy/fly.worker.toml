@@ -1,0 +1,33 @@
+# 06장 6.13.1 prod worker(Fly 앱 tastefit-worker, nrt). 배포는 staging 성공 sha만, 사람이 수동 트리거(6.13.3, 09장 D-0912).
+# 비밀값은 `fly secrets`로만. MOCK_LLM_*·RETENTION_NOW는 prod에서 기동 거부(6.13.2)라 두지 않는다.
+app = "tastefit-worker"
+primary_region = "nrt"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[build]
+  dockerfile = "../docker/worker.Dockerfile"
+
+[env]
+  APP_ENV = "prod"
+  STACK_PROFILE = "supabase"
+  LLM_MODE = "live"
+  WORKER_GEN_CONCURRENCY = "2"
+  RENDER_MAX_CONTEXTS = "3"
+  LOG_LEVEL = "info"
+
+[deploy]
+  strategy = "rolling"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"
+
+[checks]
+  [checks.health]
+    type = "http"
+    port = 8081
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "60s"

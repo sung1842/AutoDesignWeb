@@ -41,6 +41,7 @@
     "eval:golden": "tsx scripts/eval/golden.ts",
     "eval:golden:build-answers": "tsx scripts/eval/golden-build-answers.ts",
     "release:check": "tsx scripts/release/check.ts",
+    "secrets:scan": "tsx scripts/security/secrets-scan.ts",
     "fixtures:layouts": "tsx scripts/data/fixtures-layouts.ts",
     "eval:extractor:selfcheck": "tsx scripts/eval/extractor-selfcheck.ts",
     "eval:extractor": "tsx scripts/eval/extractor-eval.ts",

@@ -1316,3 +1316,10 @@
 - 선택: ① 잡 생성은 API를 거치지 않고 eval 사용자(auth shim + users.is_internal) 프로젝트·generation_jobs를 직접 만든다. 브랜드는 운영과 같은 processBrand(정규화·PII·남용 판정)를 거치고, 거부되면 그 실행을 `rejected:<code>`(노출 0)로 기록한다. taste_snapshot = 페르소나 thetaStar(σ 0.1)·기대 유형(m5 golden.test와 같은 방식). config_snapshot = 운영 configSnapshot + purpose:'eval' → worker가 llm_calls.purpose='eval'로 기록 ② 예산 검사는 잡 시작 직전 `spend_eval_run + 잡 추정 > EVAL_RUN_BUDGET_USD` 또는 월 합계 초과면 중단(잡 추정 = Mock 픽스처 값, 없으면 generation.costGuard.capUsd). 호출 단위보다 보수적(초과 지출 0)이라 6.10.3의 "매 호출 직전"과 결과가 같거나 더 일찍 멈춘다 ③ --mock-cost-per-job은 잡이 끝난 뒤 그 잡의 정상 호출에 균등 배분(소수 5자리, 나머지는 마지막 호출)해 잡 합계 = 정확히 그 값. 실행 중 예약·cap 판정은 실제 Mock 원가 그대로 ④ 측정 불가 지표는 PASS로 두지 않는다: M1은 답안이 없으면 available:false + 실패 항목 M1a(BLK-022), 엣지 기대는 시안 측 측정 가능 항목(brandNameIn=G-10, mustNotLint error:*, fallbackAllowed)만, 유형·flags는 M1 ⑤ 회귀 허용폭(7.2.6)은 thresholds.json에 키가 없어 7.2.6 표 값을 코드에 그대로 둔다(기준선 파일이 없으면 NO_BASELINE) ⑥ release:check는 `--stage G2 --golden-report`만(ASM-171 ④) ⑦ live 모드는 승인 검사 뒤 "공급자 어댑터 미구현(BLK-027)"으로 종료 2
 - 영향 범위: scripts/eval/{golden,golden-metrics}.ts, scripts/release/check.ts, apps/worker/src/jobs/generation.ts(purpose), apps/web/src/server/generations.ts(configSnapshot export), package.json
 - 되돌리기 비용: 낮음
+
+## ASM-187 · M7 · gap · 2026-12-09T06:00Z
+- 질문: 9.4.9 배포 산출물(Dockerfile·배포 설정 파일)과 ⑨ gitleaks를 이 환경(Docker·gitleaks 바이너리 없음, ci.yml 수정 금지 7.12.3)에서 어떻게 두나
+- 근거 탐색: 06장 6.13.1~6.13.3, 6.13.2 env 표, 6.11 T-08, 09장 F14·9.4.9 ⑧⑨
+- 선택: ① docker/worker.Dockerfile: CMD를 실제 진입점 dist/main.js로 고치고 런타임 데이터(config·data·legal)와 HEALTHCHECK(/health 8081)를 추가. 빌드는 needs_ci(worker-image-build) ② deploy/fly.worker{,.stg}.toml: 6.13.1 앱 이름·리전·머신·드레인 30s·비밀 아닌 env만(비밀은 fly secrets). apps/web/vercel.json: icn1·pnpm 설치·typecheck+next build. 배포 실행 명령은 저장소 스크립트에 두지 않는다(D-0912, guard REMOTE 규칙) ③ .gitleaks.toml(기본 규칙 + 테스트 픽스처 allowlist)을 CI용으로 두고, 로컬은 `pnpm secrets:scan`(고신뢰 규칙 11개, git 추적 파일, 같은 allowlist)으로 ⑨를 확인한다. 실제 gitleaks 실행은 CI 6.13.3 PR 단계(ci.yml에 gitleaks 단계 추가는 사람 일 — HUMAN_TODO)
+- 영향 범위: docker/worker.Dockerfile, deploy/*.toml, apps/web/vercel.json, .gitleaks.toml, scripts/security/secrets-scan.ts, package.json
+- 되돌리기 비용: 낮음

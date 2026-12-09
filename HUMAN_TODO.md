@@ -98,3 +98,6 @@
 
 ## BLK-036 (M7) · 2026-12-09
 - 01장 1.5.2는 진단 완료 후 `/r/[shareId]`로 이동하라고 하지만, 잠긴 M4 E2E(e2e/m4/survey.spec.ts)는 `/d/<id>/result` 착지를 기대합니다. 지금은 결과 화면에서 공유 링크를 자동 발급하고 "결과 공유하기" 시트로 /r 링크를 주도록 했습니다(이동 없음). ① 1.5.2를 현재 구현대로 고칠지 ② M4 E2E 기대 URL을 /r로 바꿔 재잠금할지 정해 주세요. 상세: BLOCKED.md BLK-036
+
+## ASM-187 (M7) · 2026-12-09
+- CI(.github/workflows/ci.yml)는 에이전트가 고칠 수 없어 gitleaks 단계가 없습니다. PR 잡에 `gitleaks detect --config .gitleaks.toml`(또는 gitleaks-action) 단계를 추가해 주세요. 로컬은 `pnpm secrets:scan`으로 대신 확인하고 있습니다(현재 탐지 0). 배포 설정 초안: deploy/fly.worker{,.stg}.toml·apps/web/vercel.json — 앱 이름·리전·머신 크기를 실제 계정에 맞게 확인해 주세요.

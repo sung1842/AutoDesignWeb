@@ -1,0 +1,33 @@
+# 06장 6.13.1 staging worker(Fly 앱 tastefit-worker-stg, 머신 1, shared-cpu-2x). 배포는 사람이 수동 트리거하는 CI 잡만(09장 D-0912).
+# 비밀값(DATABASE_URL_DIRECT·LLM_*_API_KEY·CONSENT_HASH_KEY 등)은 `fly secrets`로만 넣는다. 여기에는 비밀이 아닌 값만.
+app = "tastefit-worker-stg"
+primary_region = "nrt"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"   # 6.13.3 드레인 30s
+
+[build]
+  dockerfile = "../docker/worker.Dockerfile"
+
+[env]
+  APP_ENV = "staging"
+  STACK_PROFILE = "supabase"
+  LLM_MODE = "live"
+  GEN_DAILY_BUDGET_USD = "2"
+  EVAL_RUN_BUDGET_USD = "30"
+  EVAL_MONTHLY_BUDGET_USD = "60"
+  WORKER_GEN_CONCURRENCY = "2"
+  RENDER_MAX_CONTEXTS = "3"
+  LOG_LEVEL = "info"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"
+
+[checks]
+  [checks.health]
+    type = "http"
+    port = 8081
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "60s"

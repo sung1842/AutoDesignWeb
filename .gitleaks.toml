@@ -1,0 +1,21 @@
+# gitleaks 설정(06장 6.11 T-08, 6.13.3 PR 단계 gitleaks, 09장 F14). CI는 이 파일로 gitleaks를 돌린다.
+# 로컬(바이너리 없음)은 `pnpm secrets:scan`이 같은 규칙 집합의 부분집합을 돈다(ASM-187).
+title = "tastefit gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "테스트 픽스처의 가짜 비밀(실제 키 아님)·문서 예시"
+paths = [
+  '''^tests/''',
+  '''^e2e/''',
+  '''\.test\.ts$''',
+  '''^docs/''',
+  '''^\.env\.example$''',
+  '''^pnpm-lock\.yaml$''',
+]
+regexes = [
+  '''local-ok''',
+  '''m7-[a-z]+-test-secret-0+''',
+]
