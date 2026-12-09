@@ -113,3 +113,6 @@
 
 ## Sentry SDK (M8) · 2026-12-09
 - 06장 6.12의 Sentry 연결에 `@sentry/nextjs`·`@sentry/node`가 필요하지만 docs/dependency-allowlist.md(사람 잠금)에 없습니다. 지금은 `@tastefit/config` createErrorReporter가 Sentry 형식 이벤트·sendDefaultPii=false·beforeSend 리댁션까지 하고 전송은 주입 transport로만 합니다(ASM-198 ③). 허용 목록에 추가해 주시면 transport를 SDK로 연결합니다.
+
+## BLK-040 (M8) · 2026-12-09
+- AC-06-37·TC-C-02 "10건 동시·지연 20s·상한 2·최대 대기 ≤ 180s"는 수치끼리 만족할 수 없습니다(10번째 잡은 4라운드 대기, 실측 528s). 기준식을 순번 비례로 바꿀지, 지연을 잡당으로 볼지 정해 주세요. 상세: BLOCKED.md BLK-040

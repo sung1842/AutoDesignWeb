@@ -392,3 +392,12 @@
 - 제안(사람): 테스트 삽입 값을 prompt_version 1(정수)로 고치기
 - 분류: 잠긴 수용 테스트와 잠긴 06장 DDL 충돌(locked-conflict)
 - 상태: open
+
+## BLK-040 · M8 · locked-conflict · 2026-12-09T12:20Z
+- 대상: 06장 AC-06-37·07장 TC-C-02 "생성 10건 동시, Mock 고정 지연 20s, 실효 상한 2, 최대 대기 ≤ 2 × p95(perf.queueWaitMaxSec 180)" ↔ 같은 장의 동시성 상한·SLO
+- 증상: 실측(tests/acceptance/m8/concurrency.test.ts, 2코어): 잡 1건 평균 130s(지연 20s × LLM 호출 물결 + 120s SLO 중단), 10번째 잡 대기 528s. 상한 2에서 10번째 잡은 앞선 4라운드를 기다리므로 대기 ≥ 4 × 잡 시간이고, 잡 시간이 45s 이하가 아니면 180s를 넘는다. 지연 20s면 카피·후보 물결만으로 40s 이상이라 사양 수치끼리 만족 불가. 또 전원 failed(NO_ELIGIBLE)는 BLK-008(G-08 axe 미실행)
+- 재현: pnpm -s exec vitest run tests/acceptance/m8/concurrency.test.ts -t "AC-06-37 ⑥"
+- 시도: 측정만(테스트·임계값 완화 금지). 순번 단조 감소·동시 running ≤ 2·전원 202는 통과
+- 제안(사람): ① 최대 대기 기준을 "N번째 잡 대기 ≤ ceil((N−1)/상한) × p95" 같은 순번 비례식으로 바꾸거나 ② 지연을 잡당 20s(호출당 아님)로 해석한다고 07장에 적기 ③ 또는 실효 상한을 올리는 결정. BLK-008 해소 전에는 "전원 완료" 판정도 실패
+- 분류: 잠긴 06·07장 수치 간 충돌(locked-conflict)
+- 상태: open

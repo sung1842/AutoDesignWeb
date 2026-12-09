@@ -433,3 +433,4 @@
 - 2026-12-09 14:01 | M7-08a api-parity 스크립트·관리자 라우트 파일·feedback API, BLK-037(계약 테스트 충돌). 누락 62
 - 2026-12-09 14:04 | M7-08a ROUTES 응답·요청 스키마 연결(responses.ts, ASM-190). api-parity 누락 19(BLK-037만)
 - 2026-12-09 14:09 | M7-08a db:migrate-check·compliance:flows 녹색, api:parity 이름(BLK-037 ⑥). release-prep 8/9
+- 2026-12-09 14:10 | M7-08a copy:lint(01장 원문 금칙어·버튼 12자), 토큰 문구 2건 수정(ASM-191)
