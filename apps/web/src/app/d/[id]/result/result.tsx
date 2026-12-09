@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { track } from "../../../../lib/track";
 import { AXIS_POLES, KO, t, type CopyKey } from "../../../../copy/ko";
+import { ShareSheet } from "./share-sheet";
 
 interface TypeBrief {
   id: string;
@@ -120,6 +121,7 @@ export function Result({ id }: { id: string }) {
         >
           {KO["result.cta"]}
         </button>{" "}
+        <ShareSheet resultId={r.resultId} />{" "}
         <button className="svc-btn svc-btn--text" onClick={() => router.push("/")}>
           {KO["result.retest"]}
         </button>

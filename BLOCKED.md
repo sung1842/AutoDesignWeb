@@ -348,3 +348,12 @@
 - 분류: 환경 권한(에이전트 단독 해결 불가). verify:m6·m6-done 태그는 자체 잠금 뒤에 진행
 - 추가(2026-12-04): M7 수용 테스트(tests/acceptance/m7 13파일·e2e/m7)도 같은 절차로 잠가야 한다(M7-01g). 해소 방식이 정해지면 m6·m7을 함께 처리
 - 상태: open
+
+## BLK-036 · M7 · locked-conflict · 2026-12-09T05:05Z
+- 대상: 01장 1.5.2 머리말 "진단 완료 직후 결과 공유 링크 발급 → `/r/[shareId]`로 이동" ↔ e2e/m4/survey.spec.ts(자체 잠금) 35행 `toHaveURL(/\/d\/<uuid>\/result$/)`
+- 증상: 완료 후 /r로 이동하면 잠긴 M4 E2E가 실패한다. 이동 없이 /d/<id>/result에 머물면 1.5.2 머리말과 어긋난다
+- 재현: pnpm exec playwright test e2e/m4/survey.spec.ts --retries=0
+- 시도: 이동은 하지 않고, 결과 화면 진입 시 링크 자동 발급(POST /api/share, 기본 공개·멱등)과 "결과 공유하기" 시트를 구현(ASM-185). e2e/m4 21/21 녹색
+- 제안(사람): ① 1.5.2를 "결과 화면(/d/<id>/result)에서 링크 자동 발급, 공유 시 /r 링크 사용"으로 고치기(현재 구현) ② 또는 M4 E2E 기대 URL을 `/r/<shareId>`로 바꾸고 재잠금
+- 분류: 잠긴 01장과 잠긴 M4 수용 테스트 충돌(locked-conflict). 재현 줄 = AC-01-05(e2e quiz 완료 착지)
+- 상태: open

@@ -1302,3 +1302,10 @@
 - 선택: ① 새 route 없이 모달로: /r은 `ReportDialog`(native dialog, 클라이언트 컴포넌트), S13은 `#report` :target 오버레이 + 인라인 스크립트 1개(CSP `script-src 'sha256-…'`·`connect-src 'self'`만 추가, form-action 'none' 유지) ② Turnstile 토큰은 /support와 같은 규칙(local "local-ok", 사이트 키 있으면 위젯 필요 → 위젯 연결 needs_ci, ASM-181 ④) ③ report_submit은 reportShare 트랜잭션 안의 서버 이벤트(target_type·reason) ④ ASM-152 ④ 링크는 `#report`로 대체
 - 영향 범위: apps/web/src/app/p/[shareId]/route.ts, app/r/[shareId]/page.tsx, app/_components/report-{dialog,reasons}.ts(x), server/share.ts, copy/ko.ts
 - 되돌리기 비용: 낮음
+
+## ASM-185 · M7 · gap · 2026-12-09T05:05Z
+- 질문: 1.5.2 결과 공유 링크 자동 발급·"결과 공유하기" 시트(1.5.2.3)를 어디서 하나(/r 이동은 BLK-036)
+- 근거 탐색: 01장 1.5.2 머리말·⑨·1.5.2.3, 06장 6.4.3 POST /api/share(result: 멱등, 새 링크는 is_public=true), events.result_share
+- 선택: ① 소유자 결과 화면(Result 컴포넌트, /d/<id>/result와 /r 소유자 보기 공용) 진입 시 POST /api/share(실패 1회 재시도). 기존 링크가 비공개면 다시 공개하지 않는다(소유자·신고 처리 결과 존중) ② 시트 = native dialog: 링크 표시·[링크 복사]·[공유…](navigator.share 있을 때) + result_share{link_copy|web_share} ③ [이미지 저장](1080×1350 서버 PNG ≤2초)은 결과 카드 이미지 생성기와 함께 별도 단위(M7 이월)
+- 영향 범위: apps/web/src/app/d/[id]/result/{result,share-sheet}.tsx, copy/ko.ts
+- 되돌리기 비용: 낮음
