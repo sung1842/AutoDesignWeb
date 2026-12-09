@@ -73,14 +73,47 @@ function message(i: BrandIssue): string {
 }
 
 /** 서버 거부 코드 → 1.12 문구(원문 코드는 보이지 않는다). */
-type ServerErr = { code: string; reason?: string | undefined; retryAfterS?: number | undefined };
-function serverText(e: ServerErr): string {
+type ServerErr = {
+  code: string;
+  reason?: string | undefined;
+  retryAfterS?: number | undefined;
+  jobId?: string | undefined;
+};
+type ErrBody = {
+  code: string;
+  retryAfterS?: number;
+  details?: { reason?: string; jobId?: string };
+};
+const toErr = (e: ErrBody | undefined): ServerErr => ({
+  code: e?.code ?? "INTERNAL",
+  reason: e?.details?.reason,
+  retryAfterS: e?.retryAfterS,
+  jobId: e?.details?.jobId,
+});
+/** 1.12 표 행동 버튼(링크). */
+function serverAction(e: ServerErr): { href: string; key: CopyKey } | null {
+  switch (e.code) {
+    case "BLOCKED_BRAND":
+      return { href: "/support", key: "brief.support" };
+    case "JOB_IN_PROGRESS":
+      return e.jobId ? { href: `/g/${e.jobId}`, key: "brief.jobProgress" } : null;
+    case "PROJECT_LIMIT":
+      return { href: "/me", key: "brief.cleanup" };
+    case "QUOTA_DAY":
+    case "QUOTA_MONTH":
+      return { href: "/me", key: e.reason === "cost_cap" ? "brief.myRecords" : "brief.toMe" };
+    default:
+      return null;
+  }
+}
+function serverText(e: ServerErr, left?: number): string {
+  if (e.code === "QUOTA_DAY" && e.reason === "cost_cap") return KO["brief.quotaCostCap"];
   if (e.code === "BLOCKED_BRAND") {
     const k = `brief.blocked.${e.reason ?? ""}`;
     return k in KO ? KO[k as CopyKey] : KO["brief.blocked"];
   }
   if (e.code === "RATE_LIMITED")
-    return t("error.RATE_LIMITED", { retryAfterS: e.retryAfterS ?? 60 });
+    return t("error.RATE_LIMITED", { retryAfterS: left ?? e.retryAfterS ?? 60 });
   const k = `error.${e.code}`;
   return k in KO ? KO[k as CopyKey] : KO["error.INTERNAL"];
 }
@@ -185,6 +218,10 @@ export function Brief(p: {
   /** "예시로 채우기" 직후 폼(수정 없이 제출하면 useSampleContent, 1.5.5.4). */
   const [sample, setSample] = useState<string | null>(fx?.sample ?? null);
   const auto = useRef(false);
+  const project = useRef<{ id: string; key: string } | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+  const [invite, setInvite] = useState("");
+  const [inviteErr, setInviteErr] = useState(false);
   const storeKey = `tf_brief_${p.resultId}`;
   const fixed = p.forced !== undefined;
 
@@ -208,6 +245,7 @@ export function Brief(p: {
           });
           return;
         }
+        if (r.status === 410) setNote("error.DRAFT_EXPIRED");
       }
       try {
         const v = localStorage.getItem(storeKey);
@@ -258,12 +296,44 @@ export function Brief(p: {
         briefDraftId?: string;
         error?: { code: string; retryAfterS?: number };
       };
-      if (!r.ok || !j.briefDraftId)
-        return setServer({ code: j.error?.code ?? "INTERNAL", retryAfterS: j.error?.retryAfterS });
+      if (!r.ok || !j.briefDraftId) return fail(toErr(j.error));
       const back = `/brief?result=${encodeURIComponent(p.resultId)}&draft=${j.briefDraftId}&autosubmit=1`;
       router.push(`/login?next=${encodeURIComponent(back)}`);
       return;
     }
+    // 프로젝트는 만들어졌는데 생성 요청이 거부되면 같은 프로젝트로 재시도(중복 프로젝트 금지, 1.5.5.5 ④)
+    // (입력을 고친 뒤면 새 프로젝트)
+    const key = JSON.stringify(f);
+    const projectId =
+      project.current?.key === key ? project.current.id : await createProject(attested);
+    if (!projectId) return;
+    project.current = { id: projectId, key };
+    const gr = await fetch(`/api/projects/${projectId}/generations`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "idempotency-key": `g_${crypto.randomUUID()}`,
+      },
+      body: JSON.stringify({ kind: "initial" }),
+    });
+    const gj = (await gr.json().catch(() => ({}))) as { jobId?: string; error?: ErrBody };
+    if (gr.status === 202 && gj.jobId) {
+      try {
+        localStorage.removeItem(storeKey);
+      } catch {
+        // 무시
+      }
+      router.push(`/g/${gj.jobId}`);
+    } else fail(toErr(gj.error));
+  };
+  const createProject = async (attested: boolean): Promise<string | null> => {
+    if (!f.purpose) return null;
+    const body = {
+      resultId: p.resultId,
+      purpose: f.purpose,
+      brand: toRaw(f),
+      useSampleContent: sample !== null && sample === JSON.stringify(f),
+    };
     const pr = await fetch("/api/projects", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -276,47 +346,50 @@ export function Brief(p: {
     const pj = (await pr.json().catch(() => ({}))) as {
       projectId?: string;
       maskedFields?: Record<string, number>;
-      error?: {
-        code: string;
-        retryAfterS?: number;
-        details?: { issues?: BrandIssue[]; reason?: string };
-      };
+      error?: ErrBody & { details?: { issues?: BrandIssue[] } };
     };
     if (pr.status === 403 && pj.error?.code === "CONSENT_REQUIRED") {
       router.push(
         `/onboarding/consent?next=${encodeURIComponent(location.pathname + location.search)}`,
       );
-      return;
+      return null;
     }
-    if (pj.error?.code === "BRAND_ATTESTATION_REQUIRED") return setAttest(false);
-    if (pj.error?.code === "BLOCKED_BRAND")
-      return setServer({ code: "BLOCKED_BRAND", reason: pj.error.details?.reason });
-    if (pj.error?.details?.issues) return setIssues(pj.error.details.issues);
-    if (!pr.ok || !pj.projectId)
-      return setServer({ code: pj.error?.code ?? "INTERNAL", retryAfterS: pj.error?.retryAfterS });
+    if (pj.error?.code === "BRAND_ATTESTATION_REQUIRED") {
+      setAttest(false);
+      fail(toErr(pj.error));
+      return null;
+    }
+    if (pj.error?.details?.issues) {
+      setIssues(pj.error.details.issues);
+      return null;
+    }
+    if (!pr.ok || !pj.projectId) {
+      fail(toErr(pj.error));
+      return null;
+    }
     setMasked(maskedText(pj.maskedFields ?? {}));
-    const gr = await fetch(`/api/projects/${pj.projectId}/generations`, {
+    return pj.projectId;
+  };
+  /** 거부 표시. RATE_LIMITED는 카운트다운 동안 제출 버튼 비활성(1.12). */
+  const fail = (e: ServerErr) => {
+    setServer(e);
+    if (e.code === "RATE_LIMITED") setCooldown(e.retryAfterS ?? 60);
+  };
+  useEffect(() => {
+    if (fixed || cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown, fixed]);
+  const redeem = async () => {
+    setInviteErr(false);
+    const r = await fetch("/api/invites/redeem", {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "idempotency-key": `g_${crypto.randomUUID()}`,
-      },
-      body: JSON.stringify({ kind: "initial" }),
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: invite.trim() }),
     });
-    const gj = (await gr.json().catch(() => ({}))) as {
-      jobId?: string;
-      error?: { code: string; retryAfterS?: number; details?: { jobId?: string } };
-    };
-    if (gr.status === 202 && gj.jobId) {
-      try {
-        localStorage.removeItem(storeKey);
-      } catch {
-        // 무시
-      }
-      router.push(`/g/${gj.jobId}`);
-    } else if (gj.error?.code === "JOB_IN_PROGRESS" && gj.error.details?.jobId)
-      router.push(`/g/${gj.error.details.jobId}`);
-    else setServer({ code: gj.error?.code ?? "INTERNAL", retryAfterS: gj.error?.retryAfterS });
+    if (!r.ok) return setInviteErr(true);
+    setServer(null);
+    void submit(attest === true);
   };
   // 로그인·동의 후 복귀: 복원 + 검증 통과 시 자동 제출 1회(AC-01-02, 추가 클릭 0)
   useEffect(() => {
@@ -438,7 +511,7 @@ export function Brief(p: {
         <button
           className="svc-btn svc-btn--primary"
           type="button"
-          disabled={me === undefined || attest === false}
+          disabled={me === undefined || attest === false || cooldown > 0}
           onClick={() => void submit(attest === true)}
         >
           {KO["brief.cta"]}
@@ -446,17 +519,39 @@ export function Brief(p: {
       </p>
       {masked ? <p role="status">{masked}</p> : null}
       {server ? (
-        <p role="alert" data-code={server.code}>
-          {serverText(server)}
-          {server.code === "BLOCKED_BRAND" ? (
-            <>
-              {" "}
-              <a href="/support" className="svc-btn svc-btn--text">
-                {KO["brief.support"]}
+        <div role="alert" data-code={server.code} className="svc-card" data-testid="brief-error">
+          <p>{serverText(server, cooldown > 0 ? cooldown : undefined)}</p>
+          {(() => {
+            const a = serverAction(server);
+            return a ? (
+              <a href={a.href} className="svc-btn svc-btn--text">
+                {KO[a.key]}
               </a>
-            </>
+            ) : null;
+          })()}
+          {server.code === "INVITE_REQUIRED" ? (
+            <p>
+              <label htmlFor="f-invite">{KO["brief.invite.label"]}</label>{" "}
+              <input
+                id="f-invite"
+                name="invite"
+                value={invite}
+                aria-invalid={inviteErr}
+                aria-describedby={inviteErr ? "f-invite-err" : undefined}
+                onChange={(e) => setInvite(e.target.value)}
+              />{" "}
+              <button
+                type="button"
+                className="svc-btn"
+                disabled={!invite.trim()}
+                onClick={() => void redeem()}
+              >
+                {KO["brief.invite.submit"]}
+              </button>
+              {inviteErr ? <span id="f-invite-err">{KO["brief.invite.notFound"]}</span> : null}
+            </p>
           ) : null}
-        </p>
+        </div>
       ) : null}
     </main>
   );

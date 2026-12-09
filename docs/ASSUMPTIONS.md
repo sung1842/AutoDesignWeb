@@ -1484,3 +1484,10 @@
 - 선택: ① fetch 예외 → 배너(role=status) + 마지막 응답 보관, online 이벤트에서 같은 seq로 재전송 ② latency < 1000 연속 3회면 "천천히 보셔도 돼요" 세션(화면)당 1회 ③ 대체 텍스트 아래 로드 실패 안내 ④ 상태 화면 자극물은 고정 SVG data URI(설문 WebP 유무와 무관하게 시각 회귀 결정적) ⑤ session_expired·taxonomy_changed는 API 신호가 정해지기 전까지 상태 트리거 화면만(문구는 1.12·1.4.9)
 - 영향 범위: apps/web/src/app/d/[id], lib/survey-states.ts, copy/ko.ts
 - 되돌리기 비용: 낮음
+
+## ASM-211 · M8 · gap · 2026-12-09T16:45Z
+- 질문: AC-01-45 "서버 오류 코드별 목 응답 주입 E2E"의 범위와 S06 행동 버튼(1.12 표) 미구현분
+- 근거 탐색: 01장 1.12 표(S06 행: BLOCKED_BRAND 3 reason, ATTESTATION, INVITE, PROJECT_LIMIT, RATE_LIMITED, QUOTA_DAY(cost_cap 포함)·MONTH, JOB_IN_PROGRESS, GEN_*), 1.5.5.5 ④(같은 프로젝트로 재시도), 06장 POST /api/invites/redeem
+- 선택: ① e2e/m8/errors.spec.ts가 page.route로 /api/me·/api/projects·/api/projects/*/generations를 목 응답하고 문구·행동 링크·원문 코드 0을 확인(화면별로 이어 붙임, S06부터) ② JOB_IN_PROGRESS는 자동 이동 대신 인라인 + [진행 상황 보기](표대로) ③ INVITE_REQUIRED는 코드 입력 → redeem 204 → 같은 입력 재제출, 실패 문구는 "초대 코드를 확인하지 못했어요"(표에 없음) ④ RATE_LIMITED는 retryAfterS 카운트다운 동안 제출 비활성 ⑤ 생성 거부 뒤 입력이 같으면 같은 프로젝트로 재시도, 입력을 고치면 새 프로젝트
+- 영향 범위: apps/web/src/app/brief, copy/ko.ts, e2e/m8/errors.spec.ts
+- 되돌리기 비용: 낮음

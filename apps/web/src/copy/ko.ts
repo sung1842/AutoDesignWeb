@@ -231,6 +231,14 @@ export const KO = {
   "brief.blocked.prohibited_category":
     "이 서비스로 만들 수 없는 업종이에요. 오해라면 문의해 주세요.",
   "brief.support": "문의하기",
+  "brief.jobProgress": "진행 상황 보기",
+  "brief.cleanup": "내 기록에서 정리하기",
+  "brief.toMe": "만든 시안 보기",
+  "brief.myRecords": "내 기록",
+  "brief.quotaCostCap": "오늘은 시안을 더 만들 수 없어요. 내일 0시에 다시 만들 수 있어요.",
+  "brief.invite.label": "초대 코드",
+  "brief.invite.submit": "확인",
+  "brief.invite.notFound": "초대 코드를 확인하지 못했어요. 다시 확인해 주세요.",
   "brief.sample": "예시로 채우기",
   "brief.sampleFilled":
     "예시 내용으로 채웠어요. 고치지 않고 만들면 시안에 '예시 콘텐츠' 표시가 붙어요.",
