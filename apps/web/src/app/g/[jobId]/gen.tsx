@@ -84,23 +84,30 @@ function diffWords(m: Card, values: Record<string, string>): string[] {
   });
 }
 
+/** 01장 1.6.4 대기 60초 초과 안내. */
+const QUEUED_LONG_S = 60;
+
 export function Gen({
   jobId,
   purpose,
   plain = {},
+  fixture,
 }: {
   jobId: string;
   purpose: Purpose | null;
   plain?: Record<string, VariantPlain>;
+  /** 01장 1.12.1 상태 트리거 화면(ASM-208): 고정 뷰·시각, 폴링 없음. */
+  fixture?: { state: string; view: GenerationView | null; err: number | null; nowMs: number };
 }) {
-  const [v, setV] = useState<GenerationView | null>(null);
-  const [err, setErr] = useState<number | null>(null);
-  const [now, setNow] = useState(Date.now());
+  const [v, setV] = useState<GenerationView | null>(fixture?.view ?? null);
+  const [err, setErr] = useState<number | null>(fixture?.err ?? null);
+  const [now, setNow] = useState(fixture?.nowMs ?? Date.now());
   const [sheet, setSheet] = useState<string | null>(null);
   const [sel, setSel] = useState<(typeof VARIANTS)[number] | null>(null);
   const [vp, setVp] = useState<1280 | 375>(1280);
   const etag = useRef<string | null>(null);
   useEffect(() => {
+    if (fixture) return;
     let stop = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const poll = async () => {
@@ -125,7 +132,7 @@ export function Gen({
       if (timer) clearTimeout(timer);
       clearInterval(tick);
     };
-  }, [jobId]);
+  }, [jobId, fixture]);
   // 01장 1.16 mockup_view: 변형 미리보기 최초 표시(변형별 1회)
   const viewed = useRef(new Set<string>());
   const shownCard =
@@ -140,8 +147,31 @@ export function Gen({
       variant: shownCard.variant,
     });
   }, [shownCard, jobId]);
-  if (err === 404 || err === 401) return <main className="svc-wrap">{String(err)}</main>;
-  if (!v) return <main className="svc-wrap" aria-busy="true" />;
+  const st = fixture?.state ?? "default";
+  if (err === 404 || err === 401)
+    return (
+      <main className="svc-wrap" data-screen="S07" data-state={st}>
+        <h1>{KO["error.NOT_FOUND"]}</h1>
+        <p>
+          <a className="svc-btn svc-btn--primary" href="/me">
+            {KO["me.title"]}
+          </a>
+        </p>
+      </main>
+    );
+  if (!v)
+    return err ? (
+      <main className="svc-wrap" data-screen="S08" data-state={st}>
+        <p role="alert">{KO["gen.loadFailed"]}</p>
+        <p>
+          <a className="svc-btn" href={`/g/${jobId}`}>
+            {KO["s15.retry"]}
+          </a>
+        </p>
+      </main>
+    ) : (
+      <main className="svc-wrap" aria-busy="true" data-state={st} />
+    );
   const done = TERMINAL.has(v.status);
   const at = ORDER.indexOf(v.phase);
   const elapsed = (now - Date.parse(v.queuedAt)) / 1000;
@@ -173,7 +203,7 @@ export function Gen({
     });
   };
   return (
-    <main className="svc-wrap">
+    <main className="svc-wrap" data-screen={done ? "S08" : "S07"} data-state={st}>
       <header className="svc-header">
         <h1 className="svc-display">{done ? KO["gen.phase.done"] : KO["gen.title"]}</h1>
         {!done ? <span data-testid="elapsed">{mmss(elapsed)}</span> : null}
@@ -193,6 +223,12 @@ export function Gen({
                   ? KO["gen.queue.next"]
                   : t("gen.queue.ahead", { n: v.queuePosition - 1 })
                 : null}
+              {elapsed > QUEUED_LONG_S ? (
+                <span className="svc-muted" data-testid="queued-long">
+                  {" "}
+                  {KO["gen.queue.long"]}
+                </span>
+              ) : null}
             </p>
           ) : (
             <ol>
@@ -247,7 +283,11 @@ export function Gen({
       ) : null}
       {done && v.status === "failed" ? (
         <section role="alert" data-testid="failed">
-          <p>{KO["gen.failed"]}</p>
+          <p>
+            {v.errorCode && `error.${v.errorCode}` in KO
+              ? KO[`error.${v.errorCode}` as CopyKey]
+              : KO["gen.failed"]}
+          </p>
           <a className="svc-btn" href="/me">
             {KO["gen.retry"]}
           </a>

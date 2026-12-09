@@ -12,10 +12,12 @@ const ANSWERS: [string, CopyKey][] = [
   ["unused", "followup.unused"],
 ];
 
-export function FollowupSheet() {
-  const [target, setTarget] = useState<{ mockupId: string; brand: string } | null>(null);
+/** fixture: 01장 1.12.1 상태 트리거 화면(adoption_sheet)용 고정 대상(ASM-208). */
+export function FollowupSheet({ fixture }: { fixture?: { mockupId: string; brand: string } } = {}) {
+  const [target, setTarget] = useState<{ mockupId: string; brand: string } | null>(fixture ?? null);
   const [toast, setToast] = useState(false);
   useEffect(() => {
+    if (fixture) return;
     try {
       if (window.sessionStorage.getItem(VISIT_FLAG)) return;
     } catch {
@@ -40,7 +42,7 @@ export function FollowupSheet() {
       }
       setTarget({ mockupId: f.mockupId, brand });
     })();
-  }, []);
+  }, [fixture]);
   const answer = async (a: string) => {
     if (!target) return;
     const r = await fetch(`/api/mockups/${target.mockupId}/adoption-followup`, {

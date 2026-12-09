@@ -9,12 +9,14 @@ import { logoutAction } from "../../login/actions";
 const DOC_VERSION = "2026-11-16";
 const safeNext = (n: string): string => (n.startsWith("/") && !n.startsWith("//") ? n : "/me");
 
-export function Consent({ next }: { next: string }) {
+export function Consent({ next, state }: { next: string; state?: string | null }) {
   const router = useRouter();
   const [c1, setC1] = useState(false);
   const [c2, setC2] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(
+    state === "consent_save_failed" ? KO["consent.saveFailed"] : null,
+  );
   const start = async () => {
     setBusy(true);
     const r = await fetch("/api/consents", {
@@ -30,10 +32,10 @@ export function Consent({ next }: { next: string }) {
     });
     setBusy(false);
     if (r.status === 204) router.replace(safeNext(next));
-    else setErr(String(r.status));
+    else setErr(KO["consent.saveFailed"]);
   };
   return (
-    <main className="svc-wrap">
+    <main className="svc-wrap" data-screen="S05" data-state={state ?? "default"}>
       <h1 className="svc-display">{KO["consent.title"]}</h1>
       <p>
         <label className="svc-check">

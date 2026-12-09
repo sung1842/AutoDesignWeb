@@ -9,6 +9,7 @@ import { currentSeason } from "../../../server/survey";
 import { serverEnv } from "../../../server-env";
 import { createHash } from "node:crypto";
 import { esc } from "@tastefit/renderer";
+import { forcedState } from "../../../lib/dev-state";
 import { REPORT_REASONS } from "../../_components/report-reasons";
 
 export const dynamic = "force-dynamic";
@@ -77,8 +78,46 @@ function page(status: number, body: string, headers: Record<string, string> = {}
   });
 }
 
+const S13_STATES = ["loading", "not_found", "share_hidden", "share_disabled"] as const;
+function statePage(state: (typeof S13_STATES)[number], shareId: string): Response {
+  const root = (inner: string): string =>
+    `<main data-screen="S13" data-state="${state}">${inner}</main>`;
+  if (state === "loading")
+    return page(
+      200,
+      `<div class="banner" role="note">${esc(KO["share.p.banner"])}</div>` +
+        root(
+          `<p role="status">${esc(KO["share.p.loading"])}</p><div style="height:480px;background:#e2e2e2;margin:12px auto"></div>`,
+        ),
+    );
+  if (state === "share_hidden")
+    return page(
+      410,
+      root(
+        `<h1 data-testid="share-hidden">${esc(KO["share.p.hidden"])}</h1><p><a class="cta" href="/">${esc(KO["s15.home"])}</a></p>`,
+      ),
+    );
+  if (state === "share_disabled")
+    return page(
+      503,
+      root(
+        `<h1>${esc(KO["error.SHARE_DISABLED"])}</h1><p><a class="cta" href="/">${esc(KO["s15.home"])}</a></p>`,
+      ),
+    );
+  void shareId;
+  return page(
+    404,
+    root(
+      `<h1>${esc(KO["share.p.notFound"])}</h1><p><a class="cta" href="/">${esc(KO["s15.home"])}</a></p>`,
+    ),
+  );
+}
+
 export async function GET(req: Request, ctx: { params: Promise<{ shareId: string }> }) {
   const { shareId } = await ctx.params;
+  // 01장 1.12.1 S13 상태 트리거(ASM-208): 고정 픽스처 화면
+  const state = forcedState(new URL(req.url).searchParams, S13_STATES);
+  if (state) return statePage(state, shareId);
   const c = makeCtx(req);
   const d = appDeps();
   try {

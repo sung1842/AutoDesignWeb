@@ -8,12 +8,35 @@ import { sendMagicLink } from "./actions";
 /** 1.5.3 재전송 쿨다운(초). */
 const COOLDOWN_S = 60;
 
-export function Login(p: { next: string; error: string | null; localTurnstile: boolean }) {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+/** 서버·클라이언트 오류 코드 → 01장 1.12.2 문구(코드 원문을 보이지 않는다). */
+function errText(code: string | null): string | null {
+  if (!code) return null;
+  if (code === "CLIENT_LINK_EXPIRED") return KO["login.expired"];
+  if (code === "CLIENT_AUTH_FAILED") return KO["login.authFailed"];
+  if (code === "CLIENT_TURNSTILE_FAILED") return KO["login.turnstileFailed"];
+  const k = `error.${code}`;
+  return k in KO ? KO[k as keyof typeof KO] : KO["error.INTERNAL"];
+}
+/** 01장 1.12.1 S04 상태 → 표시할 오류 코드(상태 트리거 화면, ASM-208). */
+const STATE_ERR: Record<string, string> = {
+  link_expired: "CLIENT_LINK_EXPIRED",
+  auth_failed: "CLIENT_AUTH_FAILED",
+  signup_disabled: "SIGNUP_DISABLED",
+  turnstile_failed: "CLIENT_TURNSTILE_FAILED",
+};
+
+export function Login(p: {
+  next: string;
+  error: string | null;
+  localTurnstile: boolean;
+  state?: string | null;
+}) {
+  const fixture = p.state === "email_sent" ? "owner@example.com" : "";
+  const [email, setEmail] = useState(fixture);
+  const [sent, setSent] = useState(p.state === "email_sent");
   const [left, setLeft] = useState(0);
   const [err, setErr] = useState<string | null>(
-    p.error === "CLIENT_LINK_EXPIRED" ? KO["login.expired"] : null,
+    errText(p.state ? (STATE_ERR[p.state] ?? null) : p.error),
   );
   const token = p.localTurnstile ? "local-ok" : "";
   useEffect(() => {
@@ -39,10 +62,10 @@ export function Login(p: { next: string; error: string | null; localTurnstile: b
     if (r.ok) {
       setSent(true);
       setLeft(COOLDOWN_S);
-    } else setErr(r.code);
+    } else setErr(errText(r.code));
   };
   return (
-    <main className="svc-wrap">
+    <main className="svc-wrap" data-screen="S04" data-state={p.state ?? "default"}>
       <h1 className="svc-display">{KO["login.title"]}</h1>
       <p className="svc-muted">{KO["login.sub"]}</p>
       <p>

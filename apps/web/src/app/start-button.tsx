@@ -16,19 +16,26 @@ const PURPOSES: [string | null, string][] = [
   [null, KO["landing.purpose.unknown"]],
 ];
 
-export function StartButton() {
+/** fixture*: 01장 1.12.1 상태 트리거 화면용 고정 값(ASM-208). */
+export function StartButton({
+  fixtureResume,
+  fixturePurpose,
+}: { fixtureResume?: number; fixturePurpose?: string } = {}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const landing = useRef<Promise<void> | null>(null);
-  const [current, setCurrent] = useState<Current | null>(null);
-  const [purpose, setPurpose] = useState<string | null>(null);
+  const [current, setCurrent] = useState<Current | null>(
+    fixtureResume ? { id: "fixture", answered: fixtureResume } : null,
+  );
+  const [purpose, setPurpose] = useState<string | null>(fixturePurpose ?? null);
   useEffect(() => {
     // 첫 방문: landing_view 응답이 anon_id 쿠키를 심은 뒤에 세션을 만든다(동시 발급 경합 방지)
     landing.current = track("landing_view", { path: window.location.pathname });
+    if (fixtureResume) return;
     void fetch("/api/surveys/current").then(async (r) => {
       if (r.ok) setCurrent((await r.json()) as Current);
     });
-  }, []);
+  }, [fixtureResume]);
   async function start(restart: boolean) {
     setBusy(true);
     await landing.current;
