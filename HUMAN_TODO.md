@@ -110,3 +110,6 @@
 
 ## BLK-039 (M7) · 2026-12-09
 - M7 golden-eval.test AC-06-64 ③이 llm_calls.prompt_version(정수 열)에 'v1' 문자열을 넣어 실패합니다. 테스트 값을 1로 고쳐 주세요. 상세: BLOCKED.md BLK-039
+
+## Sentry SDK (M8) · 2026-12-09
+- 06장 6.12의 Sentry 연결에 `@sentry/nextjs`·`@sentry/node`가 필요하지만 docs/dependency-allowlist.md(사람 잠금)에 없습니다. 지금은 `@tastefit/config` createErrorReporter가 Sentry 형식 이벤트·sendDefaultPii=false·beforeSend 리댁션까지 하고 전송은 주입 transport로만 합니다(ASM-198 ③). 허용 목록에 추가해 주시면 transport를 SDK로 연결합니다.
