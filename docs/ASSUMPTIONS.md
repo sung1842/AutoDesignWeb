@@ -1471,42 +1471,42 @@
 - 영향 범위: e2e/m8/states.spec.ts, apps/web 화면 S01~S13, apps/web/src/lib/dev-state.ts
 - 되돌리기 비용: 중간
 
-## ASM-209 · M8 · gap · 2026-12-09T15:55Z
+## ASM-209 · M8 · gap · 2026-12-09T15:21Z
 - 질문: 01장 1.5.5.4 "예시로 채우기"의 용도별 고정 예시 브리프 1종(→ 04장 예시 데이터)이 04장에 정의되어 있지 않다. 또 S06이 서버 거부 원문 코드·PII 종류 키(phone 등)를 그대로 보였다.
 - 근거 탐색: 01장 1.5.5.3·1.5.5.4·1.12 오류 표(BLOCKED_BRAND reason별 문구), 04장 4.x 입력(BrandInput, is_sample), 06장 POST /api/projects useSampleContent
 - 선택: ① 용도별 가상 브랜드 예시 3종을 apps/web/src/lib/brief-states.ts SAMPLE_BRIEFS에 temp로 둔다(실존 상호와 겹치지 않는 일반 명사 조합, 04장 예시 데이터 확정 시 교체) ② 채운 직후 폼과 제출 폼이 같으면 useSampleContent=true ③ 서버 거부는 error.<CODE> 문구, BLOCKED_BRAND는 reason별 문구 + [문의하기](/support), 알 수 없는 코드는 error.INTERNAL ④ maskedFields 키는 한국어 이름 + "N건"
 - 영향 범위: apps/web/src/app/brief, apps/web/src/lib/brief-states.ts, copy/ko.ts
 - 되돌리기 비용: 낮음
 
-## ASM-210 · M8 · gap · 2026-12-09T16:25Z
+## ASM-210 · M8 · gap · 2026-12-09T15:23Z
 - 질문: S02의 오프라인 배너·응답 보관 재전송(1.4.9), 빠른 응답 토스트(1.4.1 ⑤), 자극물 로드 실패 안내(CLIENT_STIMULUS_LOAD_FAILED)가 구현되지 않았다. 상태 화면 자극물은 무엇으로 그리나.
 - 근거 탐색: 01장 1.4.1·1.4.9·1.12 클라이언트 전용 코드 표, 1.12.1 S02 상태
 - 선택: ① fetch 예외 → 배너(role=status) + 마지막 응답 보관, online 이벤트에서 같은 seq로 재전송 ② latency < 1000 연속 3회면 "천천히 보셔도 돼요" 세션(화면)당 1회 ③ 대체 텍스트 아래 로드 실패 안내 ④ 상태 화면 자극물은 고정 SVG data URI(설문 WebP 유무와 무관하게 시각 회귀 결정적) ⑤ session_expired·taxonomy_changed는 API 신호가 정해지기 전까지 상태 트리거 화면만(문구는 1.12·1.4.9)
 - 영향 범위: apps/web/src/app/d/[id], lib/survey-states.ts, copy/ko.ts
 - 되돌리기 비용: 낮음
 
-## ASM-211 · M8 · gap · 2026-12-09T16:45Z
+## ASM-211 · M8 · gap · 2026-12-09T15:29Z
 - 질문: AC-01-45 "서버 오류 코드별 목 응답 주입 E2E"의 범위와 S06 행동 버튼(1.12 표) 미구현분
 - 근거 탐색: 01장 1.12 표(S06 행: BLOCKED_BRAND 3 reason, ATTESTATION, INVITE, PROJECT_LIMIT, RATE_LIMITED, QUOTA_DAY(cost_cap 포함)·MONTH, JOB_IN_PROGRESS, GEN_*), 1.5.5.5 ④(같은 프로젝트로 재시도), 06장 POST /api/invites/redeem
 - 선택: ① e2e/m8/errors.spec.ts가 page.route로 /api/me·/api/projects·/api/projects/*/generations를 목 응답하고 문구·행동 링크·원문 코드 0을 확인(화면별로 이어 붙임, S06부터) ② JOB_IN_PROGRESS는 자동 이동 대신 인라인 + [진행 상황 보기](표대로) ③ INVITE_REQUIRED는 코드 입력 → redeem 204 → 같은 입력 재제출, 실패 문구는 "초대 코드를 확인하지 못했어요"(표에 없음) ④ RATE_LIMITED는 retryAfterS 카운트다운 동안 제출 비활성 ⑤ 생성 거부 뒤 입력이 같으면 같은 프로젝트로 재시도, 입력을 고치면 새 프로젝트
 - 영향 범위: apps/web/src/app/brief, copy/ko.ts, e2e/m8/errors.spec.ts
 - 되돌리기 비용: 낮음
 
-## ASM-212 · M8 · gap · 2026-12-09T17:50Z
+## ASM-212 · M8 · gap · 2026-12-09T15:49Z
 - 질문: S07 실패·S08 폴백의 [다시 만들기](kind:'regenerate')와 S08 [같은 정보로 다시 만들기](확인 시트)가 없었다(실패 화면은 /me 링크). GenerationView에는 projectId가 없다.
 - 근거 탐색: 01장 1.7.1 기타·1.7.2 fallback·1.12 잡 오류 표, 06장 POST /api/projects/:id/generations
 - 선택: ① 서버 페이지가 소유 잡의 project_id를 읽어 넘긴다(API 계약 불변) ② 실패·폴백(환불됨)은 확인 없이 바로 요청, 성공·부분 성공은 확인 시트 "생성 횟수 1회가 사용돼요(오늘 남은 {d}회)"(d = /api/me quota) ③ 거부는 S06과 같은 lib/gen-errors(1.12 문구·행동 링크) ④ 202면 새 잡 /g/[jobId]로 이동
 - 영향 범위: apps/web/src/app/g/[jobId], server/generations.ts jobProjectId, lib/gen-errors.ts
 - 되돌리기 비용: 낮음
 
-## ASM-213 · M8 · gap · 2026-12-09T18:45Z
+## ASM-213 · M8 · gap · 2026-12-09T15:57Z
 - 질문: 7.11.2 카탈로그 `legal-text`(pnpm legal:check)·`font-budget`(pnpm fonts:budget) 명령이 없었다. "법무 원문 확정"·"폰트 용량 예산"의 판정 기준
 - 근거 탐색: 07장 7.11.2 카탈로그, 08장 8.11.1~8.11.4(frontmatter·필수 헤딩), 09장 9.2.4 B17 temp 문안 표지, 03장 3.7 예산 표(첫 화면 ≤ 300KB·시안 전체 ≤ 450KB), thresholds generation.firstViewFontKbMax
 - 선택: ① legal:check = 3문서 frontmatter(version = effective_date YYYY-MM-DD, previous_versions 배열, provenance ≠ temp) + 표지 0("[임시 문안", "[원문 확인]", TODO, TBD) + FINAL 08장 필수 헤딩(AC-08-46과 같은 파서) ② fonts:budget = 8유형 × 3용도 표준 트리 첫 화면(1280·375) 폰트 전송 최댓값 ≤ firstViewFontKbMax(AC-03-24와 같은 하네스). 시안 전체 450KB는 thresholds 키가 없어 판정하지 않는다(임계값은 thresholds에서만) ③ B6·B17이 temp인 동안 release:check는 실행 없이 temp 보류(기존 동작)
 - 영향 범위: scripts/legal/check.ts, scripts/fonts/budget.ts, package.json
 - 되돌리기 비용: 낮음
 
-## ASM-214 · M8 · gap · 2026-12-09T19:20Z
+## ASM-214 · M8 · gap · 2026-12-09T16:15Z
 - 질문: release:check `font-render`의 실행 명령은 `pnpm test:e2e -g TC-F-01`인데 이름에 TC-F-01이 붙은 E2E가 없어 "No tests found"로 fail이었다.
 - 근거 탐색: 07장 7.4 TC-F-01, 7.11.2 카탈로그 font-render(G1), 03장 AC-03-23(같은 내용의 vitest 수용 테스트, 잠금)
 - 선택: e2e/m8/fonts.spec.ts에 "TC-F-01" 테스트를 둔다. 내용은 AC-03-23과 같다(페어링 × 허용 프리셋 표준 트리, 워커 렌더 하네스 platformFontsForHangul, 지정 서브셋 패밀리 외 0). 잠긴 수용 테스트는 건드리지 않는다.
