@@ -106,7 +106,15 @@ export function Editor({
     editState: es,
     stateKey: sk,
     initial: forced ? FORCED_SAVE[forced] : undefined,
+    onRejected: (failed) => {
+      // 1.12 EDIT_GATE_FAILED: 배너 + 마지막 op 되돌림(G-13 텍스트 남용은 별도 문구)
+      setBanner(
+        failed.includes("GATE_FAILED:G-13") ? "edit.g13Reverted" : "error.EDIT_GATE_FAILED",
+      );
+      undoRef.current();
+    },
   });
+  const undoRef = useRef<() => void>(() => undefined);
   const [showGate, setShowGate] = useState(forced === "gate_failed");
   const saveFn = saver.save;
   const preExport = useCallback(() => saveFn("pre_export"), [saveFn]);
@@ -238,6 +246,7 @@ export function Editor({
   };
   const doUndo = useCallback(() => void commit(undo(modelRef.current)), [commit]);
   const doRedo = useCallback(() => void commit(redo(modelRef.current)), [commit]);
+  undoRef.current = doUndo;
 
   // 단축키(1.8.6): 입력란 안에서는 브라우저 기본 동작
   useEffect(() => {

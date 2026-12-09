@@ -11,7 +11,16 @@ const FORMATS = [
   { id: "dtcg_json", key: "export.f.dtcg" },
 ] as const;
 type Fmt = (typeof FORMATS)[number]["id"];
-type Row = { state: "running" | "done" | "failed"; code?: string };
+type Row = { state: "running" | "done" | "failed"; code?: string; retryAfterS?: number };
+/** 실패 코드 → 1.12 문구(원문 코드 비노출). */
+function failText(r: Row): string {
+  if (r.code === "RATE_LIMITED")
+    return t("error.RATE_LIMITED", { retryAfterS: r.retryAfterS ?? 60 });
+  if (r.code === "VERSION_GATE_NOT_PASSED") return KO["error.VERSION_GATE_NOT_PASSED"];
+  if (r.code === "EXPORT_ERROR" || r.code === "EXPORT_LICENSE_MISSING") return KO["export.error"];
+  const k = `error.${r.code ?? "INTERNAL"}`;
+  return k in KO ? KO[k as CopyKey] : KO["export.error"];
+}
 const POLL_MS = 2_000;
 const FORCED_ROWS: Partial<Record<S10State, Partial<Record<Fmt, Row>>>> = {
   building: { html_zip: { state: "running" } },
@@ -69,13 +78,12 @@ export function ExportModal(p: {
     });
     const b = (await res.json().catch(() => ({}))) as {
       exportId?: string;
-      error?: { code?: string };
+      error?: { code?: string; retryAfterS?: number };
     };
     if (res.status !== 202 || !b.exportId) {
-      setRows((r) => ({
-        ...r,
-        [format]: { state: "failed", code: b.error?.code ?? "EXPORT_ERROR" },
-      }));
+      const row: Row = { state: "failed", code: b.error?.code ?? "EXPORT_ERROR" };
+      if (b.error?.retryAfterS !== undefined) row.retryAfterS = b.error.retryAfterS;
+      setRows((r) => ({ ...r, [format]: row }));
       return;
     }
     for (let i = 0; i < POLL_MAX; i += 1) {
@@ -189,10 +197,23 @@ export function ExportModal(p: {
           {KO["export.notice"]}
         </p>
         {failed ? (
-          <p role="alert">
-            {failed.code === "RATE_LIMITED"
-              ? t("error.RATE_LIMITED", { retryAfterS: 60 })
-              : KO["export.error"]}
+          <p role="alert" data-testid="export-error">
+            {failText(failed)}
+            {failed.code === "VERSION_GATE_NOT_PASSED" ? (
+              <>
+                {" "}
+                <button type="button" className="svc-btn svc-btn--text" onClick={p.onShowProblems}>
+                  {KO["export.backToEdit"]}
+                </button>
+              </>
+            ) : failed.code !== "RATE_LIMITED" ? (
+              <>
+                {" "}
+                <a href="/support" className="svc-btn svc-btn--text">
+                  {KO["brief.support"]}
+                </a>
+              </>
+            ) : null}
           </p>
         ) : null}
         <button

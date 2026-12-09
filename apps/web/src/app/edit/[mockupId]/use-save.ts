@@ -40,10 +40,15 @@ export function useSave(o: {
   stateKey: string;
   /** 상태 트리거 초기값(ASM-208). */
   initial?: SaveStatus | undefined;
+  /** 422 EDIT_GATE_FAILED: 저장 거부(서버 상태 그대로) → 화면이 배너 + 마지막 op 되돌림(1.12). */
+  onRejected?: ((failed: string[]) => void) | undefined;
 }) {
   const [status, setStatus] = useState<SaveStatus>(
-    o.initial ??
-    o.gateStatus === "failed" ? "failed" : o.gateStatus === "pending" ? "pending" : "passed",
+    (o.initial ?? o.gateStatus === "failed")
+      ? "failed"
+      : o.gateStatus === "pending"
+        ? "pending"
+        : "passed",
   );
   const [failed, setFailed] = useState<GateItem[]>(o.gateFailed);
   const statusRef = useRef<SaveStatus>(status);
@@ -56,6 +61,8 @@ export function useSave(o: {
   const inflight = useRef<Promise<boolean> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const tries = useRef(0);
+  const onRejected = useRef(o.onRejected);
+  onRejected.current = o.onRejected;
 
   const poll = useCallback(
     async (vid: string) => {
@@ -78,6 +85,7 @@ export function useSave(o: {
       if (inflight.current) await inflight.current;
       const { es, key } = latest.current;
       if (key === savedKey.current) return true; // 직전 저장과 렌더 입력이 같으면 요청하지 않는다
+      const before = statusRef.current;
       const run = (async (): Promise<boolean> => {
         setStatus("saving");
         let r: Response;
@@ -109,14 +117,9 @@ export function useSave(o: {
           return false;
         }
         if (r.status === 422) {
-          setFailed(
-            (body.error?.details?.failed ?? []).map((code) => ({
-              code,
-              viewport: null,
-              sectionId: null,
-            })),
-          );
-          setStatus("failed");
+          tries.current = 0;
+          setStatus(before === "saving" ? "passed" : before);
+          onRejected.current?.(body.error?.details?.failed ?? []);
           return false;
         }
         // 네트워크·서버 오류: 2·4·8초 재시도, 3회 실패 후 배너(로컬 백업은 남아 있다)

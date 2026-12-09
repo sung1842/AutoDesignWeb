@@ -364,6 +364,7 @@ export const KO = {
   "edit.reset.confirm": "처음 상태로 되돌릴까요? 되돌리기로 다시 가져올 수 있어요",
   "edit.contrastFixed": "글자가 잘 읽히도록 글자색을 조정했어요",
   "edit.contrastReject": "이 조합은 글자 대비가 부족해서 쓸 수 없어요",
+  "edit.g13Reverted": "이 문구에는 쓸 수 없는 표현이 들어 있어요. 바로 전 상태로 되돌렸어요.",
   "edit.harmonyLow": "조화 점수가 기준보다 낮아졌어요 — {rule}",
   "edit.harmonyRevert": "추천값으로 되돌리기",
   "edit.mobile": "편집은 태블릿이나 PC에서 할 수 있어요",
