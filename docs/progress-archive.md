@@ -445,3 +445,4 @@
 - 2026-12-09 18:49 | eval:golden 2-lane 동시 실행(ASM-196): smoke 224→146s, AC-07-03 녹색
 - 2026-12-09 18:56 | M8 계획·M8-01a release:check 메타 수용 테스트 WIP(ASM-197). AC-09-10 녹색
 - 2026-12-09 19:12 | M8-02a release:check 판정·주입·보류 조건·BLK 연결·release:streak. release-check 12/14
+- 2026-12-09 20:06 | M8-01c 보안 세트 28/28: security:strings·ingest 네트워크 포트·오류 보고 스크러버·하네스 이동 204(ASM-198)

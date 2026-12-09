@@ -4,7 +4,7 @@
 // (sandbox="allow-same-origin", 스크립트 불가)에서 부모가 직접 잰다(04장 D-0413).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EditOptions, EditPreview } from "../../../server/edit-options";
-import type { EditorView } from "../../../server/editor";
+import type { EditorView, S09State } from "../../../server/editor";
 import { KO, t, type CopyKey } from "../../../copy/ko";
 import {
   canRedo,
@@ -22,6 +22,7 @@ import {
 } from "../../../lib/editor-state";
 import { clientPreview } from "../../../lib/edit-preview";
 import { previewAction } from "./actions";
+import type { S10State, S11State } from "../../../lib/edit-states";
 import { ExportModal } from "./export-modal";
 import { ShareModal } from "./share-modal";
 import { backupKey, readBackup, useSave, type SaveStatus } from "./use-save";
@@ -62,12 +63,38 @@ const newOpId = (): string =>
     ? crypto.randomUUID()
     : `op-${Date.now()}-${(opSeq += 1)}`;
 
-export function Editor({ view }: { view: EditorView }) {
+/** 상태 트리거(01장 1.12.1, ASM-208)의 초기 배너·저장 상태·배치. */
+const FORCED_BANNER: Partial<Record<S09State, CopyKey>> = {
+  auto_fixed: "edit.contrastFixed",
+  contrast_rejected: "edit.contrastReject",
+  edit_gate_failed: "error.EDIT_GATE_FAILED",
+};
+const FORCED_SAVE: Partial<Record<S09State, SaveStatus>> = {
+  save_failed: "error",
+  version_conflict: "conflict",
+};
+const FORCED_MODE: Partial<Record<S09State, "narrow" | "touch">> = {
+  mobile_readonly: "touch",
+  narrow_edit: "narrow",
+};
+
+export function Editor({
+  view,
+  forced,
+  forcedModal,
+}: {
+  view: EditorView;
+  forced?: S09State | undefined;
+  /** S10·S11 상태 트리거(?modal=…&__state=…). */
+  forcedModal?: { export?: S10State; share?: S11State } | undefined;
+}) {
   const o = view.options;
   const orig = useMemo(() => origOf(o), [o]);
   const [model, setModel] = useState<EditModel>(() => initModel(orig, view.saved.editState));
   const [pv, setPv] = useState<EditPreview>(view.preview);
-  const [banner, setBanner] = useState<CopyKey | null>(null);
+  const [banner, setBanner] = useState<CopyKey | null>(
+    forced ? (FORCED_BANNER[forced] ?? null) : null,
+  );
   const es = useMemo(() => toEditState(model), [model]);
   const sk = useMemo(() => stateKey(es), [es]);
   const saver = useSave({
@@ -78,8 +105,9 @@ export function Editor({ view }: { view: EditorView }) {
     savedKey: useMemo(() => stateKey(view.saved.editState), [view.saved.editState]),
     editState: es,
     stateKey: sk,
+    initial: forced ? FORCED_SAVE[forced] : undefined,
   });
-  const [showGate, setShowGate] = useState(false);
+  const [showGate, setShowGate] = useState(forced === "gate_failed");
   const saveFn = saver.save;
   const preExport = useCallback(() => saveFn("pre_export"), [saveFn]);
   const preShare = useCallback(() => saveFn("pre_share"), [saveFn]);
@@ -108,10 +136,14 @@ export function Editor({ view }: { view: EditorView }) {
     window.history.replaceState(null, "", u);
   };
   const [tab, setTab] = useState<Tab>("style");
-  const [narrowTab, setNarrowTab] = useState<"preview" | "edit">("preview");
+  const [narrowTab, setNarrowTab] = useState<"preview" | "edit">(
+    forced === "narrow_edit" ? "edit" : "preview",
+  );
   const [vw, setVw] = useState<Vw>(1280);
   const [comparing, setComparing] = useState(false);
-  const [mode, setMode] = useState<"wide" | "tablet" | "narrow" | "touch">("wide");
+  const [mode, setMode] = useState<"wide" | "tablet" | "narrow" | "touch">(
+    (forced && FORCED_MODE[forced]) ?? "wide",
+  );
   const [drawer, setDrawer] = useState(false);
   const seq = useRef(0);
   const modelRef = useRef(model);
@@ -129,6 +161,7 @@ export function Editor({ view }: { view: EditorView }) {
   useEffect(() => {
     // 편집 허용 판정은 마운트 때 1회(AC-01-56 ②), 배치(드로어·1열)는 폭 변화를 따른다
     // 01장 1.3.1: 편집 허용 = (pointer: fine) 또는 screen.width ≥ 768. 아니면 터치 전용 소형 기기(읽기 전용)
+    if (forced && FORCED_MODE[forced]) return; // 상태 트리거가 배치를 고정
     const touch = !(window.matchMedia("(pointer: fine)").matches || window.screen.width >= 768);
     const narrow = window.matchMedia("(max-width: 767px)");
     const tablet = window.matchMedia("(max-width: 1023px)");
@@ -845,6 +878,7 @@ export function Editor({ view }: { view: EditorView }) {
           openModal(null);
           setShowGate(true);
         }}
+        forced={forcedModal?.export}
       />
     ) : modal === "share" ? (
       <ShareModal
@@ -853,11 +887,12 @@ export function Editor({ view }: { view: EditorView }) {
         settled={saver.settled}
         versionId={saver.currentVersion}
         onClose={() => openModal(null)}
+        forced={forcedModal?.share}
       />
     ) : null;
   if (mode === "touch")
     return (
-      <main className="svc-edit svc-edit--touch">
+      <main className="svc-edit svc-edit--touch" data-screen="S09" data-state={forced}>
         {header}
         {preview}
         <section className="svc-card">
@@ -875,7 +910,7 @@ export function Editor({ view }: { view: EditorView }) {
     );
   if (mode === "narrow")
     return (
-      <main className="svc-edit svc-edit--narrow">
+      <main className="svc-edit svc-edit--narrow" data-screen="S09" data-state={forced}>
         {header}
         <div role="tablist">
           {(["preview", "edit"] as const).map((k) => (
@@ -896,7 +931,7 @@ export function Editor({ view }: { view: EditorView }) {
       </main>
     );
   return (
-    <main className={`svc-edit svc-edit--${mode}`}>
+    <main className={`svc-edit svc-edit--${mode}`} data-screen="S09" data-state={forced}>
       {header}
       <div className="svc-edit-body">
         {mode === "wide" || drawer ? panel : null}

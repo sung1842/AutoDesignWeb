@@ -321,7 +321,7 @@ export function editOptions(
 
 let H_NAMES: Map<string, string> | null = null;
 /** 조화 항목 이름(harmony.json name, 배너 {규칙 이름}). */
-function harmonyName(id: string): string {
+export function harmonyName(id: string): string {
   H_NAMES ??= new Map(
     loadHarmony().items.map((i) => [String(i.id), String((i as { name?: unknown }).name ?? i.id)]),
   );

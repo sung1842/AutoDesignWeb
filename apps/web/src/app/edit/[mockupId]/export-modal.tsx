@@ -2,6 +2,7 @@
 // S10 내보내기 모달(01장 1.9): 저장 → 버전 게이트 확인 → 예시 문구 경고 → 형식 1~3 → 고지 → 형식마다 POST·폴링·다운로드.
 import { useEffect, useRef, useState } from "react";
 import { KO, t, type CopyKey } from "../../../copy/ko";
+import type { S10State } from "../../../lib/edit-states";
 import type { SaveStatus } from "./use-save";
 
 const FORMATS = [
@@ -12,6 +13,12 @@ const FORMATS = [
 type Fmt = (typeof FORMATS)[number]["id"];
 type Row = { state: "running" | "done" | "failed"; code?: string };
 const POLL_MS = 2_000;
+const FORCED_ROWS: Partial<Record<S10State, Partial<Record<Fmt, Row>>>> = {
+  building: { html_zip: { state: "running" } },
+  export_failed: { html_zip: { state: "failed", code: "EXPORT_ERROR" } },
+  rate_limited: { html_zip: { state: "failed", code: "RATE_LIMITED" } },
+  done: { html_zip: { state: "done" } },
+};
 const POLL_MAX = 90;
 
 export function ExportModal(p: {
@@ -23,11 +30,14 @@ export function ExportModal(p: {
   onClose: () => void;
   onFix: () => void;
   onShowProblems: () => void;
+  forced?: S10State | undefined;
 }) {
+  const f0 = p.forced;
   const [picked, setPicked] = useState<Set<Fmt>>(new Set(["html_zip"]));
-  const [rows, setRows] = useState<Partial<Record<Fmt, Row>>>({});
+  const [rows, setRows] = useState<Partial<Record<Fmt, Row>>>((f0 && FORCED_ROWS[f0]) ?? {});
   const [exampleOk, setExampleOk] = useState(false);
-  const [toast, setToast] = useState(false);
+  const [toast, setToast] = useState(f0 === "done");
+  const examples = f0 === "placeholder_warning" ? 2 : p.examples;
   const dialog = useRef<HTMLDivElement | null>(null);
   const { save, dirty } = p;
   // 1. 미저장 op가 있으면 먼저 저장(pre_export)
@@ -44,11 +54,8 @@ export function ExportModal(p: {
         ? "export.failedGate"
         : null;
   const canDownload =
-    !p.dirty &&
-    p.status === "passed" &&
-    picked.size > 0 &&
-    !busy &&
-    (p.examples === 0 || exampleOk);
+    !p.dirty && p.status === "passed" && picked.size > 0 && !busy && (examples === 0 || exampleOk);
+  const failed = Object.values(rows).find((r) => r?.state === "failed");
 
   const run = async (format: Fmt) => {
     setRows((r) => ({ ...r, [format]: { state: "running" } }));
@@ -111,6 +118,8 @@ export function ExportModal(p: {
       tabIndex={-1}
       ref={dialog}
       data-testid="export-modal"
+      data-screen="S10"
+      data-state={f0}
       onKeyDown={(e) => e.key === "Escape" && !busy && p.onClose()}
     >
       <div className="svc-card">
@@ -128,9 +137,9 @@ export function ExportModal(p: {
             ) : null}
           </p>
         ) : null}
-        {p.examples > 0 && !exampleOk ? (
+        {examples > 0 && !exampleOk ? (
           <p role="status" data-testid="export-examples">
-            {t("export.examples", { n: p.examples })}{" "}
+            {t("export.examples", { n: examples })}{" "}
             <button type="button" className="svc-btn svc-btn--text" onClick={p.onFix}>
               {KO["export.fix"]}
             </button>
@@ -179,8 +188,12 @@ export function ExportModal(p: {
         <p className="svc-muted" data-testid="export-notice">
           {KO["export.notice"]}
         </p>
-        {Object.values(rows).some((r) => r?.state === "failed") ? (
-          <p role="alert">{KO["export.error"]}</p>
+        {failed ? (
+          <p role="alert">
+            {failed.code === "RATE_LIMITED"
+              ? t("error.RATE_LIMITED", { retryAfterS: 60 })
+              : KO["export.error"]}
+          </p>
         ) : null}
         <button
           type="button"

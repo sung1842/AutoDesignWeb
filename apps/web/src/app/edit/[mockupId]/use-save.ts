@@ -38,8 +38,11 @@ export function useSave(o: {
   savedKey: string;
   editState: EditState;
   stateKey: string;
+  /** 상태 트리거 초기값(ASM-208). */
+  initial?: SaveStatus | undefined;
 }) {
   const [status, setStatus] = useState<SaveStatus>(
+    o.initial ??
     o.gateStatus === "failed" ? "failed" : o.gateStatus === "pending" ? "pending" : "passed",
   );
   const [failed, setFailed] = useState<GateItem[]>(o.gateFailed);

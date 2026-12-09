@@ -2,13 +2,20 @@
 // 미리보기 서버 액션도 이 파일의 previewFor를 쓴다(저장 게이트와 같은 applyEdit).
 import { EditStateSchema, type EditState } from "@tastefit/api-contract";
 import { q, type Row, type Tx } from "@tastefit/db";
-import type { Deck, DesignSpec } from "@tastefit/design-spec";
+import { standardTree, type Deck, type DesignSpec } from "@tastefit/design-spec";
 import type { Deps } from "./api";
 import { requireUser } from "./auth";
 import type { TokenKit } from "../lib/edit-kit";
 import type { CompileKit } from "../lib/edit-preview";
+import { DESIGN } from "./edit";
 import { buildCompileKit, buildTokenKit } from "./edit-kit";
-import { editOptions, previewEdit, type EditOptions, type EditPreview } from "./edit-options";
+import {
+  editOptions,
+  harmonyName,
+  previewEdit,
+  type EditOptions,
+  type EditPreview,
+} from "./edit-options";
 import { ApiError, type Ctx } from "./http";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -209,4 +216,69 @@ export async function shareState(
       url: `${d.webOrigin}/p/${String(s.id)}`,
     };
   });
+}
+
+/** 01장 1.12.1 S09 상태(ASM-208). S10·S11 모달 상태는 각 모달이 받는다. */
+export const S09_STATES = [
+  "loading",
+  "save_failed",
+  "version_conflict",
+  "edit_gate_failed",
+  "contrast_rejected",
+  "gate_failed",
+  "gate_pending",
+  "auto_fixed",
+  "harmony_low",
+  "mobile_readonly",
+  "narrow_edit",
+] as const;
+export type S09State = (typeof S09_STATES)[number];
+
+/** 상태 화면용 고정 EditorView(DB 없음, T1·saas 표준 트리, 시각 회귀 결정성. ASM-208). */
+export function editorFixture(state: S09State | null, webOrigin: string): EditorView {
+  const data = DESIGN();
+  const { spec, tree } = standardTree("T1", "saas", data);
+  const s = spec as DesignSpec;
+  const v1 = { tokens: s.tokens, layout_tree: tree };
+  const es = EditStateSchema.parse({});
+  const options = editOptions(s, tree, data);
+  const kit = buildTokenKit(s, options, data);
+  const preview = previewEdit(s, v1, es, { name: "한결" }, webOrigin, data);
+  const ID = "00000000-0000-4000-8000-0000000000e0";
+  const VID = "00000000-0000-4000-8000-0000000000e1";
+  const gateStatus =
+    state === "gate_failed" ? "failed" : state === "gate_pending" ? "pending" : "passed";
+  return {
+    mockupId: ID,
+    jobId: "00000000-0000-4000-8000-0000000000a0",
+    brandName: "한결",
+    adopted: false,
+    isFallback: false,
+    options,
+    saved: {
+      versionId: VID,
+      versionNo: 2,
+      gateStatus,
+      gateFailed:
+        state === "gate_failed"
+          ? [
+              {
+                code: "GATE_FAILED:G-05",
+                viewport: "375",
+                sectionId: options.sections[0]?.id ?? null,
+              },
+              { code: "GATE_FAILED:G-06", viewport: "768", sectionId: null },
+            ]
+          : [],
+      editState: es,
+    },
+    versions: [{ versionId: VID, versionNo: 2, createdAt: "2026-12-01T09:10:00.000Z", gateStatus }],
+    preview:
+      state === "harmony_low"
+        ? { ...preview, harmony: preview.harmonyFloor - 8, harmonyWorst: harmonyName("H3") }
+        : preview,
+    original: preview,
+    kit,
+    compile: buildCompileKit(s, v1, kit, options, webOrigin, data),
+  };
 }

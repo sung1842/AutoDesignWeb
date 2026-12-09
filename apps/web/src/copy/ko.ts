@@ -270,6 +270,7 @@ export const KO = {
   "preview.show": "크게 보기",
   "preview.tablet": "태블릿",
   "edit.back": "시안 비교",
+  "edit.loading": "편집 화면을 준비하고 있어요",
   "edit.saving": "저장 중…",
   "edit.checking": "저장됨 · 확인 중",
   "edit.saved": "저장됨",

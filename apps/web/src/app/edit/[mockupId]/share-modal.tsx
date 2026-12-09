@@ -2,9 +2,33 @@
 // S11 시안 공유 설정(01장 1.10.1): 처음 켜면 저장 → POST /api/share → PATCH isPublic. 공유 시점 버전 안내·새 링크(DELETE 후 POST).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { KO, t, type CopyKey } from "../../../copy/ko";
+import type { S11State } from "../../../lib/edit-states";
 import { shareStateAction } from "./actions";
 
 type State = Awaited<ReturnType<typeof shareStateAction>>;
+/** 01장 1.12.1 S11 상태(ASM-208): 고정 공유 상태·안내. */
+const FIX_URL = "http://localhost/p/AAAAAAAAAAAAAAAAAAAAAA";
+function forcedShare(f: S11State): { st: State; msg: CopyKey | null } {
+  const on = {
+    shareId: "AAAAAAAAAAAAAAAAAAAAAA",
+    isPublic: true,
+    url: FIX_URL,
+    versionNo: 2,
+    currentNo: 2,
+  };
+  switch (f) {
+    case "on":
+      return { st: on, msg: null };
+    case "stale_version":
+      return { st: { ...on, currentNo: 4 }, msg: null };
+    case "share_disabled":
+      return { st: null, msg: "share.disabled" };
+    case "version_gate_not_passed":
+      return { st: null, msg: "share.gateNotPassed" };
+    default:
+      return { st: null, msg: null };
+  }
+}
 
 async function call(
   method: string,
@@ -27,18 +51,21 @@ export function ShareModal(p: {
   settled: () => Promise<string>;
   versionId: () => string;
   onClose: () => void;
+  forced?: S11State | undefined;
 }) {
-  const [st, setSt] = useState<State>(null);
+  const f0 = p.forced ? forcedShare(p.forced) : null;
+  const [st, setSt] = useState<State>(f0?.st ?? null);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<CopyKey | null>(null);
+  const [msg, setMsg] = useState<CopyKey | null>(f0?.msg ?? null);
   const [code, setCode] = useState("");
   const [copied, setCopied] = useState(false);
   const dialog = useRef<HTMLDivElement | null>(null);
   const reload = useCallback(async () => setSt(await shareStateAction(p.mockupId)), [p.mockupId]);
+  const fixed = p.forced !== undefined;
   useEffect(() => {
-    void reload();
+    if (!fixed) void reload();
     dialog.current?.focus();
-  }, [reload]);
+  }, [reload, fixed]);
 
   const fail = (r: { status: number; code: string }): boolean => {
     if (r.status < 300) return false;
@@ -104,6 +131,8 @@ export function ShareModal(p: {
       tabIndex={-1}
       ref={dialog}
       data-testid="share-modal"
+      data-screen="S11"
+      data-state={p.forced}
       onKeyDown={(e) => e.key === "Escape" && p.onClose()}
     >
       <div className="svc-card">
