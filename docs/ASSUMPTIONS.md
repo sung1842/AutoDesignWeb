@@ -1505,3 +1505,10 @@
 - 선택: ① legal:check = 3문서 frontmatter(version = effective_date YYYY-MM-DD, previous_versions 배열, provenance ≠ temp) + 표지 0("[임시 문안", "[원문 확인]", TODO, TBD) + FINAL 08장 필수 헤딩(AC-08-46과 같은 파서) ② fonts:budget = 8유형 × 3용도 표준 트리 첫 화면(1280·375) 폰트 전송 최댓값 ≤ firstViewFontKbMax(AC-03-24와 같은 하네스). 시안 전체 450KB는 thresholds 키가 없어 판정하지 않는다(임계값은 thresholds에서만) ③ B6·B17이 temp인 동안 release:check는 실행 없이 temp 보류(기존 동작)
 - 영향 범위: scripts/legal/check.ts, scripts/fonts/budget.ts, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-214 · M8 · gap · 2026-12-09T19:20Z
+- 질문: release:check `font-render`의 실행 명령은 `pnpm test:e2e -g TC-F-01`인데 이름에 TC-F-01이 붙은 E2E가 없어 "No tests found"로 fail이었다.
+- 근거 탐색: 07장 7.4 TC-F-01, 7.11.2 카탈로그 font-render(G1), 03장 AC-03-23(같은 내용의 vitest 수용 테스트, 잠금)
+- 선택: e2e/m8/fonts.spec.ts에 "TC-F-01" 테스트를 둔다. 내용은 AC-03-23과 같다(페어링 × 허용 프리셋 표준 트리, 워커 렌더 하네스 platformFontsForHangul, 지정 서브셋 패밀리 외 0). 잠긴 수용 테스트는 건드리지 않는다.
+- 영향 범위: e2e/m8/fonts.spec.ts
+- 되돌리기 비용: 낮음
