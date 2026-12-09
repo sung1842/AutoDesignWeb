@@ -105,6 +105,7 @@
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-06-40 slow"
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-02 · AC-01-24"
 - 재현(M6 G-08, 버전 렌더 게이트): pnpm -s exec vitest run tests/acceptance/m6/versions.test.ts -t "AC-06-41"
+- 단계: a11y-auto
 - 상태: open
 
 - 추가(M7 golden-eval, 2026-12-09T05:35Z, 게이트 변경 없음): eval:golden mock 96잡 전부 후보·폴백 G-08 실패 → 노출 0(NO_ELIGIBLE). 리포트 스키마·예산 중단(AC-06-64 ①②)은 녹색, 노출이 필요한 단언만 실패
@@ -232,6 +233,7 @@
 - 시도: (1) 임계값·채택 기준 완화 → 금지 (2) 정규화기 재적합 → 09장 F19(홀드아웃 왕복 실패로 재적합 금지)
 - 파급: `pnpm eval:golden:build-answers` 0/32(SURVEY_ITEMS_INSUFFICIENT stage 1, 9.4.6 ⑪), `sim:survey --gate`(④) 입력 부족. 계획 L1을 x로 둔 픽스처에서는 build-answers 32/32·M1a 24/24, β 8.5 변이 9/24로 검출(로직 확인)
 - 처리: fail로 두고 M5 이후 진행(9.4.6 ①). 사람 라벨 정규화기(05장 5.7) 확보 후 `pnpm survey:build` 재실행 → 2회차는 입력 해시가 바뀐 항목만 다시 렌더
+- 단계: sim-diagnosis-gate
 - 상태: open
 
 ## BLK-023 · M4 · locked-conflict · 2026-11-26T21:30Z
@@ -404,6 +406,7 @@
 - 시도: 측정만(테스트·임계값 완화 금지). 순번 단조 감소·동시 running ≤ 2·전원 202는 통과
 - 제안(사람): ① 최대 대기 기준을 "N번째 잡 대기 ≤ ceil((N−1)/상한) × p95" 같은 순번 비례식으로 바꾸거나 ② 지연을 잡당 20s(호출당 아님)로 해석한다고 07장에 적기 ③ 또는 실효 상한을 올리는 결정. BLK-008 해소 전에는 "전원 완료" 판정도 실패
 - 분류: 잠긴 06·07장 수치 간 충돌(locked-conflict)
+- 단계: perf-server
 - 상태: open
 
 ## BLK-041 · M8 · locked-conflict · 2026-12-09T12:35Z

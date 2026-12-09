@@ -1512,3 +1512,10 @@
 - 선택: e2e/m8/fonts.spec.ts에 "TC-F-01" 테스트를 둔다. 내용은 AC-03-23과 같다(페어링 × 허용 프리셋 표준 트리, 워커 렌더 하네스 platformFontsForHangul, 지정 서브셋 패밀리 외 0). 잠긴 수용 테스트는 건드리지 않는다.
 - 영향 범위: e2e/m8/fonts.spec.ts
 - 되돌리기 비용: 낮음
+
+## ASM-215 · M8 · gap · 2026-12-09T17:55Z
+- 질문: release:check 1회차(reports/release-check-1.json, cb4ca70) 결과의 실행기 오류: ① qa:trace 종료 코드 3(BLK-003만)이 BLK 연결 없는 fail로 보고 ② `cost-guards`의 카탈로그 명령 `pnpm test:int -g cost`는 vitest에 -g가 없어 CLI 오류 ③ sim-diagnosis-gate·perf-server·a11y-auto fail이 이미 기록된 BLK(022·040·008)와 연결되지 않음
+- 근거 탐색: 07장 7.11.2 카탈로그·종료 코드 3 조건(② fail마다 open BLK), BLOCKED.md "- 단계:" 연결 규칙(ASM-197), BLK-022 파급(sim 입력 부족)·BLK-040 재현(AC-06-37 ⑥)·BLK-008 재현(a11y.spec axe)
+- 선택: ① qa:trace도 guard와 같이 종료 코드 3이면 출력의 첫 BLK를 blockedBy로 ② -g를 vitest 이름 필터 -t로 읽는다 ③ BLOCKED.md에 "- 단계:" 줄 추가(BLK-022 sim-diagnosis-gate, BLK-040 perf-server, BLK-008 a11y-auto). browser-chromium은 BLK 밖 실패(e2e/m6 me·m8 routes 준비 등)가 섞여 있어 연결하지 않고 원인부터 본다
+- 영향 범위: scripts/release/steps.ts, BLOCKED.md
+- 되돌리기 비용: 낮음

@@ -178,14 +178,15 @@ function reliableAxes(): number {
   return Object.values(n.reliable ?? {}).filter(Boolean).length;
 }
 
-/** guard 종료 코드 3(open BLK만) → fail + 첫 BLK. */
-function guardStep(): Outcome {
-  const r = sh("pnpm", ["-s", "guard"]);
-  if (r.code === 0) return { status: "pass", evidence: "pnpm guard → 0" };
+/** guard·qa:trace 종료 코드 3(open BLK만) → fail + 첫 BLK. */
+function guardStep(script = "guard", args: string[] = []): Outcome {
+  const r = sh("pnpm", ["-s", script, ...args]);
+  const cmd = `pnpm ${[script, ...args].join(" ")}`;
+  if (r.code === 0) return { status: "pass", evidence: `${cmd} → 0` };
   const ids = [...new Set([...r.out.matchAll(/BLOCKED (BLK-\d+)/g)].map((m) => m[1] ?? ""))];
   return {
     status: "fail",
-    evidence: `pnpm guard → ${r.code}${ids.length ? ` (${ids.join(",")})` : ""}\n${tail(r.out)}`,
+    evidence: `${cmd} → ${r.code}${ids.length ? ` (${ids.join(",")})` : ""}\n${tail(r.out)}`,
     blockedBy: r.code === 3 ? (ids[0] ?? null) : null,
   };
 }
@@ -220,7 +221,7 @@ export function runStep(id: string, o: RunOpts): Outcome {
     case "guard":
       return guardStep();
     case "qa-trace":
-      return pnpm("qa:trace", ["--audit"]);
+      return guardStep("qa:trace", ["--audit"]);
     case "data-validate":
       return pnpm("data:validate");
     case "survey-items-count":
@@ -307,7 +308,8 @@ const COMMANDS: Record<string, string[]> = {
   "fewshot-count": ["data:validate", "--fewshot"],
   "perf-lighthouse": ["perf:lighthouse"],
   "perf-server": ["test:perf"],
-  "cost-guards": ["test:int", "-g", "cost"],
+  // 카탈로그 "-g cost"(Playwright 표기)를 vitest 이름 필터 -t로 읽는다(test:int = vitest, ASM-215)
+  "cost-guards": ["test:int", "-t", "cost"],
   "font-budget": ["fonts:budget"],
   "a11y-auto": ["test:a11y"],
   "a11y-golden": ["eval:golden", "--mode", "mock", "--a11y"],

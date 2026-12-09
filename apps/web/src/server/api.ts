@@ -86,7 +86,7 @@ export interface Deps {
   storageSecret?: string;
   /** 6.10.1 M7 추가 행 적용 여부(ASM-167). 운영 조립 = rateLimitsFor(APP_ENV). */
   rateLimits?: boolean;
-  /** MailPort(6.13.1). 없으면 local 드라이버(dev_mail_outbox). */
+  /** MailPort(6.13.1). 없으면 local 드라이버(개발용 메일함 테이블). */
   mail?: MailPort;
   /** 운영 알림(6.12.4·AC-00-21, ASM-170 ④). 없으면 ALERT_WEBHOOK_URL로 보내거나 생략. */
   notify?: (e: {
