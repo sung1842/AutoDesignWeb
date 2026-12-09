@@ -73,13 +73,14 @@ function message(i: BrandIssue): string {
 }
 
 /** 서버 거부 코드 → 1.12 문구(원문 코드는 보이지 않는다). */
-type ServerErr = { code: string; reason?: string | undefined };
+type ServerErr = { code: string; reason?: string | undefined; retryAfterS?: number | undefined };
 function serverText(e: ServerErr): string {
   if (e.code === "BLOCKED_BRAND") {
     const k = `brief.blocked.${e.reason ?? ""}`;
     return k in KO ? KO[k as CopyKey] : KO["brief.blocked"];
   }
-  if (e.code === "RATE_LIMITED") return t("error.RATE_LIMITED", { retryAfterS: 60 });
+  if (e.code === "RATE_LIMITED")
+    return t("error.RATE_LIMITED", { retryAfterS: e.retryAfterS ?? 60 });
   const k = `error.${e.code}`;
   return k in KO ? KO[k as CopyKey] : KO["error.INTERNAL"];
 }
@@ -253,8 +254,12 @@ export function Brief(p: {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      const j = (await r.json()) as { briefDraftId?: string; error?: { code: string } };
-      if (!r.ok || !j.briefDraftId) return setServer({ code: j.error?.code ?? "INTERNAL" });
+      const j = (await r.json().catch(() => ({}))) as {
+        briefDraftId?: string;
+        error?: { code: string; retryAfterS?: number };
+      };
+      if (!r.ok || !j.briefDraftId)
+        return setServer({ code: j.error?.code ?? "INTERNAL", retryAfterS: j.error?.retryAfterS });
       const back = `/brief?result=${encodeURIComponent(p.resultId)}&draft=${j.briefDraftId}&autosubmit=1`;
       router.push(`/login?next=${encodeURIComponent(back)}`);
       return;
@@ -268,10 +273,14 @@ export function Brief(p: {
         ...(attested ? { brandAttested: true } : {}),
       }),
     });
-    const pj = (await pr.json()) as {
+    const pj = (await pr.json().catch(() => ({}))) as {
       projectId?: string;
       maskedFields?: Record<string, number>;
-      error?: { code: string; details?: { issues?: BrandIssue[]; reason?: string } };
+      error?: {
+        code: string;
+        retryAfterS?: number;
+        details?: { issues?: BrandIssue[]; reason?: string };
+      };
     };
     if (pr.status === 403 && pj.error?.code === "CONSENT_REQUIRED") {
       router.push(
@@ -283,7 +292,8 @@ export function Brief(p: {
     if (pj.error?.code === "BLOCKED_BRAND")
       return setServer({ code: "BLOCKED_BRAND", reason: pj.error.details?.reason });
     if (pj.error?.details?.issues) return setIssues(pj.error.details.issues);
-    if (!pr.ok || !pj.projectId) return setServer({ code: pj.error?.code ?? "INTERNAL" });
+    if (!pr.ok || !pj.projectId)
+      return setServer({ code: pj.error?.code ?? "INTERNAL", retryAfterS: pj.error?.retryAfterS });
     setMasked(maskedText(pj.maskedFields ?? {}));
     const gr = await fetch(`/api/projects/${pj.projectId}/generations`, {
       method: "POST",
@@ -293,9 +303,9 @@ export function Brief(p: {
       },
       body: JSON.stringify({ kind: "initial" }),
     });
-    const gj = (await gr.json()) as {
+    const gj = (await gr.json().catch(() => ({}))) as {
       jobId?: string;
-      error?: { code: string; details?: { jobId?: string } };
+      error?: { code: string; retryAfterS?: number; details?: { jobId?: string } };
     };
     if (gr.status === 202 && gj.jobId) {
       try {
@@ -306,7 +316,7 @@ export function Brief(p: {
       router.push(`/g/${gj.jobId}`);
     } else if (gj.error?.code === "JOB_IN_PROGRESS" && gj.error.details?.jobId)
       router.push(`/g/${gj.error.details.jobId}`);
-    else setServer({ code: gj.error?.code ?? "INTERNAL" });
+    else setServer({ code: gj.error?.code ?? "INTERNAL", retryAfterS: gj.error?.retryAfterS });
   };
   // 로그인·동의 후 복귀: 복원 + 검증 통과 시 자동 제출 1회(AC-01-02, 추가 클릭 0)
   useEffect(() => {

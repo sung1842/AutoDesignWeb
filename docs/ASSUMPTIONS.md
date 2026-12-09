@@ -1477,3 +1477,10 @@
 - 선택: ① 용도별 가상 브랜드 예시 3종을 apps/web/src/lib/brief-states.ts SAMPLE_BRIEFS에 temp로 둔다(실존 상호와 겹치지 않는 일반 명사 조합, 04장 예시 데이터 확정 시 교체) ② 채운 직후 폼과 제출 폼이 같으면 useSampleContent=true ③ 서버 거부는 error.<CODE> 문구, BLOCKED_BRAND는 reason별 문구 + [문의하기](/support), 알 수 없는 코드는 error.INTERNAL ④ maskedFields 키는 한국어 이름 + "N건"
 - 영향 범위: apps/web/src/app/brief, apps/web/src/lib/brief-states.ts, copy/ko.ts
 - 되돌리기 비용: 낮음
+
+## ASM-210 · M8 · gap · 2026-12-09T16:25Z
+- 질문: S02의 오프라인 배너·응답 보관 재전송(1.4.9), 빠른 응답 토스트(1.4.1 ⑤), 자극물 로드 실패 안내(CLIENT_STIMULUS_LOAD_FAILED)가 구현되지 않았다. 상태 화면 자극물은 무엇으로 그리나.
+- 근거 탐색: 01장 1.4.1·1.4.9·1.12 클라이언트 전용 코드 표, 1.12.1 S02 상태
+- 선택: ① fetch 예외 → 배너(role=status) + 마지막 응답 보관, online 이벤트에서 같은 seq로 재전송 ② latency < 1000 연속 3회면 "천천히 보셔도 돼요" 세션(화면)당 1회 ③ 대체 텍스트 아래 로드 실패 안내 ④ 상태 화면 자극물은 고정 SVG data URI(설문 WebP 유무와 무관하게 시각 회귀 결정적) ⑤ session_expired·taxonomy_changed는 API 신호가 정해지기 전까지 상태 트리거 화면만(문구는 1.12·1.4.9)
+- 영향 범위: apps/web/src/app/d/[id], lib/survey-states.ts, copy/ko.ts
+- 되돌리기 비용: 낮음

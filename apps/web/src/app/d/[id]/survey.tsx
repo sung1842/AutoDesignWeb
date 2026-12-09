@@ -4,6 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KO, t } from "../../../copy/ko";
+import type { S02State } from "../../../lib/survey-states";
 
 interface Question {
   seq: number;
@@ -64,7 +65,59 @@ function decideLayout(kind: Question["kind"], vw: number): { layout: Layout; wid
   return w2t >= SIZE.wMin ? { layout: "grid2x2", width: w2t } : { layout: "list1", width: w1 };
 }
 
-export function Survey({ id }: { id: string }) {
+/** 상태 화면 자극물(고정 SVG, 시각 회귀 결정성. ASM-208). */
+function fxAsset(n: number, w: number, h: number): Asset {
+  const bg = ["#d9d4cc", "#c9d3d9", "#dcd0d6", "#d1d9cc"][n % 4] ?? "#d9d4cc";
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<rect width="${w}" height="${h}" fill="${bg}"/>` +
+    `<rect x="${w * 0.08}" y="${h * 0.12}" width="${w * 0.5}" height="${h * 0.08}" fill="#2b2b2b"/>` +
+    `<rect x="${w * 0.08}" y="${h * 0.26}" width="${w * 0.36}" height="${h * 0.04}" fill="#6b6b6b"/>` +
+    `<rect x="${w * 0.08}" y="${h * 0.38}" width="${w * 0.18}" height="${h * 0.07}" fill="#2b2b2b"/>` +
+    `</svg>`;
+  return { url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, w, h };
+}
+/** 01장 1.12.1 S02 상태 → 고정 문항·자극물(ASM-208). */
+function fixture(st: S02State, id: string): { view: View; items: Map<string, Item> } {
+  const ab = st === "back_one" || st === "fast_toast";
+  const ids = ab ? ["fx-a", "fx-b"] : ["fx-1", "fx-2", "fx-3", "fx-4"];
+  const items = new Map<string, Item>(
+    ids.map((x, i) => [
+      x,
+      {
+        id: x,
+        altText: `선택지 {n}: 넓은 여백과 큰 제목의 차분한 화면`,
+        assets:
+          st === "stimulus_failed" && i === 1
+            ? null
+            : { desktop: fxAsset(i, 1280, 800), mobile: fxAsset(i, 780, 1560) },
+      },
+    ]),
+  );
+  const answered =
+    st === "taxonomy_changed" ? 0 : st === "back_one" ? 9 : st === "fast_toast" ? 11 : 3;
+  return {
+    view: {
+      id,
+      status: "in_progress",
+      stage: ab ? 2 : 1,
+      answered,
+      question: {
+        seq: answered + 1,
+        itemKey: ab ? "fx-ab" : "fx-pick4",
+        kind: ab ? "ab" : "pick4",
+        items: ids,
+        allowNone: !ab,
+        allowCantTell: ab,
+      },
+      canUndo: st !== "back_one",
+      state: {},
+    },
+    items,
+  };
+}
+
+export function Survey({ id, forced }: { id: string; forced?: S02State | undefined }) {
   const router = useRouter();
   const [view, setView] = useState<View | null>(null);
   const [items, setItems] = useState<Map<string, Item>>(new Map());
@@ -76,7 +129,12 @@ export function Survey({ id }: { id: string }) {
   const [transition, setTransition] = useState<"none" | "stage" | "early">("none");
   const [canContinue, setCanContinue] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [backed, setBacked] = useState(false);
+  const [backed, setBacked] = useState(forced === "back_one");
+  const [offline, setOffline] = useState(forced === "offline");
+  /** 오프라인 중 보관한 마지막 응답(복귀 시 같은 seq로 재전송, 1.4.9). */
+  const pendingAnswer = useRef<(() => void) | null>(null);
+  /** 1.4.1 ⑤ latency < 1000이 3문항 연속이면 "천천히 보셔도 돼요" 세션당 1회. */
+  const fast = useRef({ n: 0, shown: false });
   const shownAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [vw, setVw] = useState(1280);
@@ -97,6 +155,20 @@ export function Survey({ id }: { id: string }) {
     setVw(window.innerWidth);
     setVh(window.innerHeight);
     setCoarse(window.matchMedia("(pointer: coarse)").matches);
+    if (forced) {
+      // 상태 트리거 화면: 고정 픽스처(네트워크 0)
+      if (forced === "loading" || forced === "session_expired") return;
+      const fx = fixture(forced, id);
+      setItems(fx.items);
+      setView(fx.view);
+      if (forced === "transition") {
+        setTransition("stage");
+        setCanContinue(true);
+      }
+      if (forced === "early_stop") setTransition("early");
+      if (forced === "fast_toast") setToast(KO["quiz.slow"]);
+      return;
+    }
     void (async () => {
       const [cr, ir] = await Promise.all([
         fetch("/api/surveys/current"),
@@ -112,7 +184,25 @@ export function Survey({ id }: { id: string }) {
       }
       router.replace(`/d/${id}/result`);
     })();
-  }, [id, router]);
+  }, [id, router, forced]);
+  // 오프라인 배너(CLIENT_OFFLINE): 연결이 돌아오면 보관한 응답을 재전송하고 해제
+  useEffect(() => {
+    if (forced) return;
+    const off = () => setOffline(true);
+    const on = () => {
+      setOffline(false);
+      const p = pendingAnswer.current;
+      pendingAnswer.current = null;
+      p?.();
+    };
+    if (!navigator.onLine) off();
+    window.addEventListener("offline", off);
+    window.addEventListener("online", on);
+    return () => {
+      window.removeEventListener("offline", off);
+      window.removeEventListener("online", on);
+    };
+  }, [forced]);
 
   // R1 동시 공개: 모든 이미지 decode 뒤 한 번에(5초 넘으면 대체 텍스트로)
   useEffect(() => {
@@ -172,11 +262,26 @@ export function Survey({ id }: { id: string }) {
           revised: backed,
         },
       };
-      const r = await fetch(`/api/surveys/${view.id}/responses`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      if (forced) return;
+      let r: Response;
+      try {
+        r = await fetch(`/api/surveys/${view.id}/responses`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      } catch {
+        // 연결 끊김: 응답을 보관하고 배너와 함께 대기(서버 멱등이라 같은 seq 재전송 안전)
+        setOffline(true);
+        pendingAnswer.current = () => void submit(answer, chosenItemId);
+        return;
+      }
+      if (body.latencyMs < 1000) fast.current.n += 1;
+      else fast.current.n = 0;
+      if (fast.current.n >= 3 && !fast.current.shown) {
+        fast.current.shown = true;
+        setToast(KO["quiz.slow"]);
+      }
       if (r.status === 409) {
         const c = await fetch("/api/surveys/current");
         if (c.ok) setView((await c.json()) as View);
@@ -201,7 +306,7 @@ export function Survey({ id }: { id: string }) {
       }
       setView(nv);
     },
-    [view, q, lay, vw, device, seen, failed, backed, router],
+    [view, q, lay, vw, device, seen, failed, backed, router, forced],
   );
 
   const choose = useCallback(
@@ -214,6 +319,7 @@ export function Survey({ id }: { id: string }) {
   );
 
   async function undo() {
+    if (forced) return;
     if (!view || !q || !view.canUndo) {
       setToast(KO["quiz.back.once"]);
       return;
@@ -263,16 +369,46 @@ export function Survey({ id }: { id: string }) {
     return () => window.removeEventListener("keydown", on);
   }, [q, ready, transition, lay, seen, choose]);
 
-  if (!view) return <main className="svc-stage" aria-busy="true" />;
+  if (forced === "session_expired")
+    return (
+      <main className="svc-wrap" data-screen="S02" data-state={forced}>
+        <h1>{KO["quiz.sessionExpired"]}</h1>
+        <p>
+          <a href="/" className="svc-btn svc-btn--primary">
+            {KO["quiz.sessionExpired.cta"]}
+          </a>
+        </p>
+      </main>
+    );
+  if (!view)
+    return (
+      <main className="svc-stage" aria-busy="true" data-screen="S02" data-state={forced}>
+        {forced === "loading" ? (
+          <>
+            <p role="status" className="svc-q-title">
+              {KO["quiz.loading"]}
+            </p>
+            <div
+              className="svc-grid"
+              style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}
+            >
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="svc-skeleton" style={{ aspectRatio: "16 / 10" }} />
+              ))}
+            </div>
+          </>
+        ) : null}
+      </main>
+    );
   if (transition === "early")
     return (
-      <main className="svc-stage">
+      <main className="svc-stage" data-screen="S02" data-state={forced}>
         <p className="svc-q-title">{KO["quiz.earlyEnd"]}</p>
       </main>
     );
   if (transition === "stage")
     return (
-      <main className="svc-stage">
+      <main className="svc-stage" data-screen="S02" data-state={forced}>
         <h1 className="svc-q-title">{KO["quiz.transition.title"]}</h1>
         <div className="svc-center">
           <button
@@ -325,7 +461,11 @@ export function Survey({ id }: { id: string }) {
             height={a.h}
           />
         ) : ready ? (
-          <span className="svc-card__alt">{items.get(iid)?.altText?.replace("{n}", label(i))}</span>
+          <span className="svc-card__alt">
+            {items.get(iid)?.altText?.replace("{n}", label(i))}
+            <br />
+            <small>{KO["quiz.stimulusFailed"]}</small>
+          </span>
         ) : null}
       </Tag>
     );
@@ -346,7 +486,17 @@ export function Survey({ id }: { id: string }) {
   );
 
   return (
-    <main>
+    <main data-screen="S02" data-state={forced}>
+      {offline ? (
+        <p role="status" className="svc-banner" data-testid="offline-banner">
+          {KO["quiz.offline"]}
+        </p>
+      ) : null}
+      {forced === "taxonomy_changed" ? (
+        <p role="status" className="svc-banner">
+          {KO["quiz.taxonomyChanged"]}
+        </p>
+      ) : null}
       <header className="svc-header">
         <button className="svc-btn svc-btn--text" onClick={() => router.push("/")}>
           {KO["quiz.exit"]}

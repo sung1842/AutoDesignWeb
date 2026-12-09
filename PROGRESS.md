@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T15:07Z, since: 2026-12-09T16:05Z}
+- lock: {owner: 2026-12-09T15:07Z, since: 2026-12-09T16:26Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -188,7 +188,7 @@
   - [x] 08b docs/runbook.md·docs/runbooks/privacy-incident.md(M8 산출물 선작성)
   - [ ] 08 verify:m7 → m7-done
 - M8 계획(9.4.10, AC: 00-05·08·24, 01-03·44~48, 02-32, 03-40, 04-27~29·40~42, 05-19~21·26~32, 06-37, 07-10~12·14·19·21, 08-44·45·49~54, 09-06·10·12·16·19b. M5~M7 사람 대기 중 9.5.3 독립 작업):
-  - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [~] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12): [x] b1 정적(ui-static 4/4: 01-45 문구 키·옛 코드 0, 01-47 토큰·대비, ASM-201) [x] b2 route 순회(01-03: routes 20/20, S15 not-found·error 화면, 정적 대조는 BLK-036 /d/[id]/result, ASM-202) [~] b3 ?__state 상태 순회(01-44, states.spec 96 상태 × 3뷰포트, ASM-208): 화면별 [x] S01(4) [ ] S02(10) [x] S03(16) [x] S04(5) [x] S05(1) [x] S06(15) [x] S07(6) [x] S08(4) [x] S09(11) [x] S10(7) [x] S11(5) [x] S12(8) [x] S13(4) [~] 기준 이미지(07-12: 12화면 258장 커밋, S02 남음) [ ] 오류 목 주입 E2E(01-45) [x] b4 SVC-L·AI 티 린터 3뷰포트(01-46, svc-lint 3/3)·lint:service-ui CI(04-29), 위반 3종 수정(ASM-203) [x] b5 키보드 완주·카드 이름·모달 초점 복귀(01-48, a11y 3/4, axe = BLK-008 재현 줄, ASM-204) [~] b6 [x] 9조합 설정·야간 CI·미지원 배너(07-11, browsers 3/3)·E2E-01~04 녹색, E2E-02 ⑵·06 = BLK-008(ASM-207) [ ] 시각 회귀(07-12, ?__state 뒤) [x] b7 [x] 닮은 사이트·공유 카드·OG(08-45, 3/3, ASM-205) [x] 전 여정(00-08, journey 5/5, ASM-206) [x] c 보안 세트(08-44·50~53, security.test 28/28, ASM-198. 08-45 E2E·08-49는 b·e로) [x] d 트렌드 리포트·격리·Phase 2(02-32, 05-27~31, trend.test 8/8, ASM-199. 05-19~21·26·32는 사람 라벨·Phase 2 게이트 → e) [x] e 출시 게이트 연결(gates.test 2/2: 00-05·08-49) + 사람 판정 13개 manual-checklist(00-24, 03-40, 04-27·28·40~42, 05-19~21·26·32, 08-54). 00-08 E2E·04-29 lint:service-ui는 b로 [x] f 동시 생성 10건(06-37, concurrency.test 5/6: ⑥ = BLK-040 대기 수치 충돌 + BLK-008, ASM-200) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
+  - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [~] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12): [x] b1 정적(ui-static 4/4: 01-45 문구 키·옛 코드 0, 01-47 토큰·대비, ASM-201) [x] b2 route 순회(01-03: routes 20/20, S15 not-found·error 화면, 정적 대조는 BLK-036 /d/[id]/result, ASM-202) [~] b3 ?__state 상태 순회(96 상태 완료, 오류 목 주입 남음)(01-44, states.spec 96 상태 × 3뷰포트, ASM-208): 화면별 [x] S01(4) [x] S02(10) [x] S03(16) [x] S04(5) [x] S05(1) [x] S06(15) [x] S07(6) [x] S08(4) [x] S09(11) [x] S10(7) [x] S11(5) [x] S12(8) [x] S13(4) [x] 기준 이미지(07-12: 13화면 288장) [ ] 오류 목 주입 E2E(01-45) [x] b4 SVC-L·AI 티 린터 3뷰포트(01-46, svc-lint 3/3)·lint:service-ui CI(04-29), 위반 3종 수정(ASM-203) [x] b5 키보드 완주·카드 이름·모달 초점 복귀(01-48, a11y 3/4, axe = BLK-008 재현 줄, ASM-204) [~] b6 [x] 9조합 설정·야간 CI·미지원 배너(07-11, browsers 3/3)·E2E-01~04 녹색, E2E-02 ⑵·06 = BLK-008(ASM-207) [ ] 시각 회귀(07-12, ?__state 뒤) [x] b7 [x] 닮은 사이트·공유 카드·OG(08-45, 3/3, ASM-205) [x] 전 여정(00-08, journey 5/5, ASM-206) [x] c 보안 세트(08-44·50~53, security.test 28/28, ASM-198. 08-45 E2E·08-49는 b·e로) [x] d 트렌드 리포트·격리·Phase 2(02-32, 05-27~31, trend.test 8/8, ASM-199. 05-19~21·26·32는 사람 라벨·Phase 2 게이트 → e) [x] e 출시 게이트 연결(gates.test 2/2: 00-05·08-49) + 사람 판정 13개 manual-checklist(00-24, 03-40, 04-27·28·40~42, 05-19~21·26·32, 08-54). 00-08 E2E·04-29 lint:service-ui는 b로 [x] f 동시 생성 10건(06-37, concurrency.test 5/6: ⑥ = BLK-040 대기 수치 충돌 + BLK-008, ASM-200) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
   - [~] 02 release:check 전체(7.11.2 카탈로그 57단계·보류 허용표·종료 코드 0/1/2/3): [x] a 판정·주입·리포트·보류 조건·BLK 연결·release:streak(release-check.test 12/14, 남은 2 = 기존 테스트 이름 149건·TC 85건) [~] b 실행 명령 연결: [x] test:e2e·a11y·security·int·perf·sim:diagnosis·compliance:check, extractor-roundtrip T-06 판정, BLK "- 단계:" 자동 연결 [!] coverage·perf-lighthouse = BLK-041(허용 목록) [ ] legal:check·fonts:budget(temp 묶음이라 지금은 보류로 끝남) [ ] 실제 전체 실행 1회
   - [ ] 08 verify:m8 3회 → m8-done
 - M7 이월: 없음(결과 카드 이미지·OG 8장은 M7-05d, ASM-188)
@@ -199,6 +199,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-10 01:26 | M8-01b3 S02 상태 10종·오프라인 배너/재전송·빠른 응답 토스트·로드 실패 안내(ASM-210). 96 상태 전부 완료
 - 2026-12-10 01:05 | M8-01b3 S06 상태 15종·예시로 채우기·서버 거부 문구화(원문 코드·PII 키 노출 제거, ASM-209), 기준 이미지 45장
 - 2026-12-10 00:42 | M8-01b3 S09·S10·S11 상태 23종(T1·saas 표준 트리 고정 픽스처, DB 없음), 기준 이미지 69장
 - 2026-12-09 22:08 | M8-01b3 S03 상태 16종(지난 결과 비교·시즌 보정 안내 포함), 8화면 상태 E2E 녹색·기준 이미지 144장
@@ -213,4 +214,3 @@
 - 2026-12-09 20:52 | M8-01b2 S15 공통 오류 화면(not-found·error)·route 순회 E2E 20/20, 정적 대조 = BLK-036 재현 줄
 - 2026-12-09 20:28 | M8-01b1 --svc-focus·dur-base 토큰, 잡 오류 코드 문구 8개(ko.ts). ui-static 4/4
 - 2026-12-09 20:26 | M8-01f 동시 10건 실측(잡 130s·최대 대기 528s) → BLK-040(대기 기준 수치 충돌)
-- 2026-12-09 20:12 | M8-01e gates.test(AC-00-05·08-49) 2/2, 사람 판정 AC 13개 수동 체크리스트 등재
