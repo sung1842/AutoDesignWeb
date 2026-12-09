@@ -1879,6 +1879,12 @@
       "lockedBy": "agent",
       "lockedAt": "2026-12-09T05:19:06Z",
       "commit": "5d481ff"
+    },
+    "config/feature-flags.json": {
+      "sha256": "76ca29d6edc79ae13c924c33f9d485f269a97e84e136abdb6e865eea48f34dd1",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-09T05:27:45Z",
+      "commit": "e2b6faf"
     }
   }
 }
