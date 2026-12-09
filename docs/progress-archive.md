@@ -444,3 +444,4 @@
 - 2026-12-09 18:31 | AC-08-31 오탐 수정: gen_layout 입력 실수 소수 3자리(promptSummary, ASM-195). m7 비BLK 점검
 - 2026-12-09 18:49 | eval:golden 2-lane 동시 실행(ASM-196): smoke 224→146s, AC-07-03 녹색
 - 2026-12-09 18:56 | M8 계획·M8-01a release:check 메타 수용 테스트 WIP(ASM-197). AC-09-10 녹색
+- 2026-12-09 19:12 | M8-02a release:check 판정·주입·보류 조건·BLK 연결·release:streak. release-check 12/14

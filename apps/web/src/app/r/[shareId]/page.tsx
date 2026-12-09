@@ -11,7 +11,11 @@ import { ApiError, makeCtx } from "../../../server/http";
 import { appDeps } from "../../../server/next";
 import { getShare, shareOgType } from "../../../server/share";
 import type { PublicResultView } from "../../../server/survey";
-import { Result } from "../../d/[id]/result/result";
+import { Result, type ResultView } from "../../d/[id]/result/result";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { findRepoRoot } from "@tastefit/config";
+import { forcedState } from "../../../lib/dev-state";
 
 export const dynamic = "force-dynamic";
 /** noindex + 01장 1.5.2.3 OG(유형별 사전 생성 이미지, 개인 축 값 없음, ASM-188). */
@@ -37,13 +41,151 @@ export async function generateMetadata({
 
 const pct = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 100);
 
-export default async function Page({ params }: { params: Promise<{ shareId: string }> }) {
+const S03_STATES = [
+  "loading",
+  "no_similar_sites",
+  "not_found",
+  "share_hidden",
+  "share_disabled",
+  "owner",
+  "public",
+  "notice_low_signal",
+  "notice_conflict",
+  "notice_low_consistency",
+  "notice_boundary",
+  "confidence_low",
+  "override",
+  "compare_prev",
+  "season_adjusted",
+  "retest_hint",
+] as const;
+type S03State = (typeof S03_STATES)[number];
+
+/** 01장 1.12.1 S03 상태 화면 고정 결과(02장 유형 텍스트 원천 data/taxonomy/types.json, ASM-208). */
+function fixtureResult(state: S03State): ResultView {
+  const types = (
+    JSON.parse(readFileSync(join(findRepoRoot(), "data/taxonomy/types.json"), "utf8")) as {
+      items: { id: string; nameKo: string; descriptionKo: string; keywordsKo: string[] }[];
+    }
+  ).items;
+  const [a, b, c] = [types[0], types[1], types[2]].map((x) => ({
+    id: x?.id ?? "T1",
+    nameKo: x?.nameKo ?? "",
+    descriptionKo: x?.descriptionKo ?? "",
+    keywordsKo: x?.keywordsKo ?? [],
+  })) as [ResultView["type"], ResultView["type"], ResultView["type"]];
+  const notice = state.startsWith("notice_")
+    ? (state.slice(7) as NonNullable<ResultView["notice"]>)
+    : null;
+  return {
+    resultId: "00000000-0000-4000-8000-000000000031",
+    type: a,
+    typeSecond: { id: b.id, nameKo: b.nameKo },
+    adjacentTypes: [b, c],
+    confidence: state === "confidence_low" ? "low" : "high",
+    axes: [
+      { key: "expression", mu: 0.32, sigmaDisplay: 0.06, state: "confirmed" },
+      { key: "temperature", mu: 0.64, sigmaDisplay: 0.08, state: "confirmed" },
+      { key: "shape", mu: 0.48, sigmaDisplay: 0.15, state: "open" },
+      { key: "density", mu: 0.28, sigmaDisplay: 0.05, state: "confirmed" },
+      { key: "depth", mu: 0.5, sigmaDisplay: 0.2, state: "insensitive" },
+    ],
+    notice,
+    anchorOverrideTypeId: state === "override" ? b.id : null,
+    rating: null,
+    guide: {
+      pairingName: "Pretendard · Hahmlet",
+      paletteHex: ["#F7F6F3", "#1A1A18", "#B83A16", "#5E5C57"],
+      radiusFamily: "soft",
+    },
+    similarSites:
+      state === "no_similar_sites"
+        ? []
+        : [1, 2, 3].map((n) => ({
+            title: `예시 사이트 ${n}`,
+            blurb: "",
+            url: `https://example.com/${n}`,
+            domain: `example${n}.com`,
+            matchAxes: ["density"],
+          })),
+  };
+}
+
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ shareId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { shareId } = await params;
+  const state = forcedState(await searchParams, S03_STATES);
+  if (state === "loading")
+    return (
+      <main className="svc-wrap" data-screen="S03" data-state={state} aria-busy="true">
+        <p role="status">{KO["result.loading"]}</p>
+        <div className="svc-skeleton" style={{ height: 56, maxWidth: 360 }} />
+        <div className="svc-skeleton" style={{ height: 200, marginTop: 24 }} />
+      </main>
+    );
+  if (state === "not_found" || state === "share_hidden" || state === "share_disabled")
+    return (
+      <main className="svc-wrap" data-screen="S03" data-state={state}>
+        <h1>
+          {state === "share_hidden"
+            ? KO["error.SHARE_HIDDEN"]
+            : state === "share_disabled"
+              ? KO["error.SHARE_DISABLED"]
+              : KO["error.NOT_FOUND"]}
+        </h1>
+        <p>
+          <a className="svc-btn svc-btn--primary" href="/">
+            {KO["s15.home"]}
+          </a>
+        </p>
+      </main>
+    );
+  if (state && state !== "public") {
+    const prev =
+      state === "compare_prev"
+        ? {
+            typeNameKo: fixtureResult("owner").adjacentTypes[0].nameKo,
+            axes: [
+              { key: "expression", mu: 0.4 },
+              { key: "temperature", mu: 0.6 },
+              { key: "shape", mu: 0.5 },
+              { key: "density", mu: 0.35 },
+              { key: "depth", mu: 0.5 },
+            ],
+          }
+        : undefined;
+    return (
+      <Result
+        id="00000000-0000-4000-8000-000000000031"
+        fixture={{
+          state,
+          view: fixtureResult(state),
+          ...(prev ? { prev } : {}),
+          ...(state === "season_adjusted" ? { seasonAdjusted: true } : {}),
+        }}
+      />
+    );
+  }
   const jar = await cookies();
   const c = makeCtx(new Request("http://local/", { headers: { cookie: jar.toString() } }));
   let v: { targetType: string; isOwner: boolean; surveyId?: string; result?: PublicResultView };
   try {
-    v = (await getShare(c, appDeps(), shareId)) as typeof v;
+    v =
+      state === "public"
+        ? {
+            targetType: "result",
+            isOwner: false,
+            result: {
+              ...fixtureResult("owner"),
+              taxonomyVersion: "2026-S0",
+            } as unknown as PublicResultView,
+          }
+        : ((await getShare(c, appDeps(), shareId)) as typeof v);
   } catch (e) {
     if (e instanceof ApiError && e.code === "SHARE_HIDDEN")
       return (
@@ -58,7 +200,12 @@ export default async function Page({ params }: { params: Promise<{ shareId: stri
   const r = v.result;
   if (!r) notFound();
   return (
-    <main className="svc-wrap" data-testid="result-public">
+    <main
+      className="svc-wrap"
+      data-testid="result-public"
+      data-screen="S03"
+      data-state={state ?? "public"}
+    >
       <p className="svc-muted">{KO["result.label"]}</p>
       <h1 data-testid="type-name">{r.type.nameKo}</h1>
       <p data-testid="type-description">{r.type.descriptionKo}</p>

@@ -12,7 +12,7 @@ interface TypeBrief {
   descriptionKo: string;
   keywordsKo?: string[];
 }
-interface ResultView {
+export interface ResultView {
   resultId: string;
   type: TypeBrief;
   typeSecond: { id: string; nameKo: string } | null;
@@ -46,12 +46,26 @@ const NOTICE: Record<NonNullable<ResultView["notice"]>, CopyKey> = {
 };
 const pct = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 100);
 
-export function Result({ id }: { id: string }) {
+/** 01장 1.5.2 ⑧ 지난 결과(같은 소유자 직전 결과): 유형 이름과 축 값. */
+export interface PrevResult {
+  typeNameKo: string;
+  axes: { key: string; mu: number }[];
+}
+
+export function Result({
+  id,
+  fixture,
+}: {
+  id: string;
+  /** 01장 1.12.1 상태 트리거 화면(ASM-208): 고정 결과 뷰, API 호출 없음. */
+  fixture?: { state: string; view: ResultView; prev?: PrevResult; seasonAdjusted?: boolean };
+}) {
   const router = useRouter();
-  const [r, setR] = useState<ResultView | null>(null);
+  const [r, setR] = useState<ResultView | null>(fixture?.view ?? null);
   const [err, setErr] = useState(false);
   const [suggest, setSuggest] = useState<TypeBrief[]>([]);
   useEffect(() => {
+    if (fixture) return;
     void fetch(`/api/surveys/${id}/result`).then(async (x) => {
       if (x.ok) {
         const v = (await x.json()) as ResultView;
@@ -65,7 +79,7 @@ export function Result({ id }: { id: string }) {
         });
       } else setErr(true);
     });
-  }, [id]);
+  }, [id, fixture]);
   if (err) return <main className="svc-wrap">결과를 찾을 수 없어요</main>;
   if (!r) return <main className="svc-wrap" aria-busy="true" />;
   const shown = r.anchorOverrideTypeId
@@ -99,8 +113,14 @@ export function Result({ id }: { id: string }) {
     });
     if (x.ok) router.push("/");
   }
+  const prev = fixture?.prev;
   return (
-    <main className="svc-wrap">
+    <main className="svc-wrap" data-screen="S03" data-state={fixture?.state ?? "owner"}>
+      {fixture?.seasonAdjusted ? (
+        <p role="note" className="svc-banner" data-testid="season-adjusted">
+          {KO["result.seasonAdjusted"]}
+        </p>
+      ) : null}
       <p className="svc-muted">{KO["result.label"]}</p>
       <h1 className="svc-display" style={{ fontSize: 40, margin: "4px 0" }}>
         {shown.nameKo}
@@ -223,6 +243,27 @@ export function Result({ id }: { id: string }) {
         <p className="svc-notice-small">{KO["result.sites.notice"]}</p>
       </section>
 
+      {prev ? (
+        <section className="svc-section" data-testid="compare-prev" aria-labelledby="cmp-h">
+          <h2 id="cmp-h">{KO["result.compare.title"]}</h2>
+          <p>
+            {prev.typeNameKo === shown.nameKo
+              ? t("result.compare.same", { type: shown.nameKo })
+              : t("result.compare.changed", { prev: prev.typeNameKo, type: shown.nameKo })}
+          </p>
+          <ul>
+            {r.axes.map((a) => {
+              const p0 = prev.axes.find((x) => x.key === a.key);
+              const d = p0 ? pct(a.mu) - pct(p0.mu) : 0;
+              return (
+                <li key={a.key}>
+                  {AXIS_POLES[a.key]?.[0] ?? a.key} {d > 0 ? `+${d}` : String(d)}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
       <section className="svc-section">
         <h2>{KO["result.rating.q"]}</h2>
         <div role="radiogroup" aria-label={KO["result.rating.q"]}>
