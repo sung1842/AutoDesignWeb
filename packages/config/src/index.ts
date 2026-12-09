@@ -33,3 +33,11 @@ export {
   type LogService,
   type Logger,
 } from "./log.js";
+export {
+  beforeSend,
+  createErrorReporter,
+  type ErrorContext,
+  type ErrorEvent,
+  type ErrorReporter,
+  type ErrorTransport,
+} from "./errors.js";

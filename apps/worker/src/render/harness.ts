@@ -175,6 +175,10 @@ async function openPage(
     const url = new URL(route.request().url());
     if (url.origin !== HARNESS_ORIGIN) {
       s.external.push(url.href);
+      // 문서 이동(meta refresh 등)은 204로 받아 현재 문서에 머문다(요청은 내보내지 않음, 08장 AC-08-51)
+      const req = route.request();
+      if (req.isNavigationRequest() && req.frame() === page.mainFrame())
+        return route.fulfill({ status: 204, body: "" });
       return route.abort("blockedbyclient");
     }
     if (url.pathname === "/")
