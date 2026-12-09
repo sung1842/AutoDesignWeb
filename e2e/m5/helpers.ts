@@ -41,12 +41,6 @@ type View = {
 };
 /** 익명 진단을 API로 끝까지 진행하고 resultId를 돌려준다(현재 페이지가 서비스 오리진이어야 한다). */
 export async function surveyViaApi(page: Page): Promise<string> {
-  // 첫 방문의 landing_view 응답이 anon_id 쿠키를 심기 전에 세션을 만들면 쿠키가 둘로 갈려 응답이 404가 된다(S01과 같은 순서)
-  await expect
-    .poll(async () => (await page.context().cookies()).some((c) => c.name === "anon_id"), {
-      timeout: 10_000,
-    })
-    .toBe(true);
   let v = (await api(page, "POST", "/api/surveys", { entry: "landing" })).body as unknown as View;
   while (v.question)
     v = (

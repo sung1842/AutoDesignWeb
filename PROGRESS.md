@@ -1,15 +1,15 @@
 # PROGRESS
 
 ## 현재 상태
-- status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
+- status: HALT  # BLK-042: 에이전트가 잠긴 e2e/m5/helpers.ts 수정(524058c) → guard 잠금 위반, 파일 되돌림. 사람 결정 후 IN_PROGRESS로
 - phase: P4
-- lock: {owner: 2026-12-09T18:07Z, since: 2026-12-09T19:50Z}
+- lock: 
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-10 08:07  # 이 세션 시작(03:07 KST)+5h 추정
-- 마지막 갱신: 2026-12-10 03:05 KST (M8 상태 96종·오류 목 주입 완료, release:check 1회차 exit 1)
+- 마지막 갱신: 2026-12-10 04:58 KST (HALT BLK-042, browser-chromium 분할·S02 토스트 회귀 수정)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -22,6 +22,7 @@
 - 폰트 서브셋(M2-07b2~)은 python3 fontTools(기본 설치) + brotli 필요. 컨테이너마다 `pip install --break-system-packages brotli` 1회(AD-032).
 - 새 컨테이너: fs 저장소 기본 루트 `/tmp/tastefit-storage`가 비어 있어 설문 WebP가 없다 → verify:m4 전에 `pnpm survey:build`로 재생성(없으면 e2e/m4 quiz가 모든 카드 대체 텍스트로 실패)
 - 새 컨테이너: `pnpm env:init`은 비밀값 4개만 쓴다 → .env.example의 값 있는 비밀 아닌 줄(DATABASE_URL_DIRECT 등)을 .env.local에 덧붙여야 db:seed·survey:build 동작
+- 새 컨테이너 survey:build는 grid 카드 4장(C-SV02·07·09 등)을 다른 해시로 재렌더해 data/survey/manifest.lock.json을 바꾼다 → 로컬 실행용으로만 두고 커밋하지 않는다(워크트리에서도 1회 실행)
 - verify는 작업 트리를 읽는다: 실행 중 커밋하면 결과가 오염된다 → `git worktree add /home/claude/tf-verify-mN <커밋>` 후 그 안에서 실행
 
 ## 배경
@@ -199,6 +200,8 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-10 04:58 | HALT: guard가 524058c의 잠긴 e2e/m5/helpers.ts 수정 탐지(BLK-042), 되돌리고 종료
+- 2026-12-10 04:50 | S02 빠른 응답 토스트 mobile 하단 바 가림 회귀 수정(ASM-217), quiz·survey 녹색
 - 2026-12-10 03:58 | M8-02c browser-chromium 시나리오별 분할 실행(ASM-216): AC-01-51 통과, 58 ①② = BLK-008·032
 - 2026-12-10 03:05 | M8-02c browser-chromium 진단(준비 경합 수정, 브리지 전용 테스트 처리 미결), 세션 종료
 - 2026-12-10 02:56 | M8-02b release:check 1회차 96분 exit 1(reports/release-check-1.json), 실행기·BLK 연결·주석 수정(ASM-215)
@@ -212,6 +215,3 @@
 - 2026-12-10 00:21 | M8-01b3 S06 상태 15종·예시로 채우기·서버 거부 문구화(원문 코드·PII 키 노출 제거, ASM-209), 기준 이미지 45장
 - 2026-12-10 00:17 | M8-01b3 S09·S10·S11 상태 23종(T1·saas 표준 트리 고정 픽스처, DB 없음), 기준 이미지 69장
 - 2026-12-09 22:08 | M8-01b3 S03 상태 16종(지난 결과 비교·시즌 보정 안내 포함), 8화면 상태 E2E 녹색·기준 이미지 144장
-- 2026-12-09 21:59 | M8-01b3 ?__state 트리거(dev-state)·S01·S04·S05·S07·S08·S12·S13 상태 픽스처, 원문 오류 코드 노출 3곳 수정
-- 2026-12-09 21:30 | M8-01b3 화면×상태 순회 E2E 작성(96 상태×3뷰포트, ASM-208), 화면별 구현 착수
-- 2026-12-09 21:29 | M8-02b release:check 실행 명령 7개 연결·T-06 extractor 판정·BLK 단계 자동 연결, BLK-041(coverage·lighthouse)
