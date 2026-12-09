@@ -1,13 +1,14 @@
 // pnpm og:build — 01장 1.5.2.3 OG 이미지: 유형별 사전 생성 8장(1200×630, 개인 축 값 없음) → apps/web/public/og/<typeId>.png.
 // 내용 = 워드마크·"나의 디자인 성향 유형"·유형 이름·요약·키워드 3개(02장 유형 텍스트 원천). 레퍼런스 사이트명 0건.
 // 렌더 = /opt/pw-browsers chromium(스크립트 전용, web 런타임에는 playwright 없음). 서체 = 시스템 Noto Sans CJK(ASM-188).
+import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const OUT = join(ROOT, "apps/web/public/og");
-interface TypeText {
+export interface TypeText {
   id: string;
   nameKo: string;
   summaryKo: string;
@@ -19,7 +20,8 @@ const KO = readFileSync(join(ROOT, "apps/web/src/copy/ko.ts"), "utf8");
 const copy = (k: string): string =>
   new RegExp(`"${k.replace(/\./g, "\\.")}":\\s*"([^"]+)"`).exec(KO)?.[1] ?? "";
 
-function html(t: TypeText): string {
+/** OG 이미지 HTML(유형 텍스트만 입력, 레퍼런스 사이트명이 들어올 자리 없음). 08장 AC-08-45 검사용으로 내보낸다. */
+export function html(t: TypeText): string {
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
 html,body{margin:0;width:1200px;height:630px}
 body{background:#f7f6f3;color:#1a1a18;font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:72px 80px;box-sizing:border-box}
@@ -61,10 +63,12 @@ async function main(): Promise<number> {
   return 0;
 }
 
-main().then(
-  (c) => process.exit(c),
-  (e: unknown) => {
-    process.stderr.write(`og:build 실패: ${String(e)}\n`);
-    process.exit(1);
-  },
-);
+// 직접 실행할 때만 빌드한다(테스트가 html()을 가져다 쓸 수 있게)
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  main().then(
+    (c) => process.exit(c),
+    (e: unknown) => {
+      process.stderr.write(`og:build 실패: ${String(e)}\n`);
+      process.exit(1);
+    },
+  );

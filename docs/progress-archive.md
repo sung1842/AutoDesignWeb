@@ -438,3 +438,4 @@
 - 2026-12-09 14:17 | M7-08a eval:compare·eval:blind:score·golden 0단계(ASM-192). eval-tools 4/6(남은 baseline·smoke)
 - 2026-12-09 14:20 | M7-08a eval:baseline(AC-07-26 수동 확인: 외부 0·바이트 동일·제외 1), eval/blind 2파일 자체 잠금
 - 2026-12-09 14:22 | M7-08a apps/ingest 캡처(robots·TDM·차단·간격·특징)·compliance 버킷 검사(ASM-193). ingest 11/11
+- 2026-12-09 14:27 | M7-08a pnpm ingest quota·optout, temp 시드 쿼터 필드(ASM-194), BLK-038(embedding 컬럼)
