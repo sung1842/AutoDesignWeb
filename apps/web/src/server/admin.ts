@@ -142,6 +142,30 @@ async function metricsFor(tx: Tx, from: string, to: string): Promise<Obj> {
     wam: Number(wam.rows[0]?.wam ?? 0),
   };
 }
+/** 6.12.3 v_spend(ADM-02): 오늘·이번 달 원가(KST, purpose=user_job)·계정별 오늘 원가 상위 20. 상한 대비 %는 화면이 플래그로 계산. */
+async function spendNow(tx: Tx): Promise<Obj> {
+  const tot = await one(
+    tx,
+    `select coalesce(sum(cost_usd) filter (where kst_day(started_at) = kst_day(now())), 0)::float8 today_usd,
+            coalesce(sum(cost_usd), 0)::float8 month_usd
+       from llm_calls
+      where purpose = 'user_job' and date_trunc('month', kst_day(started_at)) = date_trunc('month', kst_day(now()))`,
+    [],
+  );
+  const top = await q(
+    tx,
+    `select j.owner_id user_id, coalesce(sum(l.cost_usd), 0)::float8 cost_usd
+       from llm_calls l join generation_jobs j on j.id = l.job_id
+      where l.purpose = 'user_job' and kst_day(l.started_at) = kst_day(now())
+      group by j.owner_id order by cost_usd desc limit 20`,
+    [],
+  );
+  return {
+    todayUsd: Number(tot?.today_usd ?? 0),
+    monthUsd: Number(tot?.month_usd ?? 0),
+    topAccounts: top.rows,
+  };
+}
 async function metrics(c: Ctx, d: Deps): Promise<Obj> {
   const from = new Date(c.url.searchParams.get("from") ?? "");
   const to = new Date(c.url.searchParams.get("to") ?? "");
@@ -159,7 +183,12 @@ async function metrics(c: Ctx, d: Deps): Promise<Obj> {
       const b = new Date(Math.min(t + 7 * 86_400_000, to.getTime())).toISOString();
       weekly.push({ from: a, to: b, ...(await metricsFor(tx, a, b)) });
     }
-    return { daily, weekly, totals: await metricsFor(tx, from.toISOString(), to.toISOString()) };
+    return {
+      daily,
+      weekly,
+      totals: await metricsFor(tx, from.toISOString(), to.toISOString()),
+      spend: await spendNow(tx),
+    };
   });
 }
 

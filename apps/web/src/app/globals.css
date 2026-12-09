@@ -495,3 +495,85 @@ button {
   background: var(--svc-fg);
   color: var(--svc-surface);
 }
+
+/* /admin 운영 콘솔(00장 10.1: 서비스 토큰 + 밀도 높은 표 허용) */
+.adm-wrap {
+  display: grid;
+  grid-template-columns: minmax(10rem, 13rem) 1fr;
+  min-height: 100vh;
+}
+.adm-nav {
+  border-right: 1px solid var(--svc-border);
+  background: var(--svc-surface);
+  padding: 1rem;
+  font-size: 0.875rem;
+}
+.adm-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.adm-nav a {
+  display: block;
+  padding: 0.25rem 0;
+  color: var(--svc-fg);
+}
+.adm-main {
+  padding: 1rem 1.5rem;
+  min-width: 0;
+}
+.adm-table-wrap {
+  overflow-x: auto;
+  margin: 0.5rem 0 1.5rem;
+}
+.adm-table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  width: 100%;
+}
+.adm-table th,
+.adm-table td {
+  border-bottom: 1px solid var(--svc-border);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.adm-table th {
+  background: var(--svc-band);
+  font-weight: 600;
+}
+.adm-table td.adm-num {
+  text-align: right;
+  font-family: var(--svc-font-mono);
+}
+.adm-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+  margin: 0.5rem 0;
+}
+.adm-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8125rem;
+}
+.svc-input {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--svc-border-strong);
+  border-radius: var(--svc-radius-sm);
+  background: var(--svc-surface);
+  color: var(--svc-fg);
+}
+@media (max-width: 720px) {
+  .adm-wrap {
+    grid-template-columns: 1fr;
+  }
+  .adm-nav {
+    border-right: 0;
+    border-bottom: 1px solid var(--svc-border);
+  }
+}
