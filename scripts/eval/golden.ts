@@ -234,6 +234,12 @@ async function main(): Promise<number> {
   let abortReason: string | null = null;
   try {
     const uid = await evalUser(db);
+    // 이전 실행이 중간에 끊겨 남은 eval 잡(queued·running)은 취소로 닫는다(사용자당 진행 잡 1개 제약)
+    await rows(
+      db,
+      "update generation_jobs set status = 'canceled', finished_at = now() where owner_id = $1 and status in ('queued','running')",
+      [uid],
+    );
     outer: for (const c of cases) {
       const runs: CaseRuns["runs"] = [];
       out.push({ case: c, runs });
@@ -354,7 +360,14 @@ async function main(): Promise<number> {
     mkdirSync(outDir, { recursive: true });
     writeFileSync(join(outDir, `${reportId}.json`), `${JSON.stringify(report, null, 2)}\n`);
     process.stdout.write(
-      `eval:golden: ${join(outDir, `${reportId}.json`)} runs ${runsCompleted}/${runsPlanned} spend ${evalSpendUsd} verdict ${verdict.thresholds}\n`,
+      `eval:golden: ${join(outDir, `${reportId}.json`)} runs ${runsCompleted}/${runsPlanned} spend ${evalSpendUsd}\n` +
+        `thresholds: ${verdict.thresholds}\nregression: ${verdict.regression}\nfailures: ${verdict.failures.length}\n` +
+        verdict.failures
+          .map(
+            (f) =>
+              `  - ${f.metric}: ${JSON.stringify(f.value)} (limit ${JSON.stringify(f.limit)})\n`,
+          )
+          .join(""),
     );
     return abortReason ? 1 : 0;
   } finally {

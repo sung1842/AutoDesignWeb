@@ -419,3 +419,4 @@
 - 2026-12-04 16:13 | M7-04b 계정 삭제 연쇄(⑤~⑦·증거 이동·deleteOwnedRenders)·worker 운영 루프. account-delete 8/8, 해시는 hex로 통일
 - 2026-12-04 16:26 | M7-04c·e me/export·법무 문서 화면·SiteFooter·/support·schema-parity 8.7.7·프로젝트 삭제 순서 수정·audit 리터럴 정리
 - 2026-12-04 16:29 | M7-02d ops.test 7/7(blocked_brands id·로그 싱크 전역화)
+- 2026-12-09 13:02 | M7-03d1 /admin 콘솔(게이트·MFA·홈·KPI·플래그), metrics에 v_spend. e2e admin 3/3, admin·kpi 13/13
