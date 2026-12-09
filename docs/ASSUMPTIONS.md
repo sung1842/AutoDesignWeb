@@ -1463,3 +1463,10 @@
 - 선택: ① playwright.config: E2E_MATRIX=1이면 {chromium, webkit, firefox} × {desktop 1280×800, Pixel 7, iPhone 14} 9 프로젝트(Firefox는 isMobile 없이), 아니면 기존 chromium 1개(verify·기준 이미지 경로 불변) ② e2e/m8/matrix.spec.ts(E2E-01·02·03·04, E2E-02의 succeeded 판정은 마지막 테스트로 분리)·matrix-fallback.spec.ts(E2E-06: production 빌드는 헤더 주입이 막혀 timeout 시나리오 잡을 큐에 직접 넣음), 야간 CI가 E2E_MATRIX=1로 두 파일 실행(webkit·firefox 설치는 CI) ③ S01 미지원 배너: 서버에서 UA로 판정(Chrome/Edge ≥ 111, Safari ≥ 16.4, Firefox ≥ 128, Samsung ≥ 22, 모르는 UA는 지원으로 봄), 차단 없음 ④ E2E-02 ⑵·E2E-06은 노출 0(BLK-008)으로 실패 → BLK-008 재현 줄
 - 영향 범위: playwright.config.ts, e2e/m8/matrix*.spec.ts·browsers.spec.ts, apps/web/src/app/page.tsx·lib/browser-support.ts·globals.css·ko.ts, ci.yml
 - 되돌리기 비용: 낮음
+
+## ASM-208 · M8 · gap · 2026-12-09T13:10Z
+- 질문: 1.12.1 "?__state=<state>(NODE_ENV ≠ production에서만)" 트리거와 E2E(next start = NODE_ENV production)의 충돌, 상태 화면의 데이터
+- 근거 탐색: 01장 1.12.1(96 상태, 07장 시각 회귀·axe 대상), 07장 AC-07-12, 06장 APP_ENV(local·test·staging·production)
+- 선택: ① 트리거 허용 = NODE_ENV ≠ production 또는 APP_ENV ∈ {local, test}(배포 환경 staging·production에서는 항상 무시) ② 상태 화면은 실데이터 대신 화면별 고정 픽스처 뷰로 렌더해 시각 회귀가 결정적이게 한다(경로의 id는 무시) ③ 화면 뿌리 요소에 data-state=<state> ④ e2e/m8/states.spec.ts가 표를 읽어 96 상태 × 3뷰포트를 순회하며 렌더·문구 검사와 toHaveScreenshot(기준 이미지는 렌더 환경 지문 폴더, D-0910)
+- 영향 범위: e2e/m8/states.spec.ts, apps/web 화면 S01~S13, apps/web/src/lib/dev-state.ts
+- 되돌리기 비용: 중간
