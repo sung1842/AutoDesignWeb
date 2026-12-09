@@ -1442,3 +1442,10 @@
 - 선택: e2e/m8/a11y.spec.ts ① Tab·Enter·Space·숫자키만으로 S01 → S02 → S03 → S06 → S04(매직링크 이동만 URL) → S05 → S07 ② S08 [이 시안 다듬기] → S09 → [내보내기] 모달 → Esc 닫힘 → 초점 트리거 복귀(노출 시안은 ASM-150 방식으로 후보에서 만든다, BLK-008) ③ 자극물 카드 버튼 접근 가능한 이름 비어 있지 않음 ④ axe는 axe-core/axe.min.js를 주입해 S01~S14 기본 상태 serious·critical 0 — 설치 전에는 실패(BLK-008 재현 줄). 수정: S09 모달을 닫으면 연 트리거로 초점 복귀
 - 영향 범위: e2e/m8/a11y.spec.ts, apps/web/src/app/edit/[mockupId]/editor.tsx
 - 되돌리기 비용: 낮음
+
+## ASM-205 · M8 · gap · 2026-12-09T12:35Z
+- 질문: AC-08-45 "공유 카드·OG 이미지 렌더 텍스트에 레퍼런스 사이트명 0"의 검사 방법(이미지에서 글자를 읽을 OCR 없음)
+- 근거 탐색: 08장 8.10.2·8.10.3, 01장 1.5.2.3(OG 유형별 사전 생성), ASM-188(결과 카드 캔버스)
+- 선택: ① 공유 카드 = 결과 이미지 저장 시 캔버스 fillText·strokeText 호출을 가로채 그린 글자 전체에 reference_sites.title_ko(DB 전체)·화면에 보인 닮은 사이트 이름 0 ② OG = scripts/og/build.ts가 쓰는 html(t)을 내보내 유형 8개 모두 렌더한 본문 텍스트에 사이트명 0(빌드는 직접 실행할 때만) ③ 결과 영역 검사는 M4 AC-01-17·18과 같은 조건을 M8 파일에서 다시 확인
+- 영향 범위: e2e/m8/similar-sites.spec.ts, scripts/og/build.ts
+- 되돌리기 비용: 낮음
