@@ -129,8 +129,12 @@ describe("release:check 리포트·종료 코드(07장 7.11.2, 09장 9.9.1)", ()
 
   it("AC-07-21 ① 자동 단계 pass + 보류 단계 실제 실행(native·mock·사람 입력 없음) → 2, 리포트 단계 ID = 카탈로그 전부이고 그것만", async () => {
     // 보류 가능 단계는 실제로 실행해 조건(native·LLM_MODE≠live·빈 사람 입력·temp 묶음)을 확인한다
-    const deferrable = CATALOG.filter((id) => deferrableAs(id) !== null);
-    const r = await check(results({}, deferrable));
+    // 구조적 보류(needs_ci·needs_live·manual·temp 묶음)만 실제로 실행한다. extractor-roundtrip은 추출기 품질 판정이 섞인
+    // 자동 단계라 "자동 단계 pass" 가정에 따라 허용 보류(temp)로 주입한다(T-06, ASM-197)
+    const deferrable = CATALOG.filter(
+      (id) => deferrableAs(id) !== null && id !== "extractor-roundtrip",
+    );
+    const r = await check(results({ "extractor-roundtrip": { status: "temp" } }, deferrable));
     expect(r.code, r.out.slice(-2000)).toBe(2);
     expect(r.report.steps.map((s) => s.id).sort()).toEqual([...CATALOG].sort());
     for (const s of r.report.steps)
