@@ -47,7 +47,7 @@ export function Consent({ next }: { next: string }) {
           <input type="checkbox" name="c2" checked={c2} onChange={(e) => setC2(e.target.checked)} />{" "}
           {KO["consent.c2"]}{" "}
           <a href="/terms" target="_blank" rel="noreferrer">
-            ↗
+            {KO["consent.termsLink"]}
           </a>
         </label>
       </p>

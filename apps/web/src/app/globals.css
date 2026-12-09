@@ -206,14 +206,16 @@ button {
 .svc-axis__track {
   position: relative;
   height: 12px;
-  background: linear-gradient(
-    90deg,
-    transparent 40%,
-    var(--svc-band) 40%,
-    var(--svc-band) 60%,
-    transparent 60%
-  );
   border-bottom: 1px solid var(--svc-border-strong);
+}
+/* "균형" 구간(40~60%) 띠: 그라디언트 대신 위치 지정 요소(SVC-L01) */
+.svc-axis__mid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 40%;
+  width: 20%;
+  background: var(--svc-band);
 }
 .svc-axis__track[data-open="true"] {
   border-bottom-style: dashed;

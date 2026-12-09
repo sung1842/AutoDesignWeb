@@ -13,7 +13,7 @@ import { REPORT_REASONS } from "../../_components/report-reasons";
 
 export const dynamic = "force-dynamic";
 
-const CSS = `body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f7f6f3;color:#1a1a18}
+const CSS = `body{margin:0;font:16px/1.6 "Pretendard Variable",system-ui,sans-serif;background:#f7f6f3;color:#1a1a18}
 .banner{position:sticky;top:0;min-height:40px;display:flex;align-items:center;gap:12px;padding:8px 16px;background:#1a1a18;color:#fff;font-size:14px;z-index:1}
 .banner a{color:#fff}
 main{padding:16px;max-width:1312px;margin:0 auto}

@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T11:52Z}
+- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T11:57Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -188,7 +188,7 @@
   - [x] 08b docs/runbook.md·docs/runbooks/privacy-incident.md(M8 산출물 선작성)
   - [ ] 08 verify:m7 → m7-done
 - M8 계획(9.4.10, AC: 00-05·08·24, 01-03·44~48, 02-32, 03-40, 04-27~29·40~42, 05-19~21·26~32, 06-37, 07-10~12·14·19·21, 08-44·45·49~54, 09-06·10·12·16·19b. M5~M7 사람 대기 중 9.5.3 독립 작업):
-  - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [~] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12): [x] b1 정적(ui-static 4/4: 01-45 문구 키·옛 코드 0, 01-47 토큰·대비, ASM-201) [x] b2 route 순회(01-03: routes 20/20, S15 not-found·error 화면, 정적 대조는 BLK-036 /d/[id]/result, ASM-202) [ ] b3 ?__state 상태 순회·오류 목 주입(01-44·45 E2E) [ ] b4 SVC-L·AI 티 린터 3뷰포트(01-46)·lint:service-ui(04-29) [ ] b5 axe·키보드·카드 이름(01-48) [ ] b6 9조합·미지원 배너(07-11)·시각 회귀(07-12) [ ] b7 닮은 사이트(08-45)·전 여정(00-08) [x] c 보안 세트(08-44·50~53, security.test 28/28, ASM-198. 08-45 E2E·08-49는 b·e로) [x] d 트렌드 리포트·격리·Phase 2(02-32, 05-27~31, trend.test 8/8, ASM-199. 05-19~21·26·32는 사람 라벨·Phase 2 게이트 → e) [x] e 출시 게이트 연결(gates.test 2/2: 00-05·08-49) + 사람 판정 13개 manual-checklist(00-24, 03-40, 04-27·28·40~42, 05-19~21·26·32, 08-54). 00-08 E2E·04-29 lint:service-ui는 b로 [x] f 동시 생성 10건(06-37, concurrency.test 5/6: ⑥ = BLK-040 대기 수치 충돌 + BLK-008, ASM-200) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
+  - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [~] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12): [x] b1 정적(ui-static 4/4: 01-45 문구 키·옛 코드 0, 01-47 토큰·대비, ASM-201) [x] b2 route 순회(01-03: routes 20/20, S15 not-found·error 화면, 정적 대조는 BLK-036 /d/[id]/result, ASM-202) [ ] b3 ?__state 상태 순회·오류 목 주입(01-44·45 E2E) [x] b4 SVC-L·AI 티 린터 3뷰포트(01-46, svc-lint 3/3)·lint:service-ui CI(04-29), 위반 3종 수정(ASM-203) [ ] b5 axe·키보드·카드 이름(01-48) [ ] b6 9조합·미지원 배너(07-11)·시각 회귀(07-12) [ ] b7 닮은 사이트(08-45)·전 여정(00-08) [x] c 보안 세트(08-44·50~53, security.test 28/28, ASM-198. 08-45 E2E·08-49는 b·e로) [x] d 트렌드 리포트·격리·Phase 2(02-32, 05-27~31, trend.test 8/8, ASM-199. 05-19~21·26·32는 사람 라벨·Phase 2 게이트 → e) [x] e 출시 게이트 연결(gates.test 2/2: 00-05·08-49) + 사람 판정 13개 manual-checklist(00-24, 03-40, 04-27·28·40~42, 05-19~21·26·32, 08-54). 00-08 E2E·04-29 lint:service-ui는 b로 [x] f 동시 생성 10건(06-37, concurrency.test 5/6: ⑥ = BLK-040 대기 수치 충돌 + BLK-008, ASM-200) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
   - [~] 02 release:check 전체(7.11.2 카탈로그 57단계·보류 허용표·종료 코드 0/1/2/3): [x] a 판정·주입·리포트·보류 조건·BLK 연결·release:streak(release-check.test 12/14, 남은 2 = 기존 테스트 이름 149건·TC 85건) [ ] b 없는 실행 명령(coverage·test:a11y·test:security·compliance:check·legal:check·fonts:budget·sim:diagnosis 등) 연결
   - [ ] 08 verify:m8 3회 → m8-done
 - M7 이월: 없음(결과 카드 이미지·OG 8장은 M7-05d, ASM-188)
@@ -199,6 +199,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-09 20:57 | M8-01b4 SVC-L 검사기·lint:service-ui(CI)·위반 수정(축 막대 그라디언트·S13 서체·↗). svc-lint 3/3
 - 2026-12-09 20:52 | M8-01b2 S15 공통 오류 화면(not-found·error)·route 순회 E2E 20/20, 정적 대조 = BLK-036 재현 줄
 - 2026-12-09 20:28 | M8-01b1 --svc-focus·dur-base 토큰, 잡 오류 코드 문구 8개(ko.ts). ui-static 4/4
 - 2026-12-09 20:26 | M8-01f 동시 10건 실측(잡 130s·최대 대기 528s) → BLK-040(대기 기준 수치 충돌)
@@ -213,4 +214,3 @@
 - 2026-12-09 14:28 | S08 시안 피드백 UI(좋아요·별로예요·사유 5칩 → POST feedback)
 - 2026-12-09 14:27 | M7-08a pnpm ingest quota·optout, temp 시드 쿼터 필드(ASM-194), BLK-038(embedding 컬럼)
 - 2026-12-09 14:22 | M7-08a apps/ingest 캡처(robots·TDM·차단·간격·특징)·compliance 버킷 검사(ASM-193). ingest 11/11
-- 2026-12-09 14:20 | M7-08a eval:baseline(AC-07-26 수동 확인: 외부 0·바이트 동일·제외 1), eval/blind 2파일 자체 잠금

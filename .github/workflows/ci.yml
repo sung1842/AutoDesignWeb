@@ -39,6 +39,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm qa:trace --audit
+      - run: pnpm lint:service-ui
       - run: pnpm verify:m8
       - uses: actions/upload-artifact@v4
         if: always()

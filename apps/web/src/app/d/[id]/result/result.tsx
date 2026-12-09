@@ -143,6 +143,7 @@ export function Result({ id }: { id: string }) {
               <div className="svc-axis" key={a.key}>
                 <span>{lo}</span>
                 <div className="svc-axis__track" data-open={open}>
+                  <span className="svc-axis__mid" aria-hidden="true" />
                   <span className="svc-axis__band" style={{ left: `${l}%`, width: `${h - l}%` }} />
                   <span
                     className="svc-axis__dot"
