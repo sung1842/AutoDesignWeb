@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T15:07Z, since: 2026-12-09T17:55Z}
+- lock: 
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-10 05:07  # 이 세션 시작(00:07 KST)+5h 추정
-- 마지막 갱신: 2026-12-04 15:10 KST (M6 사람 대기 BLK-035, M7 착수 준비)
+- 마지막 갱신: 2026-12-10 03:05 KST (M8 상태 96종·오류 목 주입 완료, release:check 1회차 exit 1)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -189,7 +189,7 @@
   - [ ] 08 verify:m7 → m7-done
 - M8 계획(9.4.10, AC: 00-05·08·24, 01-03·44~48, 02-32, 03-40, 04-27~29·40~42, 05-19~21·26~32, 06-37, 07-10~12·14·19·21, 08-44·45·49~54, 09-06·10·12·16·19b. M5~M7 사람 대기 중 9.5.3 독립 작업):
   - [ ] 01 M8 수용 테스트(tests/acceptance/m8·e2e/m8, AD-031): [x] a release:check 메타(07-10·19·21, 09-06·19b·10·12·16, 07-14. release-check.test WIP, ASM-197; 09-12는 기존 이름 149건 AC 없음) [x] b 화면 순회·상태·오류 문구·SVC-L·대비·axe·키보드(01-03·44~48)·브라우저 9조합·시각 회귀(07-11·12): [x] b1 정적(ui-static 4/4: 01-45 문구 키·옛 코드 0, 01-47 토큰·대비, ASM-201) [x] b2 route 순회(01-03: routes 20/20, S15 not-found·error 화면, 정적 대조는 BLK-036 /d/[id]/result, ASM-202) [x] b3 ?__state 상태 순회(96 상태)·오류 목 주입(01-44, states.spec 96 상태 × 3뷰포트, ASM-208): 화면별 [x] S01(4) [x] S02(10) [x] S03(16) [x] S04(5) [x] S05(1) [x] S06(15) [x] S07(6) [x] S08(4) [x] S09(11) [x] S10(7) [x] S11(5) [x] S12(8) [x] S13(4) [x] 기준 이미지(07-12: 13화면 288장) [x] 오류 목 주입 E2E(01-45: errors.spec 24/24 S01·S02·S06, errors-edit.spec 17/17 S07~S11. S03·S13·S04 서버 렌더 오류는 states·routes.spec) [x] b4 SVC-L·AI 티 린터 3뷰포트(01-46, svc-lint 3/3)·lint:service-ui CI(04-29), 위반 3종 수정(ASM-203) [x] b5 키보드 완주·카드 이름·모달 초점 복귀(01-48, a11y 3/4, axe = BLK-008 재현 줄, ASM-204) [~] b6 [x] 9조합 설정·야간 CI·미지원 배너(07-11, browsers 3/3)·E2E-01~04 녹색, E2E-02 ⑵·06 = BLK-008(ASM-207) [x] 시각 회귀(07-12: states.spec 96 상태×3뷰포트 288장, 렌더 지문 7303eb92a5bd) [x] b7 [x] 닮은 사이트·공유 카드·OG(08-45, 3/3, ASM-205) [x] 전 여정(00-08, journey 5/5, ASM-206) [x] c 보안 세트(08-44·50~53, security.test 28/28, ASM-198. 08-45 E2E·08-49는 b·e로) [x] d 트렌드 리포트·격리·Phase 2(02-32, 05-27~31, trend.test 8/8, ASM-199. 05-19~21·26·32는 사람 라벨·Phase 2 게이트 → e) [x] e 출시 게이트 연결(gates.test 2/2: 00-05·08-49) + 사람 판정 13개 manual-checklist(00-24, 03-40, 04-27·28·40~42, 05-19~21·26·32, 08-54). 00-08 E2E·04-29 lint:service-ui는 b로 [x] f 동시 생성 10건(06-37, concurrency.test 5/6: ⑥ = BLK-040 대기 수치 충돌 + BLK-008, ASM-200) [ ] g traceability M8·audit·test(acc)·자체 잠금(BLK-035)
-  - [~] 02 release:check 전체(7.11.2 카탈로그 57단계·보류 허용표·종료 코드 0/1/2/3): [x] a 판정·주입·리포트·보류 조건·BLK 연결·release:streak(release-check.test 12/14, 남은 2 = 기존 테스트 이름 149건·TC 85건) [~] b 실행 명령 연결: [x] test:e2e·a11y·security·int·perf·sim:diagnosis·compliance:check, extractor-roundtrip T-06 판정, BLK "- 단계:" 자동 연결 [!] coverage·perf-lighthouse = BLK-041(허용 목록) [x] legal:check(현재 temp 7건)·fonts:budget(24조합 최댓값 279.9KB ≤ 300, ASM-213) [x] font-render(TC-F-01 E2E 없음 → fonts.spec, ASM-214)·단계 명령 dotenv 전달 [x] 실제 전체 실행 1회(cb4ca70, 96분, reports/release-check-1.json, exit 1: fail = guard(워크트리 sim 리포트 F20, 환경)·qa-trace·font-render(fonts.spec 전)·sim-diagnosis(BLK-022)·perf-server(BLK-040)·cost-guards(-g)·a11y-auto(BLK-008)·browser-chromium(140 pass, 실패: a11y·matrix E2E-02/06 = BLK-008, routes-static = BLK-036, m5 screens AC-01-31·51, m6 me 준비, m8 routes 준비)·security(주석 dev_mail_outbox). 실행기 수정 ASM-215) [~] c browser-chromium 비BLK 실패 진단: m6 me·m8 routes 단독 24/24 통과(전체 순서에서만 실패, 앞 스펙 상태 의존 의심). e2e/m5 screens 단독 5 pass·7 fail = needScenario(브리지 tests/acceptance/m5/ui.test 전용, ASM-115 ⑪)·BLK-033·준비 resultId 빈 값(surveyViaApi 결과 없음, 원인 미상). 다음: 전체 순서 재현(e2e/m5→m6 순) 또는 browser-chromium에서 브리지 전용 테스트 처리 결정(ASM) [ ] 2회차
+  - [~] 02 release:check 전체(7.11.2 카탈로그 57단계·보류 허용표·종료 코드 0/1/2/3): [x] a 판정·주입·리포트·보류 조건·BLK 연결·release:streak(release-check.test 12/14, 남은 2 = 기존 테스트 이름 149건·TC 85건) [~] b 실행 명령 연결: [x] test:e2e·a11y·security·int·perf·sim:diagnosis·compliance:check, extractor-roundtrip T-06 판정, BLK "- 단계:" 자동 연결 [!] coverage·perf-lighthouse = BLK-041(허용 목록) [x] legal:check(현재 temp 7건)·fonts:budget(24조합 최댓값 279.9KB ≤ 300, ASM-213) [x] font-render(TC-F-01 E2E 없음 → fonts.spec, ASM-214)·단계 명령 dotenv 전달 [x] 실제 전체 실행 1회(cb4ca70, 96분, reports/release-check-1.json, exit 1: fail = guard(워크트리 sim 리포트 F20, 환경)·qa-trace·font-render(fonts.spec 전)·sim-diagnosis(BLK-022)·perf-server(BLK-040)·cost-guards(-g)·a11y-auto(BLK-008)·browser-chromium(140 pass, 실패: a11y·matrix E2E-02/06 = BLK-008, routes-static = BLK-036, m5 screens AC-01-31·51, m6 me 준비, m8 routes 준비)·security(주석 dev_mail_outbox). 실행기 수정 ASM-215) [~] c browser-chromium 비BLK 실패 진단: ① 준비 단계 resultId 빈 값 = anon_id 쿠키 발급 전 세션 생성 경합 → surveyViaApi 수정(524058c) ② e2e/m5 screens 남은 실패 = needScenario 브리지 전용(AC-01-58 ①②·AC-01-51, ASM-115 ⑪)·BLK-033(AC-01-26)·G-08(AC-01-34·58 ③, BLK-008) ③ m6 me·m8 routes 준비는 단독 통과(전체 순서에서 앞 잡이 워커를 점유해 waitDone 180s 초과 의심). 다음: browser-chromium에서 브리지 전용 테스트를 어떻게 셀지 결정(시나리오를 잡에 저장하는 local 전용 헤더 등, ASM 필요) [ ] 2회차
   - [ ] 08 verify:m8 3회 → m8-done
 - M7 이월: 없음(결과 카드 이미지·OG 8장은 M7-05d, ASM-188)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
@@ -199,6 +199,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-10 03:05 | M8-02c browser-chromium 진단(준비 경합 수정, 브리지 전용 테스트 처리 미결), 세션 종료
 - 2026-12-10 02:56 | M8-02b release:check 1회차 96분 exit 1(reports/release-check-1.json), 실행기·BLK 연결·주석 수정(ASM-215)
 - 2026-12-10 01:15 | M8-02b TC-F-01 E2E(fonts.spec 1/1, ASM-214)·release 단계 dotenv 전달, release:check 전체 실행 시작
 - 2026-12-10 00:57 | M8-02b legal:check·fonts:budget 명령 추가(ASM-213): 법무 temp 7건, 폰트 첫 화면 최댓값 279.9KB
@@ -213,4 +214,3 @@
 - 2026-12-09 21:59 | M8-01b3 ?__state 트리거(dev-state)·S01·S04·S05·S07·S08·S12·S13 상태 픽스처, 원문 오류 코드 노출 3곳 수정
 - 2026-12-09 21:30 | M8-01b3 화면×상태 순회 E2E 작성(96 상태×3뷰포트, ASM-208), 화면별 구현 착수
 - 2026-12-09 21:29 | M8-02b release:check 실행 명령 7개 연결·T-06 extractor 판정·BLK 단계 자동 연결, BLK-041(coverage·lighthouse)
-- 2026-12-09 21:27 | M8-01b6 9조합 Playwright 매트릭스·야간 CI·S01 미지원 배너·E2E-01~04 녹색(02⑵·06 BLK-008)
