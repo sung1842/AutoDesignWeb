@@ -19,6 +19,7 @@ const SMOKE = ["GS-01", "GS-05", "GS-09", "GS-13", "GS-17", "GS-21", "GS-25", "G
 /** 06장 6.10.3 기본값(T-21). */
 const EVAL_DEFAULTS = { run: 30, month: 60 } as const;
 const EVAL_EMAIL = "eval-golden@tastefit.invalid";
+const NIL_JOB = "00000000-0000-0000-0000-000000000000";
 
 type Obj = Record<string, unknown>;
 export interface GoldenCase {
@@ -52,11 +53,13 @@ const rows = async (db: DbPort, sql: string, p: unknown[] = []): Promise<Obj[]> 
   (await db.withService((tx) => q(tx, sql, p))).rows as Obj[];
 
 /** 시스템 eval 사용자(auth shim + users, is_internal=true). 있으면 재사용. */
-async function evalUser(db: DbPort): Promise<string> {
-  const ex = await rows(db, "select id from auth.users where email = $1", [EVAL_EMAIL]);
+/** 평가 전용 내부 사용자. lane > 0은 동시 실행용(사용자당 진행 잡 1개 제약 gen_one_active_per_user, ASM-196). */
+async function evalUser(db: DbPort, lane = 0): Promise<string> {
+  const email = lane === 0 ? EVAL_EMAIL : EVAL_EMAIL.replace("@", `+${lane}@`);
+  const ex = await rows(db, "select id from auth.users where email = $1", [email]);
   const id = ex[0]?.id ? String(ex[0].id) : randomUUID();
   if (!ex[0])
-    await rows(db, "insert into auth.users (id, email) values ($1, $2)", [id, EVAL_EMAIL]);
+    await rows(db, "insert into auth.users (id, email) values ($1, $2)", [id, email]);
   await rows(
     db,
     `insert into users (id, is_internal) values ($1, true)
@@ -256,89 +259,136 @@ async function main(): Promise<number> {
   const out: CaseRuns[] = [];
   let runsCompleted = 0;
   let abortReason: string | null = null;
+  // 동시 실행 수: 운영 워커와 같은 머신당 동시 잡 상한(GEN_MAX_CONCURRENT_JOBS, 기본 2. ASM-196)
+  const lanes = Math.max(1, Math.floor(num(process.env.GEN_MAX_CONCURRENT_JOBS, 2)));
   try {
-    const uid = await evalUser(db);
+    const uids: string[] = [];
+    for (let k = 0; k < lanes; k++) uids.push(await evalUser(db, k));
     // 이전 실행이 중간에 끊겨 남은 eval 잡(queued·running)은 취소로 닫는다(사용자당 진행 잡 1개 제약)
     await rows(
       db,
-      "update generation_jobs set status = 'canceled', finished_at = now() where owner_id = $1 and status in ('queued','running')",
-      [uid],
+      "update generation_jobs set status = 'canceled', finished_at = now() where owner_id = any($1::uuid[]) and status in ('queued','running')",
+      [uids],
     );
-    outer: for (const c of cases) {
+    // 실행 순서는 케이스 → seed(결과 배열 순서 고정). 예산은 진행 중 잡의 추정 원가까지 더해 판정한다
+    const queue: { c: GoldenCase; seed: number; at: number }[] = [];
+    for (const c of cases) {
       const runs: CaseRuns["runs"] = [];
       out.push({ case: c, runs });
-      for (const seed of seeds) {
+      seeds.forEach((seed, at) => queue.push({ c, seed, at }));
+    }
+    const slots: (CaseRuns["runs"][number] | undefined)[][] = out.map(() => []);
+    let next = 0;
+    let inflight = 0;
+    const lane = async (uid: string): Promise<void> => {
+      for (;;) {
+        if (abortReason) return;
+        const item = queue[next];
+        if (!item) return;
+        next++;
+        const { c, seed } = item;
+        // 판정 전에 자리를 잡아 다른 lane의 예산 판정에 이 잡의 추정 원가가 들어가게 한다
+        const pending = inflight * estJob;
+        inflight++;
         const spentRun = await spendEval(db, t0);
         const spentMonth = await spendEval(db, null);
-        if (spentRun + estJob > runBudget + 1e-9 || spentMonth + estJob > monthBudget + 1e-9) {
+        if (
+          spentRun + pending + estJob > runBudget + 1e-9 ||
+          spentMonth + pending + estJob > monthBudget + 1e-9
+        ) {
+          inflight--;
           abortReason = "EVAL_BUDGET_EXCEEDED";
-          break outer;
+          return;
         }
-        // 운영 경로와 같은 브랜드 처리(정규화·PII·남용 판정). 거부되면 잡 없이 실패 실행으로 기록
-        const made = await db.withService(async (tx) => {
-          let brand: Obj;
-          try {
-            brand = (await processBrand(tx, c.purpose as never, c.brand as never)).brand as Obj;
-          } catch (e) {
-            return { error: (e as { code?: string }).code ?? "VALIDATION_FAILED" };
-          }
-          const name = String(brand.name);
-          const p = await q(
-            tx,
-            `insert into projects (owner_id, result_id, taste_snapshot, purpose, brand, brand_hash, title)
-             values ($1, null, $2, $3, $4, $5, $6) returning id`,
-            [
-              uid,
-              JSON.stringify({
-                taxonomy_version: "golden",
-                mu: Object.fromEntries(AXES.map((k) => [k, c.persona.thetaStar[k] ?? 0.5])),
-                sigma: Object.fromEntries(AXES.map((k) => [k, 0.1])),
-                kappa: 0,
-                insensitive_axes: [],
-                type_id: c.expected.typeId,
-                anchor_override_type_id: null,
-              }),
-              c.purpose,
-              JSON.stringify(brand),
-              brandHash(name),
-              Array.from(name).slice(0, 60).join(""),
-            ],
-          );
-          const j = await q(
-            tx,
-            `insert into generation_jobs (project_id, owner_id, kind, job_seed, status, phase, idempotency_key, request_id, config_snapshot)
-             values ($1, $2, 'initial', $3, 'queued', 'queued', $4, $5, $6) returning id`,
-            [
-              p.rows[0]?.id,
-              uid,
-              seed,
-              `eval_${randomUUID()}`,
-              `eval-${c.id}-${seed}`,
-              JSON.stringify({ ...configSnapshot(scenario), purpose: "eval", evalCaseId: c.id }),
-            ],
-          );
-          return { jobId: String(j.rows[0]?.id) };
-        });
-        if ("error" in made) {
-          runs.push({
-            seed,
-            jobId: "00000000-0000-0000-0000-000000000000",
-            status: `rejected:${made.error}`,
-            exposed: [],
-            costUsd: 0,
-            firstExposeS: null,
-            allExposeS: null,
-            raw: {},
-          });
+        try {
+          const run = await runOne(uid, c, seed);
+          const ci = cases.indexOf(c);
+          (slots[ci] ??= [])[item.at] = run;
           runsCompleted++;
-          continue;
+          if (run.jobId !== NIL_JOB)
+            process.stdout.write(`eval:golden ${c.id}/${seed} ${run.status}\n`);
+        } finally {
+          inflight--;
         }
-        await worker.runGenerationJob({ db, harness }, made.jobId);
-        if (costPerJob !== null) await applyMockCost(db, made.jobId, costPerJob);
-        runs.push(await collect(db, made.jobId, seed));
-        runsCompleted++;
-        process.stdout.write(`eval:golden ${c.id}/${seed} ${runs[runs.length - 1]?.status}\n`);
       }
+    };
+    // 운영 경로와 같은 브랜드 처리(정규화·PII·남용 판정). 거부되면 잡 없이 실패 실행으로 기록
+    const runOne = async (
+      uid: string,
+      c: GoldenCase,
+      seed: number,
+    ): Promise<CaseRuns["runs"][number]> => {
+      const made = await db.withService(async (tx) => {
+        let brand: Obj;
+        try {
+          brand = (await processBrand(tx, c.purpose as never, c.brand as never)).brand as Obj;
+        } catch (e) {
+          return { error: (e as { code?: string }).code ?? "VALIDATION_FAILED" };
+        }
+        const name = String(brand.name);
+        const p = await q(
+          tx,
+          `insert into projects (owner_id, result_id, taste_snapshot, purpose, brand, brand_hash, title)
+           values ($1, null, $2, $3, $4, $5, $6) returning id`,
+          [
+            uid,
+            JSON.stringify({
+              taxonomy_version: "golden",
+              mu: Object.fromEntries(AXES.map((k) => [k, c.persona.thetaStar[k] ?? 0.5])),
+              sigma: Object.fromEntries(AXES.map((k) => [k, 0.1])),
+              kappa: 0,
+              insensitive_axes: [],
+              type_id: c.expected.typeId,
+              anchor_override_type_id: null,
+            }),
+            c.purpose,
+            JSON.stringify(brand),
+            brandHash(name),
+            Array.from(name).slice(0, 60).join(""),
+          ],
+        );
+        const j = await q(
+          tx,
+          `insert into generation_jobs (project_id, owner_id, kind, job_seed, status, phase, idempotency_key, request_id, config_snapshot)
+           values ($1, $2, 'initial', $3, 'queued', 'queued', $4, $5, $6) returning id`,
+          [
+            p.rows[0]?.id,
+            uid,
+            seed,
+            `eval_${randomUUID()}`,
+            `eval-${c.id}-${seed}`,
+            JSON.stringify({ ...configSnapshot(scenario), purpose: "eval", evalCaseId: c.id }),
+          ],
+        );
+        return { jobId: String(j.rows[0]?.id) };
+      });
+      if ("error" in made)
+        return {
+          seed,
+          jobId: NIL_JOB,
+          status: `rejected:${made.error}`,
+          exposed: [],
+          costUsd: 0,
+          firstExposeS: null,
+          allExposeS: null,
+          raw: {},
+        };
+      await worker.runGenerationJob({ db, harness }, made.jobId);
+      if (costPerJob !== null) await applyMockCost(db, made.jobId, costPerJob);
+      return collect(db, made.jobId, seed);
+    };
+    await Promise.all(uids.map((u) => lane(u)));
+    // 예산 중단이면 완료된 실행까지만(케이스 순서·seed 순서 유지)
+    out.forEach((o, i) => {
+      for (const r of slots[i] ?? []) if (r) o.runs.push(r);
+    });
+    if (abortReason) {
+      // 순차 실행 때처럼 중단된 케이스(빈 runs)까지만 남긴다
+      let last = -1;
+      out.forEach((o, i) => {
+        if (o.runs.length) last = i;
+      });
+      out.splice(last + 2);
     }
     const evalSpendUsd = Math.round((await spendEval(db, t0)) * 1e5) / 1e5;
     const metrics = computeMetrics(out);

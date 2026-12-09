@@ -427,3 +427,4 @@
 - 2026-12-09 14:06 | M7-05c 결과 공유 자동 발급·공유 시트(ASM-185), /r 이동은 BLK-036. e2e m4 21/21
 - 2026-12-09 14:46 | M7-06 eval:golden 실행기·지표·release:check G2(ASM-186), llm_calls.purpose=eval. 스모크 8/8 실행(노출 0 = BLK-008)
 - 2026-12-09 15:01 | M7-07 배포 산출물·gitleaks 설정·secrets:scan(ASM-187). Dockerfile CMD dist/main.js 수정
+- 2026-12-09 15:21 | M7-05d 결과 카드 이미지 저장·OG 8장·/r og:image(ASM-188). tmp e2e 다운로드·OG 200

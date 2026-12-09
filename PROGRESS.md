@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T09:31Z}
+- lock: {owner: 2026-12-09T09:07Z, since: 2026-12-09T09:49Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -195,6 +195,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-09 18:49 | eval:golden 2-lane 동시 실행(ASM-196): smoke 224→146s, AC-07-03 녹색
 - 2026-12-09 18:31 | AC-08-31 오탐 수정: gen_layout 입력 실수 소수 3자리(promptSummary, ASM-195). m7 비BLK 점검
 - 2026-12-09 14:33 | golden-eval 5/10(나머지 BLK-008 4·BLK-039 1, 재현 줄 등록)
 - 2026-12-09 14:28 | S08 시안 피드백 UI(좋아요·별로예요·사유 5칩 → POST feedback)
@@ -209,4 +210,3 @@
 - 2026-12-09 14:01 | M7-08a api-parity 스크립트·관리자 라우트 파일·feedback API, BLK-037(계약 테스트 충돌). 누락 62
 - 2026-12-09 13:57 | M7-08a env:check-browsers·errors:map·error 문구 35(ASM-189). release-prep 6/9, contracts 2/7
 - 2026-12-09 14:00 | runbook·privacy-incident 작성. M7 테스트가 부르는 미구현 명령 8개 발견 → 08a 목록
-- 2026-12-09 15:21 | M7-05d 결과 카드 이미지 저장·OG 8장·/r og:image(ASM-188). tmp e2e 다운로드·OG 200

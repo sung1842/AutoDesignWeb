@@ -1379,3 +1379,10 @@
 - 선택: worker가 gen_layout 입력(initial·repair_schema·diversity·repair_quality)을 promptSummary로 보내 실수를 소수 3자리로 줄인다. 저장 명세(design_spec)·게이트 계산은 그대로
 - 영향 범위: apps/worker/src/jobs/generation.ts
 - 되돌리기 비용: 낮음
+
+## ASM-196 · M7 · gap · 2026-12-09T10:15Z
+- 질문: eval:golden이 잡을 순차 실행해 2코어 환경에서 smoke 8잡이 224s(AC-07-03 테스트 한도 180s 초과). 동시 실행 여부는 07장 7.2에 규정 없음
+- 근거 탐색: 07장 7.2(실행 횟수·케이스만 규정), 06장 GEN_MAX_CONCURRENT_JOBS(머신당 동시 2), 0004 gen_one_active_per_user
+- 선택: eval:golden이 GEN_MAX_CONCURRENT_JOBS(기본 2)개 lane으로 동시 실행. lane마다 평가 사용자(eval-golden+k@tastefit.invalid, is_internal), 결과 배열은 케이스→seed 순서 유지, 예산 판정은 진행 중 잡 추정 원가를 더해 보수적으로. 같은 입력 2회 지표·판정 동일 확인, smoke 224s→146s
+- 영향 범위: scripts/eval/golden.ts
+- 되돌리기 비용: 낮음(GEN_MAX_CONCURRENT_JOBS=1이면 순차)
