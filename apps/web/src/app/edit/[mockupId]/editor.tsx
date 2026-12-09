@@ -89,7 +89,18 @@ export function Editor({ view }: { view: EditorView }) {
     const m = new URLSearchParams(window.location.search).get("modal");
     if (m === "export" || m === "share") setModal(m);
   }, []);
+  // 모달을 닫으면 초점을 연 트리거로 되돌린다(01장 1.13.3 Modal, AC-01-48). URL로 바로 연 경우는 그 모달의 헤더 버튼
+  const modalTrigger = useRef<HTMLElement | null>(null);
   const openModal = (m: "export" | "share" | null) => {
+    if (m) modalTrigger.current = document.activeElement as HTMLElement | null;
+    else {
+      const back =
+        modalTrigger.current && modalTrigger.current !== document.body
+          ? modalTrigger.current
+          : document.querySelector<HTMLElement>(`[data-testid="${modal ?? "export"}"]`);
+      modalTrigger.current = null;
+      setTimeout(() => back?.focus(), 0);
+    }
     setModal(m);
     const u = new URL(window.location.href);
     if (m) u.searchParams.set("modal", m);
