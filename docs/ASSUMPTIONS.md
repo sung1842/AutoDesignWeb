@@ -1358,3 +1358,10 @@
 - 선택: ① compare 자동 판정 = compliance(MODELS_CONFIG_PATH 공급자 ∈ processors.yaml)·thresholds(PASS ∧ 완주)·regression(≠FAIL)·schema_error_rate(1−M3)·cost_ratio(M14 평균 비)·p95_ratio(M15 p95 비). --finalize 없이 전부 통과면 verdict `PENDING_BLIND`(6.15 4단계 산출, 최종 PROMOTE/REJECT는 5단계), 하나라도 실패면 REJECT·종료 1 ② finalize: eval_judgments에서 candidate 쪽 승(tie 제외)으로 Wilson 하한 ≥ release.promotion.wilsonLbMin, 쌍 < blindPairs면 reasons에 blind_pairs ③ blind:score: 대상 쪽 = baseline이 아닌 ref, 단측 이항 p(H0 0.5), Wilson 95%, 프로토콜별 합격선(P-1 ai_like 비율·베이스라인 대비, P-2·P-4 선호율·하한, P-3 promotion, P-5 평균 점수), tie > 20%면 pass=false(7.8.1) ④ eval:golden 0단계는 mock·live 모두 "공급자가 processors.yaml에 있음"만 보고 리포트·LLM 호출 전 종료 1(REJECT(compliance)). 승인 검사(approved·effective_from)는 live에서만(assertLiveReady)
 - 영향 범위: scripts/eval/{compare,blind-score,stats,golden}.ts, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-193 · M7 · gap · 2026-12-09T05:28Z
+- 질문: apps/ingest 캡처(ASM-175 계약)의 구현 세부 — 패키지 구조, 렌더 경로, 하위 페이지 후보, 5xx·TDM 처리
+- 근거 탐색: 05장 5.4.1, 08장 8.1.4, 06장 6.11.6·6.6, ASM-175
+- 선택: ① apps/ingest는 package.json 없는 관리자 로컬 소스 폴더(상대 import, 새 의존성 0 — 허용 목록 변경 없음). 렌더·특징은 worker 하네스(openHarness: 외부 요청 0, 1280 뷰포트)를 재사용하고 L1 = toL1(L2, 현재 정규화기), 숫자 특징만 결과에 싣는다 ② 문서 HTML은 NetPort로만 받고 하네스에는 HTML 문자열만 넘겨 하위 리소스 외부 요청이 생기지 않는다(6.11.6보다 엄격) ③ 하위 페이지 후보 = /about·/work·/blog 순(운영자 지정 목록이 생기면 대체), pages 기본 1·상한 3 ④ 요청 간격은 NetPort별 상태(같은 deps 공유 시 도메인당 5s), robots 24h 캐시도 같은 상태 ⑤ 401·403·429 = 즉시 blocked + note "HTTP n", 연속 5xx 2회 = blocked ⑥ TDM 신호(tdmrep.json 경로·헤더·X-Robots-Tag·meta noai/noimageai) = sources.status blocked·tdm_reserved true, 추출 0 ⑦ compliance 버킷 검사(scripts/compliance/check.ts checkBuckets)는 기대값을 FINAL 06장 6.6 표에서 읽는다 ⑧ 트렌드 집계(apps/ingest/src/trend)는 reference_* 테이블만 읽는다
+- 영향 범위: apps/ingest/src/{index,trend/index}.ts, scripts/compliance/check.ts
+- 되돌리기 비용: 낮음
