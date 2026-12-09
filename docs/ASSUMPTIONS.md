@@ -1372,3 +1372,10 @@
 - 선택: ① quota = 5.2.2 표 12차원 판정(총수·eTLD+1 중복, 티어, 용도, 티어×용도 셀, 유형·유형별 도메인 수, 축 수준(humanLabels), 테마, 언어, era, 발견 소스, 제작 주체(스튜디오·템플릿·빌더), 품질 플래그). eTLD+1은 data:validate와 같은 함수 ② temp 시드에 쿼터 필드를 난수 없이 결정적으로 붙인다(축 수준 = 축별 l1 순위 5분위, 용도 = (티어 + ⌊i/3⌋) mod 3로 20·20·20). phash1280·originalitySig는 temp 표지 값(실제 캡처는 사람·ingest) ③ optout = packages/db runOptout(관리자 경로와 같은 함수) ④ tag(5.6 비전 태깅)는 ref_tagger 공급자(BLK-027)·운영자 라벨 확정 뒤 구현, 지금은 종료 1 ⑤ config/feature-flags.json(REF_EMBEDDINGS=false, ASM-179 ④)을 새로 두고 자체 잠금 ⑥ seed:temp는 법무 문서(legal/*.md)를 옛 형식으로 덮어쓰므로 재실행 뒤 legal/을 되돌린다(생성기 법무 부분은 M7-04e 이후 손으로 관리)
 - 영향 범위: apps/ingest/src/cli.ts, scripts/data/seed-temp.ts, data/references/seed.json, config/feature-flags.json, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-195 · M7 · gap · 2026-12-09T09:55Z
+- 질문: AC-08-31(LLM 페이로드에 M1·M3·M4 원문 0건)이 gen_layout 입력 명세의 긴 소수(예: 0.5857729411764706)를 전화·식별번호 패턴으로 오탐해 간헐 실패
+- 근거 탐색: 04장 4.7.1 표(gen_layout 입력 = "명세 요약"), R-01(벡터 소수 3자리), 08장 8.7.5
+- 선택: worker가 gen_layout 입력(initial·repair_schema·diversity·repair_quality)을 promptSummary로 보내 실수를 소수 3자리로 줄인다. 저장 명세(design_spec)·게이트 계산은 그대로
+- 영향 범위: apps/worker/src/jobs/generation.ts
+- 되돌리기 비용: 낮음

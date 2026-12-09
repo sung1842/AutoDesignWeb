@@ -393,6 +393,21 @@ const setJob = (db: DbPort, id: unknown, fields: Obj): Promise<unknown> => {
   );
 };
 
+/**
+ * gen_layout 입력의 "명세 요약"(04장 4.7.1 표): 실수는 소수 3자리(R-01)로 줄여 보낸다.
+ * 긴 소수 자릿수가 전화·식별번호 패턴과 겹쳐 LLM 페이로드 PII 검사(AC-08-31)를 흐리지 않게 한다(ASM-195).
+ */
+export function promptSummary<T>(v: T): T {
+  const walk = (x: unknown): unknown => {
+    if (typeof x === "number") return Number.isInteger(x) ? x : Math.round(x * 1000) / 1000;
+    if (Array.isArray(x)) return x.map(walk);
+    if (x && typeof x === "object")
+      return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, walk(y)]));
+    return x;
+  };
+  return walk(v) as T;
+}
+
 /** 4.11.2 카피 원인 규칙(덱 패치 대상). */
 const COPY_RULES = new Set(["AIL-13", "AIL-14", "AIL-19", "AIL-21", "AIL-23"]);
 /** 문장 단위 규칙(옵션 하나로 판정 가능). */
@@ -837,7 +852,7 @@ async function runJob(
           callKind: kind,
           candidateIndex: i,
           candidateId: c.id,
-          input: deckNow ? { ...base, deck: deckNow } : base,
+          input: promptSummary(deckNow ? { ...base, deck: deckNow } : base),
           ...(kind === callKind && onResponse ? { onResponse } : {}),
           cacheState:
             kind === callKind && firstState
@@ -1151,7 +1166,7 @@ async function runJob(
         callKind: "repair_quality",
         candidateIndex: i,
         candidateId: id,
-        input: {
+        input: promptSummary({
           spec: c.spec,
           purpose,
           brand,
@@ -1159,7 +1174,7 @@ async function runJob(
           violations,
           axis_gaps: axisGapFeedback(old.gaps ?? []),
           keep: ["footer"],
-        },
+        }),
         cacheState: "cached",
       });
       const p = rr.kind === "ok" ? LayoutTreeRawSchema.safeParse(parseJson(rr.text)) : null;
