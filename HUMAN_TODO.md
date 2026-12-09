@@ -107,3 +107,6 @@
 
 ## BLK-038 (M7) · 2026-12-09
 - M7 ref-data.test(AC-05-12a)가 `reference_features.embedding` 컬럼을 조회하지만 06장은 MVP에서 그 컬럼을 뺐습니다(S-22). 테스트를 "컬럼 없음" 검사로 바꿀지 정해 주세요. 상세: BLOCKED.md BLK-038
+
+## BLK-039 (M7) · 2026-12-09
+- M7 golden-eval.test AC-06-64 ③이 llm_calls.prompt_version(정수 열)에 'v1' 문자열을 넣어 실패합니다. 테스트 값을 1로 고쳐 주세요. 상세: BLOCKED.md BLK-039

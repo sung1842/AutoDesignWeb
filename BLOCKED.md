@@ -105,6 +105,12 @@
 - 재현(M6 G-08, 버전 렌더 게이트): pnpm -s exec vitest run tests/acceptance/m6/versions.test.ts -t "AC-06-41"
 - 상태: open
 
+- 추가(M7 golden-eval, 2026-12-09T05:35Z, 게이트 변경 없음): eval:golden mock 96잡 전부 후보·폴백 G-08 실패 → 노출 0(NO_ELIGIBLE). 리포트 스키마·예산 중단(AC-06-64 ①②)은 녹색, 노출이 필요한 단언만 실패
+- 재현(M7 G-08): pnpm -s exec vitest run tests/acceptance/m7/golden-eval.test.ts -t "M3 스키마 유효율"
+- 재현(M7 G-08): pnpm -s exec vitest run tests/acceptance/m7/golden-eval.test.ts -t "repair_quality 호출"
+- 재현(M7 G-08): pnpm -s exec vitest run tests/acceptance/m7/golden-eval.test.ts -t "AC-04-36"
+- 재현(M7 G-08): pnpm -s exec vitest run tests/acceptance/m7/golden-eval.test.ts -t "AC-04-39"
+
 ## BLK-009 · M2 · locked-conflict · 2026-11-25T04:25Z
 - 대상: tests/acceptance/m2/blocks.test.ts AC-03-19(자체 잠금) ↔ 04장 4.6.2 덱 상한(목록 키는 필드별 상한) ↔ ASM-025 ⑤ 계약 `copyDeckLimits() → {덱키: 수 | {필드: 수}}`
 - 증상: 테스트가 `min(슬롯 maxLength 값들) ≥ max(덱 상한 값들)`로 비교해, 필드가 2개 이상인 목록 키(value.items {제목 18, 본문 90} 등)는 슬롯과 상한이 같아도 18 < 90으로 항상 실패한다
@@ -376,4 +382,13 @@
 - 시도: 없음(DDL에 컬럼을 되살리면 S-22와 schema-parity에 어긋난다)
 - 제안(사람): 테스트를 "reference_features에 embedding 컬럼이 없다(information_schema)"로 바꾸거나, Phase 2 전까지 이 단언을 needs_ci·deferrable로 표시
 - 분류: 잠긴 수용 테스트와 잠긴 06장 충돌(locked-conflict)
+- 상태: open
+
+## BLK-039 · M7 · locked-conflict · 2026-12-09T05:35Z
+- 대상: tests/acceptance/m7/golden-eval.test.ts AC-06-64 ③(llm_calls에 prompt_version 'v1' 삽입) ↔ 06장 6.3.3 llm_calls.prompt_version int(마이그레이션 0004)
+- 증상: CHECK 판정 전에 `invalid input syntax for type integer: "v1"`로 실패(purpose 규칙 자체는 DDL에 있음: `check (purpose <> 'user_job' or job_id is not null or owner_id is null)`)
+- 재현: pnpm -s exec vitest run tests/acceptance/m7/golden-eval.test.ts -t "AC-06-64 ③"
+- 시도: 없음(DDL 형식을 바꾸면 06장·schema-parity와 어긋난다)
+- 제안(사람): 테스트 삽입 값을 prompt_version 1(정수)로 고치기
+- 분류: 잠긴 수용 테스트와 잠긴 06장 DDL 충돌(locked-conflict)
 - 상태: open
