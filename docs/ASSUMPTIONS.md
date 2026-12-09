@@ -1428,3 +1428,10 @@
 - 선택: ① 정적 대조: apps/web/src/app의 page.tsx(+ /p/의 HTML route.ts) 경로 = 01장 1.3 표 route 칸의 경로(동적 세그먼트는 [] 정규화). /api·/admin(관리자 콘솔, 사용자 화면 아님)·/auth·/assets·/fonts·/render 제외, 모달(?modal=)·S15는 표 대조에서 제외 ② 순회: 각 화면 경로가 최종 200(리다이렉트 따라감), 영문 기본 오류 문구 0 ③ S15 = app/not-found.tsx(404, error.NOT_FOUND + [처음으로])·app/error.tsx(INTERNAL + [다시 시도]) 공통 화면. /d/[id]/result는 표 밖 경로라 정적 대조에서 드러난다(BLK-036)
 - 영향 범위: e2e/m8/routes.spec.ts, apps/web/src/app/not-found.tsx·error.tsx·_components/error-screen.tsx
 - 되돌리기 비용: 낮음
+
+## ASM-203 · M8 · gap · 2026-12-09T12:05Z
+- 질문: SVC-L(01장 1.13.4)·AI 티 린터를 서비스 UI에 적용하는 방법(AC-01-46·AC-04-29)
+- 근거 탐색: 01장 1.13.4 표, 04장 4.13(단계 D·P), D-28, 07장 시각 회귀 뷰포트 3종
+- 선택: ① scripts/qa/svc-lint.ts: svcLintInPage(렌더 후 computed style·DOM, L01~L09·L12) + svcLintStatic(L10 Phosphor 밖 아이콘 import, L11 빌드 CSS shadcn 기본 HSL) ② AI 티 린터는 하네스와 같은 lintSnapshotOf(page)로 스냅숏 → lintAll 단계 D·P error ③ 대상 = S01~S14 기본 상태(화면 순회 준비와 같은 경로) × 375×812·768×1024·1280×800, 한 테스트에서 soft로 모두 모은다 ④ `pnpm lint:service-ui` = playwright test e2e/m8/svc-lint.spec.ts, CI pr 잡에서 실행. L05 원형(가로=세로·반지름 ≥ 반변) 제외, L03 면적 = 뷰포트 안 배경색 면적 합 ⑤ 위반 수정: 결과 축 막대 균형 구간을 그라디언트 → 위치 지정 요소, S13 서체 Pretendard 우선, 동의 화면 외부 링크 "↗" → 텍스트 라벨
+- 영향 범위: e2e/m8/svc-lint.spec.ts·helpers.ts, scripts/qa/svc-lint.ts, tests/acceptance/m8/ui-static.test.ts, apps/web(globals.css·result.tsx·consent.tsx·p route·ko.ts), package.json, ci.yml
+- 되돌리기 비용: 낮음

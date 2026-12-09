@@ -3,8 +3,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createDbPort, q } from "../../packages/db/src/index.js";
-import { api, DB, editableMockup } from "../m6/helpers.js";
+import { prepareScreens, screenRoutes } from "./helpers.js";
 
 const ROOT = join(import.meta.dirname, "../..");
 const KO_SRC = readFileSync(join(ROOT, "apps/web/src/copy/ko.ts"), "utf8");
@@ -24,57 +23,10 @@ test.afterAll(async () => {
 
 test("AC-01-03 준비: 진단 결과·결과 공유·생성 잡·시안·시안 공유·진행 중 진단 세션", async () => {
   test.setTimeout(300_000);
-  ({ mockupId: ids.mockupId, jobId: ids.jobId } = await editableMockup(page, "v_true"));
-  const db = createDbPort(DB);
-  try {
-    const r = await db.withService((tx) =>
-      q(
-        tx,
-        "select result_id from projects where id = (select project_id from generation_jobs where id = $1)",
-        [ids.jobId],
-      ),
-    );
-    ids.result = String(r.rows[0]?.result_id ?? "");
-  } finally {
-    await db.close();
-  }
-  const rs = await api(page, "POST", "/api/share", { targetType: "result", targetId: ids.result });
-  expect([200, 201], JSON.stringify(rs.body)).toContain(rs.status);
-  ids.rShare = String(rs.body.shareId);
-  const m = await api(page, "GET", `/api/mockups/${ids.mockupId}`);
-  const versionId = String((m.body.currentVersion as { versionId?: string } | undefined)?.versionId ?? "");
-  const ps = await api(page, "POST", "/api/share", {
-    targetType: "mockup",
-    targetId: ids.mockupId,
-    versionId,
-  });
-  expect(ps.status, JSON.stringify(ps.body)).toBe(201);
-  ids.pShare = String(ps.body.shareId);
-  expect((await api(page, "PATCH", `/api/share/${ids.pShare}`, { isPublic: true })).status).toBe(
-    200,
-  );
-  const s = await api(page, "POST", "/api/surveys", { entry: "landing", restart: true });
-  expect([200, 201]).toContain(s.status);
-  ids.session = String(s.body.id);
+  Object.assign(ids, await prepareScreens(page));
 });
 
-const ROUTES: [string, () => string][] = [
-  ["S01", () => "/"],
-  ["S02", () => `/d/${ids.session}`],
-  ["S03", () => `/r/${ids.rShare}`],
-  ["S04", () => "/login?next=%2Fme"],
-  ["S05", () => "/onboarding/consent?next=%2Fme"],
-  ["S06", () => `/brief?result=${ids.result}`],
-  ["S07·S08", () => `/g/${ids.jobId}`],
-  ["S09", () => `/edit/${ids.mockupId}`],
-  ["S10", () => `/edit/${ids.mockupId}?modal=export`],
-  ["S11", () => `/edit/${ids.mockupId}?modal=share`],
-  ["S12", () => "/me"],
-  ["S13", () => `/p/${ids.pShare}`],
-  ...["/terms", "/privacy", "/sources", "/licenses", "/pricing", "/support"].map(
-    (p) => [`S14 ${p}`, () => p] as [string, () => string],
-  ),
-];
+const ROUTES = screenRoutes(ids);
 for (const [screen, path] of ROUTES)
   test(`AC-01-03 ${screen} 순회: 200(정의된 리다이렉트 포함), 오류 화면·영문 기본 문구 없음`, async () => {
     const res = await page.goto(path());

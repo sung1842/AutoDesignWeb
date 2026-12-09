@@ -117,3 +117,13 @@ describe("오류 문구 키(01장 1.12.2, 06장 6.4.2)", () => {
     expect(hits).toEqual([]);
   });
 });
+
+describe("서비스 UI 린터 CI(04장 AC-04-29, D-28)", () => {
+  it("AC-04-29 lint:service-ui 스크립트가 있고 CI PR 잡이 실행한다(main 기준 error 0은 e2e/m8/svc-lint.spec.ts)", () => {
+    const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["lint:service-ui"]).toMatch(/svc-lint/);
+    const ci = read(".github/workflows/ci.yml");
+    const pr = ci.slice(ci.indexOf("\n  pr:"), ci.indexOf("\n  nightly:"));
+    expect(pr).toMatch(/run: pnpm lint:service-ui/);
+  });
+});
