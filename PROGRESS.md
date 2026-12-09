@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-030 사람 승인으로 해소(2026-12-03, trace.ts 수정안 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-09T03:41Z, since: 2026-12-09T04:53Z}
+- lock: {owner: 2026-12-09T03:41Z, since: 2026-12-09T05:00Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -184,6 +184,8 @@
   - [~] 05 신고·문의·권리 요청: [x] a API(support.ts: 문의·verify 링크·자동 비공개·메일 하루 1통·mine=1 shareStatus, 메일 템플릿 5종, requests.test 8/8) [x] b 신고 모달(S13 #report 인라인·/r ReportDialog, report_submit 서버 이벤트, ASM-184. S14 /support는 04e) [x] c 결과 공유 자동 발급·공유 시트(ASM-185). /r 이동은 BLK-036(잠긴 M4 E2E 충돌) [x] d 결과 카드 이미지 저장(캔버스)·OG 8장(og:build)·/r og:image(ASM-188)
   - [~] 06 [ ] live provider 어댑터(공급자 미확정 → BLK-027) [x] eval:golden 실행기·지표 M1~M15·G·판정·release:check G2(ASM-186). 스모크 8잡: 전부 NO_ELIGIBLE(BLK-008) → verdict FAIL [ ] golden-eval.test 전체 실행(약 70분)
   - [x] 07 배포 산출물(worker.Dockerfile 진입점·데이터·HEALTHCHECK 수정, deploy/fly.worker{,.stg}.toml, apps/web/vercel.json, 빌드 needs_ci)·.gitleaks.toml + pnpm secrets:scan(탐지 0), ASM-187
+  - [ ] 08a M7 테스트가 부르는 미구현 명령: [ ] env:check-browsers(AC-06-34) [ ] errors:map(AC-01-60①) [ ] db:migrate-check(AC-06-33) [ ] verify:api-parity(⑪) [ ] copy:lint [ ] compliance:flows [ ] ingest [ ] eval:blind:score
+  - [x] 08b docs/runbook.md·docs/runbooks/privacy-incident.md(M8 산출물 선작성)
   - [ ] 08 verify:m7 → m7-done
 - M7 이월: 없음(결과 카드 이미지·OG 8장은 M7-05d, ASM-188)
 - M3 이월: (B18 재생성은 M2-09d3으로 당김), B15 골격을 실제 예시로 교체 후 자체 잠금(ASM-021)
@@ -193,6 +195,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-09 14:00 | runbook·privacy-incident 작성. M7 테스트가 부르는 미구현 명령 8개 발견 → 08a 목록
 - 2026-12-09 15:21 | M7-05d 결과 카드 이미지 저장·OG 8장·/r og:image(ASM-188). tmp e2e 다운로드·OG 200
 - 2026-12-09 15:01 | M7-07 배포 산출물·gitleaks 설정·secrets:scan(ASM-187). Dockerfile CMD dist/main.js 수정
 - 2026-12-09 14:46 | M7-06 eval:golden 실행기·지표·release:check G2(ASM-186), llm_calls.purpose=eval. 스모크 8/8 실행(노출 0 = BLK-008)
@@ -207,4 +210,3 @@
 - 2026-12-04 16:13 | M7-04b 계정 삭제 연쇄(⑤~⑦·증거 이동·deleteOwnedRenders)·worker 운영 루프. account-delete 8/8, 해시는 hex로 통일
 - 2026-12-04 16:10 | M7-04a 보관 기간 잡(규칙 레코드 20개·1,000행 배치·감사 행·retention:sweep). retention 8/8
 - 2026-12-04 16:08 | M7-05a 익명 창구 API(문의·본인 확인·자동 비공개·opt-out 즉시 제외·mine=1). requests 8/8, m5 abuse 41b 2건은 기존 실패
-- 2026-12-04 16:03 | M7-03b·c 관리자 API(admin.ts)·opt-out 공용 함수(db optout.ts)·KPI 마이그레이션 0010. admin 8/8·kpi 5/5
