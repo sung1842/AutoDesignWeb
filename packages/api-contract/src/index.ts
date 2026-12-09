@@ -9,3 +9,4 @@ export * from "./brand.js";
 export * from "./generation.js";
 export * from "./share.js";
 export * from "./edit.js";
+export * from "./responses.js";

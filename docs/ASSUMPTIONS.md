@@ -1337,3 +1337,10 @@
 - 선택: ① 6.4.2 카탈로그 35코드 전부 error.<CODE> 키를 둔다. 문구 = 1.12.2 행의 문구(사유별 행이 여럿이면 기본 행: BLOCKED_BRAND=content_policy, QUOTA_DAY=quota), 문구 칸이 "—"인 행과 표에 없는 코드는 행동을 설명하는 짧은 문구 또는 INTERNAL 문구(기본 규칙 U-13) ② errors:map은 1.12.2의 "API 오류(HTTP)" 소절만 6.4.2와 대조(잡·클라이언트 코드는 카탈로그 밖). 관리자 전용 = 조건 칸이 "관리자 처리"만 말하는 코드(REQUEST_NOT_VERIFIED) ③ env:check-browsers는 package.json 정확 버전 → 설치 playwright-core 버전·browsers.json chromium 리비전 디렉터리·worker 이미지 태그 순으로 본다
 - 영향 범위: apps/web/src/copy/ko.ts, scripts/qa/errors-map.ts, scripts/env/check-browsers.ts, package.json
 - 되돌리기 비용: 낮음
+
+## ASM-190 · M7 · gap · 2026-12-09T05:20Z
+- 질문: api-contract ROUTES의 M5~M7 응답·요청 스키마(⑪)를 어떻게 정하나, 6.4.3 표에 없는 응답 모양
+- 근거 탐색: 06장 6.4.3 표(응답 칸), 구현 응답(apps/web/src/server/*), 기존 api-contract 스키마
+- 선택: ① 새 파일 responses.ts에 구현 응답과 같은 키를 필수로 둔 스키마(z.looseObject: 키 추가는 호환, 6.13.4 expand). 302 리다이렉트·202 접수는 본문 없음(null), /api/me/export는 zip 본문 ② 요청 스키마는 기존 것(ConsentReq·InviteRedeemReq·BriefDraftReq·ProjectCreateReq·GenerationReq·VersionSaveReq·RestoreReq·ExportReq)을 연결하고, server/support.ts의 지역 SupportReqSchema를 api-contract로 옮겨 원천 하나로 ③ POST /api/mockups/:id/feedback(누락돼 있던 6.4.3 라우트) = MockupFeedbackReqSchema(rating up|down, reason은 down일 때만) → 204 + mockup_feedback 서버 이벤트. S08 피드백 UI는 별도 단위 ④ 관리자 API는 경로별 route.ts(캐치올 대체). 관리자 표의 다중 메서드·health/deep은 M4 ① 51개 고정과 충돌해 ROUTES에 넣지 않는다(BLK-037 ④). verify:api-parity 남은 누락 19 = 전부 BLK-037
+- 영향 범위: packages/api-contract/src/{responses,routes,account,index}.ts, apps/web/src/server/{support,mockups,api}.ts, apps/web/src/app/api/admin/**, scripts/data/api-parity.ts
+- 되돌리기 비용: 낮음

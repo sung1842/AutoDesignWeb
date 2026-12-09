@@ -1,7 +1,7 @@
 // 06장 6.4.3 익명 창구(T-16, 08장 8.9.5): 문의·권리 요청 본인 확인·신고 자동 비공개·메일 하루 1통·내 결과 목록 shareStatus.
 // 계약: ASM-170(Turnstile local·opt-out 즉시 제외·notify·영업일·copyright 3 IP), ASM-174 ⑥⑧.
 import { createHash } from "node:crypto";
-import { z } from "zod";
+import { SupportReqSchema } from "@tastefit/api-contract";
 import { excludeDomain, q, type Tx } from "@tastefit/db";
 import { createLocalMail, type MailTemplate, type MailVars } from "@tastefit/mail";
 import type { Deps } from "./api";
@@ -56,15 +56,6 @@ const SUPPORT_DUE_BUSINESS_DAYS = 3;
 const ABUSER_DISMISSED_MIN = 4;
 /** AC-00-22: 저작권·상표 신고는 서로 다른 ip_hmac 이 수부터 자동 비공개. */
 const RIGHTS_DISTINCT_IPS = 3;
-
-const SupportReqSchema = z
-  .object({
-    category: z.enum(["account", "generation", "export", "privacy", "rights", "bug", "other"]),
-    email: z.string().email().max(254),
-    body: z.string().min(10).max(2000),
-    turnstileToken: z.string().min(1),
-  })
-  .strict();
 
 /** POST /api/support → 201 {ticketId, dueBy}. 알림 1회·접수 메일 하루 1통. */
 export async function createSupport(
