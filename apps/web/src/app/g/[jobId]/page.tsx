@@ -2,7 +2,7 @@
 import type { GenerationView } from "@tastefit/api-contract";
 import { cookies } from "next/headers";
 import { forcedState } from "../../../lib/dev-state";
-import { jobPurpose, jobVariantPlain } from "../../../server/generations";
+import { jobProjectId, jobPurpose, jobVariantPlain } from "../../../server/generations";
 import { makeCtx } from "../../../server/http";
 import { appDeps } from "../../../server/next";
 import { Gen } from "./gen";
@@ -176,11 +176,19 @@ export default async function Page({
   const { jobId } = await params;
   const state = forcedState(await searchParams, STATES);
   if (state)
-    return <Gen jobId={ID} purpose="local_business" fixture={{ state, ...fixture(state) }} />;
+    return (
+      <Gen
+        jobId={ID}
+        purpose="local_business"
+        projectId="00000000-0000-4000-8000-0000000000b0"
+        fixture={{ state, ...fixture(state) }}
+      />
+    );
   const jar = await cookies();
   // v_fit 설명의 {용도 라벨}(1.15.3). 소유 잡이 아니면 null → 카드 API가 404를 보여 준다
   const c = makeCtx(new Request("http://local/", { headers: { cookie: jar.toString() } }));
   const purpose = await jobPurpose(c, appDeps(), jobId);
   const plain = await jobVariantPlain(c, appDeps(), jobId);
-  return <Gen jobId={jobId} purpose={purpose} plain={plain} />;
+  const projectId = await jobProjectId(c, appDeps(), jobId);
+  return <Gen jobId={jobId} purpose={purpose} plain={plain} projectId={projectId} />;
 }

@@ -7,6 +7,7 @@ import { editableMockup } from "../m6/helpers.js";
 let ctx: BrowserContext;
 let page: Page;
 let url = "";
+let jobId = "";
 test.describe.configure({ mode: "serial" });
 test.beforeAll(async ({ browser }) => {
   ctx = await browser.newContext({ baseURL: "http://localhost:3100" });
@@ -40,8 +41,9 @@ async function editAndSave(text: string): Promise<void> {
 
 test("준비: 편집 가능한 시안(select v1)", async () => {
   test.setTimeout(300_000);
-  const { mockupId } = await editableMockup(page);
-  url = `/edit/${mockupId}`;
+  const m = await editableMockup(page);
+  url = `/edit/${m.mockupId}`;
+  jobId = m.jobId;
 });
 
 test("AC-01-45 S09 VERSION_CONFLICT 409: 배너 + [최신 내용 불러오기]", async () => {
@@ -115,6 +117,7 @@ for (const [name, status, body, text] of [
     await page.route("**/api/mockup-versions/*/exports", (r) => r.fulfill({ status, json: body }));
     await fresh(`${url}?modal=export`);
     const modal = page.getByTestId("export-modal");
+    await expect(modal).toBeVisible();
     const proceed = modal.getByRole("button", { name: KO["export.proceed"] });
     if (await proceed.isVisible()) await proceed.click();
     const dl = modal.getByTestId("export-download");
@@ -135,6 +138,7 @@ test("AC-01-45 S10 내보내기 잡 failed(EXPORT_ERROR): 문구 + [문의하기
   );
   await fresh(`${url}?modal=export`);
   const modal = page.getByTestId("export-modal");
+  await expect(modal).toBeVisible();
   const proceed = modal.getByRole("button", { name: KO["export.proceed"] });
   if (await proceed.isVisible()) await proceed.click();
   await expect(modal.getByTestId("export-download")).toBeEnabled({ timeout: 90_000 });
@@ -167,4 +171,81 @@ for (const [name, status, code, key] of [
     if (code === "SHARE_DISABLED") await expect(modal.getByRole("switch")).toBeDisabled();
     await noRawCode();
     await page.unroute("**/api/share");
+  });
+
+// S07·S08(1.12 잡 오류 표, 1.7.1 기타): 폴링 응답을 failed로 바꾸면 코드별 문구 + [다시 만들기], 다시 만들기 거부는 S06과 같은 문구·행동
+for (const [code, key] of [
+  ["GEN_TIMEOUT", "error.GEN_TIMEOUT"],
+  ["NO_ELIGIBLE", "error.NO_ELIGIBLE"],
+  ["WORKER_LOST", "error.WORKER_LOST"],
+  ["BLOCKED_BRAND", "error.BLOCKED_BRAND"],
+] as const)
+  test(`AC-01-45 S07 잡 failed(${code}): 1.12 문구 + [다시 만들기], 원문 코드 0`, async () => {
+    await page.route(`**/api/generations/${jobId}`, async (r) => {
+      const res = await r.fetch();
+      const v = (await res.json()) as Record<string, unknown>;
+      await r.fulfill({
+        json: {
+          ...v,
+          status: "failed",
+          phase: "done",
+          errorCode: code,
+          mockups: [],
+          pollAfterMs: null,
+        },
+      });
+    });
+    await page.goto(`/g/${jobId}`);
+    const f = page.getByTestId("failed");
+    await expect(f).toContainText(KO[key]);
+    await expect(f.getByTestId("regen")).toHaveText(KO["gen.retry"]);
+    await noRawCode();
+    await page.unroute(`**/api/generations/${jobId}`);
+  });
+
+for (const [name, status, body, text, link] of [
+  [
+    "QUOTA_DAY",
+    429,
+    errBody("QUOTA_DAY"),
+    KO["error.QUOTA_DAY"],
+    { name: KO["brief.toMe"], href: "/me" },
+  ],
+  [
+    "JOB_IN_PROGRESS",
+    409,
+    errBody("JOB_IN_PROGRESS", { details: { jobId: "00000000-0000-4000-8000-0000000000a0" } }),
+    KO["error.JOB_IN_PROGRESS"],
+    { name: KO["brief.jobProgress"], href: "/g/00000000-0000-4000-8000-0000000000a0" },
+  ],
+  ["GEN_DISABLED", 503, errBody("GEN_DISABLED"), KO["error.GEN_DISABLED"], null],
+] as const)
+  test(`AC-01-45 S08 같은 정보로 다시 만들기 → ${name}: 확인 시트 후 1.12 문구·행동`, async () => {
+    let posted = 0;
+    await page.route("**/api/projects/*/generations", (r) => {
+      posted += 1;
+      return r.fulfill({ status, json: body });
+    });
+    // 완료(succeeded) 화면으로 고정(이 환경의 잡은 BLK-008로 failed일 수 있다)
+    await page.route(`**/api/generations/${jobId}`, async (r) => {
+      const res = await r.fetch();
+      const v = (await res.json()) as Record<string, unknown>;
+      await r.fulfill({
+        json: { ...v, status: "succeeded", phase: "done", errorCode: null, pollAfterMs: null },
+      });
+    });
+    await page.goto(`/g/${jobId}`);
+    await page.getByTestId("regen").click();
+    const sheet = page.getByTestId("regen-sheet");
+    await expect(sheet).toContainText(/생성 횟수 1회가 사용돼요\(오늘 남은 \d+회\)/);
+    expect(posted).toBe(0);
+    await sheet.getByRole("button", { name: KO["gen.regenGo"] }).click();
+    const e = page.getByTestId("regen-error");
+    await expect(e).toContainText(text);
+    if (link)
+      await expect(e.getByRole("link", { name: link.name })).toHaveAttribute("href", link.href);
+    expect(posted).toBe(1);
+    await noRawCode();
+    await page.unroute("**/api/projects/*/generations");
+    await page.unroute(`**/api/generations/${jobId}`);
   });

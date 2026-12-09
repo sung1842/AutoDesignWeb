@@ -3,6 +3,7 @@
 // S08(1.7): 노출 시안 카드(변형 라벨·설명·AI 생성 배지·기본 구성 배지), 부분 성공·폴백·템플릿 문구 안내,
 //   큰 미리보기 = 선택 변형 previewUrl iframe(sandbox="", 다른 등록 도메인, 1280·375 축소 표시, ASM-129).
 import { Feedback } from "./feedback";
+import { Regen } from "./regen";
 import { useEffect, useRef, useState } from "react";
 import type { GenerationView, Purpose } from "@tastefit/api-contract";
 import { AXIS_POLES, KO, t, type CopyKey } from "../../../copy/ko";
@@ -91,11 +92,14 @@ export function Gen({
   jobId,
   purpose,
   plain = {},
+  projectId = null,
   fixture,
 }: {
   jobId: string;
   purpose: Purpose | null;
   plain?: Record<string, VariantPlain>;
+  /** 다시 만들기 대상 프로젝트(소유 잡일 때만). */
+  projectId?: string | null;
   /** 01장 1.12.1 상태 트리거 화면(ASM-208): 고정 뷰·시각, 폴링 없음. */
   fixture?: { state: string; view: GenerationView | null; err: number | null; nowMs: number };
 }) {
@@ -288,12 +292,20 @@ export function Gen({
               ? KO[`error.${v.errorCode}` as CopyKey]
               : KO["gen.failed"]}
           </p>
-          <a className="svc-btn" href="/me">
-            {KO["gen.retry"]}
-          </a>
+          <Regen projectId={projectId} label="gen.retry" confirm={false} />
         </section>
       ) : null}
-      {done && v.status === "fallback" ? <p role="note">{KO["drafts.fallback"]}</p> : null}
+      {done && v.status === "fallback" ? (
+        <section role="note">
+          <p>{KO["drafts.fallback"]}</p>
+          <Regen projectId={projectId} label="gen.retry" confirm={false} />
+        </section>
+      ) : null}
+      {done && (v.status === "succeeded" || v.status === "partial") ? (
+        <p>
+          <Regen projectId={projectId} label="gen.regenSame" confirm />
+        </p>
+      ) : null}
       {done && v.status !== "fallback" && real > 0 && real < 3 ? (
         <p role="note">{KO["drafts.partial"]}</p>
       ) : null}

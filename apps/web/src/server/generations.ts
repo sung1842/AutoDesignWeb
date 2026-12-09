@@ -339,6 +339,22 @@ export async function jobPurpose(c: Ctx, d: Deps, jobId: string): Promise<Purpos
   return (PURPOSES as readonly string[]).includes(String(v)) ? (v as Purpose) : null;
 }
 
+/** 소유 잡의 프로젝트 id(S07·S08 다시 만들기). 소유가 아니면 null. */
+export async function jobProjectId(c: Ctx, d: Deps, jobId: string): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(jobId)) return null;
+  let uid: string;
+  try {
+    uid = (await requireUser(c, d)).id;
+  } catch {
+    return null;
+  }
+  const r = await d.db.withService((tx) =>
+    q(tx, "select project_id from generation_jobs where id = $1 and owner_id = $2", [jobId, uid]),
+  );
+  const v = r.rows[0]?.project_id;
+  return v ? String(v) : null;
+}
+
 /** S08 보정 칩·차이 행 보조(01장 1.7.1, S-32, ASM-154): 변형별 diffFromTrue 키의 값(쉬운 말 사전 조회용)·유형 이름. */
 export interface VariantPlain {
   typeNameKo: string;

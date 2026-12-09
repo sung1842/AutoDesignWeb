@@ -1491,3 +1491,10 @@
 - 선택: ① e2e/m8/errors.spec.ts가 page.route로 /api/me·/api/projects·/api/projects/*/generations를 목 응답하고 문구·행동 링크·원문 코드 0을 확인(화면별로 이어 붙임, S06부터) ② JOB_IN_PROGRESS는 자동 이동 대신 인라인 + [진행 상황 보기](표대로) ③ INVITE_REQUIRED는 코드 입력 → redeem 204 → 같은 입력 재제출, 실패 문구는 "초대 코드를 확인하지 못했어요"(표에 없음) ④ RATE_LIMITED는 retryAfterS 카운트다운 동안 제출 비활성 ⑤ 생성 거부 뒤 입력이 같으면 같은 프로젝트로 재시도, 입력을 고치면 새 프로젝트
 - 영향 범위: apps/web/src/app/brief, copy/ko.ts, e2e/m8/errors.spec.ts
 - 되돌리기 비용: 낮음
+
+## ASM-212 · M8 · gap · 2026-12-09T17:50Z
+- 질문: S07 실패·S08 폴백의 [다시 만들기](kind:'regenerate')와 S08 [같은 정보로 다시 만들기](확인 시트)가 없었다(실패 화면은 /me 링크). GenerationView에는 projectId가 없다.
+- 근거 탐색: 01장 1.7.1 기타·1.7.2 fallback·1.12 잡 오류 표, 06장 POST /api/projects/:id/generations
+- 선택: ① 서버 페이지가 소유 잡의 project_id를 읽어 넘긴다(API 계약 불변) ② 실패·폴백(환불됨)은 확인 없이 바로 요청, 성공·부분 성공은 확인 시트 "생성 횟수 1회가 사용돼요(오늘 남은 {d}회)"(d = /api/me quota) ③ 거부는 S06과 같은 lib/gen-errors(1.12 문구·행동 링크) ④ 202면 새 잡 /g/[jobId]로 이동
+- 영향 범위: apps/web/src/app/g/[jobId], server/generations.ts jobProjectId, lib/gen-errors.ts
+- 되돌리기 비용: 낮음

@@ -12,6 +12,13 @@ import {
 } from "@tastefit/api-contract";
 import { KO, t, type CopyKey } from "../../copy/ko";
 import { SAMPLE_BRIEFS, type S06State } from "../../lib/brief-states";
+import {
+  serverAction,
+  serverText,
+  toErr,
+  type ErrBody,
+  type ServerErr,
+} from "../../lib/gen-errors";
 
 const PURPOSE_LABEL: Record<Purpose, CopyKey> = {
   saas: "landing.purpose.saas",
@@ -72,51 +79,6 @@ function message(i: BrandIssue): string {
   }
 }
 
-/** 서버 거부 코드 → 1.12 문구(원문 코드는 보이지 않는다). */
-type ServerErr = {
-  code: string;
-  reason?: string | undefined;
-  retryAfterS?: number | undefined;
-  jobId?: string | undefined;
-};
-type ErrBody = {
-  code: string;
-  retryAfterS?: number;
-  details?: { reason?: string; jobId?: string };
-};
-const toErr = (e: ErrBody | undefined): ServerErr => ({
-  code: e?.code ?? "INTERNAL",
-  reason: e?.details?.reason,
-  retryAfterS: e?.retryAfterS,
-  jobId: e?.details?.jobId,
-});
-/** 1.12 표 행동 버튼(링크). */
-function serverAction(e: ServerErr): { href: string; key: CopyKey } | null {
-  switch (e.code) {
-    case "BLOCKED_BRAND":
-      return { href: "/support", key: "brief.support" };
-    case "JOB_IN_PROGRESS":
-      return e.jobId ? { href: `/g/${e.jobId}`, key: "brief.jobProgress" } : null;
-    case "PROJECT_LIMIT":
-      return { href: "/me", key: "brief.cleanup" };
-    case "QUOTA_DAY":
-    case "QUOTA_MONTH":
-      return { href: "/me", key: e.reason === "cost_cap" ? "brief.myRecords" : "brief.toMe" };
-    default:
-      return null;
-  }
-}
-function serverText(e: ServerErr, left?: number): string {
-  if (e.code === "QUOTA_DAY" && e.reason === "cost_cap") return KO["brief.quotaCostCap"];
-  if (e.code === "BLOCKED_BRAND") {
-    const k = `brief.blocked.${e.reason ?? ""}`;
-    return k in KO ? KO[k as CopyKey] : KO["brief.blocked"];
-  }
-  if (e.code === "RATE_LIMITED")
-    return t("error.RATE_LIMITED", { retryAfterS: left ?? e.retryAfterS ?? 60 });
-  const k = `error.${e.code}`;
-  return k in KO ? KO[k as CopyKey] : KO["error.INTERNAL"];
-}
 function maskedText(m: Record<string, unknown>): string | null {
   const list = Object.entries(m)
     .filter(([, n]) => Number(n) > 0)
