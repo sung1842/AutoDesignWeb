@@ -25,7 +25,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 5,
+        "shape": 2,
+        "density": 2,
+        "depth": 2
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-1",
+      "builder": "framer",
+      "templateOrigin": "tmp-template-1",
+      "flags": [],
+      "phash1280": "8f30e3dc6493e724",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#cc74a8",
+        "accent_color": "#0246c7",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_02",
@@ -41,12 +68,39 @@
         0
       ],
       "tier": "T2",
-      "purpose": "saas",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 4,
+        "shape": 1,
+        "density": 1,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-2",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "171ead09975f4ddd",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#674993",
+        "accent_color": "#24b9bf",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_03",
@@ -62,12 +116,39 @@
         0.01
       ],
       "tier": "T3",
-      "purpose": "saas",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 4,
+        "shape": 1,
+        "density": 1,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-3",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "8c9a251ee0f9c81f",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#a3c744",
+        "accent_color": "#10024d",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_04",
@@ -88,7 +169,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 5,
+        "shape": 1,
+        "density": 1,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-4",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "002266b4a55607c4",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#475018",
+        "accent_color": "#e164f5",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_05",
@@ -104,12 +212,39 @@
         0
       ],
       "tier": "T2",
-      "purpose": "portfolio",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 4,
+        "shape": 1,
+        "density": 1,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-5",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "fe3e213caa073d22",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#14c4b4",
+        "accent_color": "#54ef81",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_06",
@@ -125,12 +260,39 @@
         0
       ],
       "tier": "T3",
-      "purpose": "portfolio",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 4,
+        "shape": 2,
+        "density": 1,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-6",
+      "builder": "webflow",
+      "templateOrigin": "tmp-template-6",
+      "flags": [],
+      "phash1280": "7467864fb80231a2",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#0f629b",
+        "accent_color": "#c87887",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_07",
@@ -151,7 +313,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 4,
+        "shape": 2,
+        "density": 1,
+        "depth": 2
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-7",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "bb92cc9b831db067",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#f67442",
+        "accent_color": "#d73f7a",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_08",
@@ -167,12 +356,41 @@
         0
       ],
       "tier": "T2",
-      "purpose": "local_business",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 4,
+        "shape": 2,
+        "density": 1,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-8",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [
+        "canvas_heavy"
+      ],
+      "phash1280": "5bce56ae561ee2e6",
+      "originalitySig": {
+        "display_font": "tmp-font-T1-display",
+        "body_font": "tmp-font-T1-body",
+        "primary_color": "#4bb6be",
+        "accent_color": "#2a4fea",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_09",
@@ -188,12 +406,39 @@
         0
       ],
       "tier": "T3",
-      "purpose": "local_business",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 2,
+        "shape": 2,
+        "density": 4,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-9",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "46dc570d22b81c40",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#517a83",
+        "accent_color": "#8acb56",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_10",
@@ -214,7 +459,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 2,
+        "shape": 3,
+        "density": 3,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-10",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "3ba59d98984bbdf0",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#baf3de",
+        "accent_color": "#82b6ae",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_11",
@@ -230,12 +502,39 @@
         0.1
       ],
       "tier": "T2",
-      "purpose": "saas",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 1,
+        "shape": 1,
+        "density": 4,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-11",
+      "builder": "imweb",
+      "templateOrigin": "tmp-template-11",
+      "flags": [],
+      "phash1280": "73099bf9e78343db",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#d5b417",
+        "accent_color": "#e37d92",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_12",
@@ -251,12 +550,39 @@
         0
       ],
       "tier": "T3",
-      "purpose": "saas",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 1,
+        "shape": 1,
+        "density": 3,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-12",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "edeb54fbb8ce305c",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#74fbc0",
+        "accent_color": "#b78853",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_13",
@@ -277,7 +603,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 1,
+        "shape": 2,
+        "density": 3,
+        "depth": 2
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-13",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "e697d8986d629821",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#13e602",
+        "accent_color": "#bb6dde",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_14",
@@ -293,12 +646,39 @@
         0.14
       ],
       "tier": "T2",
-      "purpose": "portfolio",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 1,
+        "shape": 2,
+        "density": 4,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-14",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "600ad0e06142bfa0",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#eaeb6d",
+        "accent_color": "#f31834",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_15",
@@ -314,12 +694,39 @@
         0
       ],
       "tier": "T3",
-      "purpose": "portfolio",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 2,
+        "shape": 3,
+        "density": 5,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-15",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "f856785199329fc7",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#c250ff",
+        "accent_color": "#f3eb9d",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_16",
@@ -340,7 +747,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 2,
+        "shape": 2,
+        "density": 3,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-16",
+      "builder": "framer",
+      "templateOrigin": "tmp-template-16",
+      "flags": [],
+      "phash1280": "e377255995c2fac9",
+      "originalitySig": {
+        "display_font": "tmp-font-T2-display",
+        "body_font": "tmp-font-T2-body",
+        "primary_color": "#db1882",
+        "accent_color": "#52598c",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_17",
@@ -356,12 +790,39 @@
         0.46
       ],
       "tier": "T2",
-      "purpose": "local_business",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 1,
+        "shape": 4,
+        "density": 2,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-17",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "43a9d179553a4c17",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#12543f",
+        "accent_color": "#1fc62f",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_18",
@@ -377,12 +838,39 @@
         0.26
       ],
       "tier": "T3",
-      "purpose": "local_business",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 1,
+        "shape": 4,
+        "density": 1,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-18",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "01d637c945e7e65a",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#20fc1c",
+        "accent_color": "#f03ad3",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_19",
@@ -403,7 +891,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 1,
+        "shape": 4,
+        "density": 1,
+        "depth": 4
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-19",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "6d9953845f84879a",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#df3d45",
+        "accent_color": "#a35098",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_20",
@@ -419,12 +934,39 @@
         0.27
       ],
       "tier": "T2",
-      "purpose": "saas",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 1,
+        "shape": 4,
+        "density": 1,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-20",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "1759317f9785679a",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#d8fcf0",
+        "accent_color": "#281db1",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_21",
@@ -440,12 +982,39 @@
         0.44
       ],
       "tier": "T3",
-      "purpose": "saas",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 2,
+        "shape": 4,
+        "density": 2,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-21",
+      "builder": "webflow",
+      "templateOrigin": "tmp-template-21",
+      "flags": [],
+      "phash1280": "c126e870aee0bb0f",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#7b4df3",
+        "accent_color": "#40d003",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_22",
@@ -466,7 +1035,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 2,
+        "shape": 5,
+        "density": 1,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-22",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "9d6e8adff8b81708",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#ac9e6a",
+        "accent_color": "#24f3e3",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_23",
@@ -482,12 +1078,39 @@
         0.33
       ],
       "tier": "T2",
-      "purpose": "portfolio",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 2,
+        "shape": 4,
+        "density": 1,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-23",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "74a4ed6a647dee69",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#3cf497",
+        "accent_color": "#149b0b",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_24",
@@ -503,12 +1126,39 @@
         0.4
       ],
       "tier": "T3",
-      "purpose": "portfolio",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 1,
+        "temperature": 1,
+        "shape": 4,
+        "density": 2,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-24",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "fdf7de64d64d9880",
+      "originalitySig": {
+        "display_font": "tmp-font-T3-display",
+        "body_font": "tmp-font-T3-body",
+        "primary_color": "#6b9544",
+        "accent_color": "#d6f076",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_25",
@@ -529,7 +1179,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 5,
+        "shape": 5,
+        "density": 3,
+        "depth": 4
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-25",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "98247e0d3945e4e2",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#8a6e23",
+        "accent_color": "#d062fc",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_26",
@@ -545,12 +1222,39 @@
         0.39
       ],
       "tier": "T2",
-      "purpose": "local_business",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 5,
+        "shape": 4,
+        "density": 3,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-26",
+      "builder": "imweb",
+      "templateOrigin": "tmp-template-26",
+      "flags": [],
+      "phash1280": "d6aaad791a6e75e6",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#e79dea",
+        "accent_color": "#11dfc3",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_27",
@@ -566,12 +1270,39 @@
         0.38
       ],
       "tier": "T3",
-      "purpose": "local_business",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 5,
+        "shape": 5,
+        "density": 3,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-27",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "7384e0a8d605a43e",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#d11516",
+        "accent_color": "#7ab742",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_28",
@@ -592,7 +1323,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 5,
+        "shape": 5,
+        "density": 3,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-28",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "a0a16c7e3892b4a4",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#fcde78",
+        "accent_color": "#bd4998",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_29",
@@ -608,12 +1366,39 @@
         0.42
       ],
       "tier": "T2",
-      "purpose": "saas",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 5,
+        "shape": 4,
+        "density": 3,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-29",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "e646bb93c8d525f8",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#62c4fe",
+        "accent_color": "#4186d0",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_30",
@@ -629,12 +1414,39 @@
         0.39
       ],
       "tier": "T3",
-      "purpose": "saas",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 2,
+        "temperature": 5,
+        "shape": 4,
+        "density": 2,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-30",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "8e90f2c6bc187d2c",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#168d7e",
+        "accent_color": "#56202e",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_31",
@@ -655,7 +1467,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 5,
+        "shape": 4,
+        "density": 3,
+        "depth": 4
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-1",
+      "builder": "framer",
+      "templateOrigin": "tmp-template-31",
+      "flags": [],
+      "phash1280": "5fc905d3fb5646c7",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#8a4d3b",
+        "accent_color": "#3f30bc",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_32",
@@ -671,12 +1510,39 @@
         0.41
       ],
       "tier": "T2",
-      "purpose": "portfolio",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 5,
+        "shape": 5,
+        "density": 4,
+        "depth": 3
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-2",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "084de30c5d21bf3f",
+      "originalitySig": {
+        "display_font": "tmp-font-T4-display",
+        "body_font": "tmp-font-T4-body",
+        "primary_color": "#ea5a18",
+        "accent_color": "#a49d8a",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_33",
@@ -692,12 +1558,39 @@
         0.49
       ],
       "tier": "T3",
-      "purpose": "portfolio",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 2,
+        "shape": 1,
+        "density": 5,
+        "depth": 4
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-3",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "7d0481453354eee7",
+      "originalitySig": {
+        "display_font": "tmp-font-T5-display",
+        "body_font": "tmp-font-T5-body",
+        "primary_color": "#3dddf9",
+        "accent_color": "#6abadb",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_34",
@@ -718,7 +1611,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 3,
+        "shape": 1,
+        "density": 5,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-4",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "96143b43a0e2f28f",
+      "originalitySig": {
+        "display_font": "tmp-font-T5-display",
+        "body_font": "tmp-font-T5-body",
+        "primary_color": "#1cf180",
+        "accent_color": "#b9c278",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_35",
@@ -734,12 +1654,39 @@
         0.54
       ],
       "tier": "T2",
-      "purpose": "local_business",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 3,
+        "shape": 2,
+        "density": 5,
+        "depth": 4
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-5",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "0c7faf16af1cfb17",
+      "originalitySig": {
+        "display_font": "tmp-font-T5-display",
+        "body_font": "tmp-font-T5-body",
+        "primary_color": "#0285bb",
+        "accent_color": "#2ced3a",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_36",
@@ -755,12 +1702,39 @@
         0.51
       ],
       "tier": "T3",
-      "purpose": "local_business",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 4,
+        "shape": 1,
+        "density": 5,
+        "depth": 4
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-6",
+      "builder": "webflow",
+      "templateOrigin": "tmp-template-36",
+      "flags": [],
+      "phash1280": "95b8af3d8658c7ee",
+      "originalitySig": {
+        "display_font": "tmp-font-T5-display",
+        "body_font": "tmp-font-T5-body",
+        "primary_color": "#e4f9f1",
+        "accent_color": "#a83329",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_37",
@@ -781,7 +1755,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 3,
+        "shape": 1,
+        "density": 5,
+        "depth": 5
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-7",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "dc9196d94477ddd6",
+      "originalitySig": {
+        "display_font": "tmp-font-T5-display",
+        "body_font": "tmp-font-T5-body",
+        "primary_color": "#8ff42a",
+        "accent_color": "#ff4893",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_38",
@@ -797,12 +1798,39 @@
         0.64
       ],
       "tier": "T2",
-      "purpose": "saas",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 3,
+        "shape": 1,
+        "density": 5,
+        "depth": 4
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-8",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "268a8abf2eee4417",
+      "originalitySig": {
+        "display_font": "tmp-font-T5-display",
+        "body_font": "tmp-font-T5-body",
+        "primary_color": "#3dbcc2",
+        "accent_color": "#50e4d2",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_39",
@@ -818,12 +1846,39 @@
         0.58
       ],
       "tier": "T3",
-      "purpose": "saas",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 3,
+        "shape": 1,
+        "density": 5,
+        "depth": 4
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-9",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "6a8045537e15973d",
+      "originalitySig": {
+        "display_font": "tmp-font-T5-display",
+        "body_font": "tmp-font-T5-body",
+        "primary_color": "#f67b68",
+        "accent_color": "#0be0ae",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_40",
@@ -844,7 +1899,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 5,
+        "shape": 5,
+        "density": 4,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-10",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "73320db276f19ea5",
+      "originalitySig": {
+        "display_font": "tmp-font-T6-display",
+        "body_font": "tmp-font-T6-body",
+        "primary_color": "#b93c72",
+        "accent_color": "#2228f7",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_41",
@@ -860,12 +1942,39 @@
         0.8
       ],
       "tier": "T2",
-      "purpose": "portfolio",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 3,
+        "shape": 5,
+        "density": 4,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-11",
+      "builder": "imweb",
+      "templateOrigin": "tmp-template-41",
+      "flags": [],
+      "phash1280": "7b98fa8c5db3098e",
+      "originalitySig": {
+        "display_font": "tmp-font-T6-display",
+        "body_font": "tmp-font-T6-body",
+        "primary_color": "#221eb4",
+        "accent_color": "#c995a5",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_42",
@@ -881,12 +1990,41 @@
         0.73
       ],
       "tier": "T3",
-      "purpose": "portfolio",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 3,
+        "shape": 5,
+        "density": 4,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-12",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [
+        "canvas_heavy"
+      ],
+      "phash1280": "d20426dead3147c0",
+      "originalitySig": {
+        "display_font": "tmp-font-T6-display",
+        "body_font": "tmp-font-T6-body",
+        "primary_color": "#bd6119",
+        "accent_color": "#a276b5",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_43",
@@ -907,7 +2045,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 4,
+        "shape": 5,
+        "density": 4,
+        "depth": 4
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-13",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "56a3994700001086",
+      "originalitySig": {
+        "display_font": "tmp-font-T6-display",
+        "body_font": "tmp-font-T6-body",
+        "primary_color": "#16918d",
+        "accent_color": "#3ed4a9",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_44",
@@ -923,12 +2088,39 @@
         0.6
       ],
       "tier": "T2",
-      "purpose": "local_business",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 5,
+        "shape": 5,
+        "density": 4,
+        "depth": 4
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-14",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "c63eacee9bcdae6a",
+      "originalitySig": {
+        "display_font": "tmp-font-T6-display",
+        "body_font": "tmp-font-T6-body",
+        "primary_color": "#6b7619",
+        "accent_color": "#6ebcb0",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_45",
@@ -944,12 +2136,39 @@
         0.66
       ],
       "tier": "T3",
-      "purpose": "local_business",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 4,
+        "shape": 5,
+        "density": 5,
+        "depth": 4
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-15",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "ae52a2fec0858eb4",
+      "originalitySig": {
+        "display_font": "tmp-font-T6-display",
+        "body_font": "tmp-font-T6-body",
+        "primary_color": "#6becd8",
+        "accent_color": "#3ab6cc",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_46",
@@ -970,7 +2189,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 3,
+        "shape": 5,
+        "density": 3,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-16",
+      "builder": "framer",
+      "templateOrigin": "tmp-template-46",
+      "flags": [],
+      "phash1280": "e458770a20ff6e50",
+      "originalitySig": {
+        "display_font": "tmp-font-T6-display",
+        "body_font": "tmp-font-T6-body",
+        "primary_color": "#6234d1",
+        "accent_color": "#202181",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_47",
@@ -986,12 +2232,39 @@
         0.66
       ],
       "tier": "T2",
-      "purpose": "saas",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 1,
+        "shape": 3,
+        "density": 4,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-17",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "5773da52ac12bb67",
+      "originalitySig": {
+        "display_font": "tmp-font-T7-display",
+        "body_font": "tmp-font-T7-body",
+        "primary_color": "#a46a38",
+        "accent_color": "#040b7a",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_48",
@@ -1007,12 +2280,39 @@
         0.77
       ],
       "tier": "T3",
-      "purpose": "saas",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 2,
+        "shape": 3,
+        "density": 5,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-18",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "6e25bf4483830779",
+      "originalitySig": {
+        "display_font": "tmp-font-T7-display",
+        "body_font": "tmp-font-T7-body",
+        "primary_color": "#764ed1",
+        "accent_color": "#b57092",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_49",
@@ -1033,7 +2333,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 2,
+        "shape": 4,
+        "density": 5,
+        "depth": 4
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-19",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "dcfadd06220d319a",
+      "originalitySig": {
+        "display_font": "tmp-font-T7-display",
+        "body_font": "tmp-font-T7-body",
+        "primary_color": "#46c028",
+        "accent_color": "#b734b4",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_50",
@@ -1049,12 +2376,39 @@
         0.68
       ],
       "tier": "T2",
-      "purpose": "portfolio",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 1,
+        "shape": 3,
+        "density": 4,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-20",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "bf46f552f19a05ad",
+      "originalitySig": {
+        "display_font": "tmp-font-T7-display",
+        "body_font": "tmp-font-T7-body",
+        "primary_color": "#9e8f2a",
+        "accent_color": "#1cf353",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_51",
@@ -1070,12 +2424,39 @@
         0.81
       ],
       "tier": "T3",
-      "purpose": "portfolio",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 2,
+        "shape": 3,
+        "density": 3,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-21",
+      "builder": "webflow",
+      "templateOrigin": "tmp-template-51",
+      "flags": [],
+      "phash1280": "0513dba8590b2735",
+      "originalitySig": {
+        "display_font": "tmp-font-T7-display",
+        "body_font": "tmp-font-T7-body",
+        "primary_color": "#4b7bff",
+        "accent_color": "#444eaa",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_52",
@@ -1096,7 +2477,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 1,
+        "shape": 3,
+        "density": 5,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-22",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "e22395af514eca42",
+      "originalitySig": {
+        "display_font": "tmp-font-T7-display",
+        "body_font": "tmp-font-T7-body",
+        "primary_color": "#454cc3",
+        "accent_color": "#2ac90c",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_53",
@@ -1112,12 +2520,39 @@
         0.73
       ],
       "tier": "T2",
-      "purpose": "local_business",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 3,
+        "temperature": 2,
+        "shape": 2,
+        "density": 4,
+        "depth": 5
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-23",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "055fde526b7c5d06",
+      "originalitySig": {
+        "display_font": "tmp-font-T7-display",
+        "body_font": "tmp-font-T7-body",
+        "primary_color": "#ce320c",
+        "accent_color": "#07b1f2",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_54",
@@ -1133,12 +2568,39 @@
         0
       ],
       "tier": "T3",
-      "purpose": "local_business",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 4,
+        "shape": 3,
+        "density": 2,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-24",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "420776b0613a8ffc",
+      "originalitySig": {
+        "display_font": "tmp-font-T8-display",
+        "body_font": "tmp-font-T8-body",
+        "primary_color": "#a8c9e3",
+        "accent_color": "#ed547b",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     },
     {
       "id": "tmp_ref_55",
@@ -1159,7 +2621,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 4,
+        "shape": 3,
+        "density": 2,
+        "depth": 2
+      },
+      "theme": "dark",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-1",
+      "maker": "tmp-studio-25",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "75478b3cd20a2c22",
+      "originalitySig": {
+        "display_font": "tmp-font-T8-display",
+        "body_font": "tmp-font-T8-body",
+        "primary_color": "#6c90d7",
+        "accent_color": "#56f60c",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-1"
+      }
     },
     {
       "id": "tmp_ref_56",
@@ -1175,12 +2664,39 @@
         0
       ],
       "tier": "T2",
-      "purpose": "saas",
+      "purpose": "portfolio",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 5,
+        "temperature": 4,
+        "shape": 3,
+        "density": 2,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-2",
+      "maker": "tmp-studio-26",
+      "builder": "imweb",
+      "templateOrigin": "tmp-template-56",
+      "flags": [],
+      "phash1280": "c005e8e5f7b76540",
+      "originalitySig": {
+        "display_font": "tmp-font-T8-display",
+        "body_font": "tmp-font-T8-body",
+        "primary_color": "#8574ef",
+        "accent_color": "#515e95",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-2"
+      }
     },
     {
       "id": "tmp_ref_57",
@@ -1196,12 +2712,39 @@
         0
       ],
       "tier": "T3",
-      "purpose": "saas",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 3,
+        "shape": 3,
+        "density": 2,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-3",
+      "maker": "tmp-studio-27",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "8ad72b5207a93a4b",
+      "originalitySig": {
+        "display_font": "tmp-font-T8-display",
+        "body_font": "tmp-font-T8-body",
+        "primary_color": "#f47b4b",
+        "accent_color": "#24e780",
+        "radius_family": "tmp-radius-1",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-3"
+      }
     },
     {
       "id": "tmp_ref_58",
@@ -1222,7 +2765,34 @@
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 3,
+        "shape": 3,
+        "density": 2,
+        "depth": 1
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-4",
+      "maker": "tmp-studio-28",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "4a43690a01433ad5",
+      "originalitySig": {
+        "display_font": "tmp-font-T8-display",
+        "body_font": "tmp-font-T8-body",
+        "primary_color": "#b275eb",
+        "accent_color": "#0b6997",
+        "radius_family": "tmp-radius-2",
+        "depth_kind": "tmp-depth-1",
+        "layout_pattern": "tmp-pattern-4"
+      }
     },
     {
       "id": "tmp_ref_59",
@@ -1238,12 +2808,39 @@
         0
       ],
       "tier": "T2",
-      "purpose": "portfolio",
+      "purpose": "local_business",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 3,
+        "shape": 2,
+        "density": 2,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "ko",
+      "era": "current",
+      "redesignedAt": "2025-06",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-5",
+      "maker": "tmp-studio-29",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "cb608f6762635609",
+      "originalitySig": {
+        "display_font": "tmp-font-T8-display",
+        "body_font": "tmp-font-T8-body",
+        "primary_color": "#f4a027",
+        "accent_color": "#130d73",
+        "radius_family": "tmp-radius-3",
+        "depth_kind": "tmp-depth-2",
+        "layout_pattern": "tmp-pattern-5"
+      }
     },
     {
       "id": "tmp_ref_60",
@@ -1259,12 +2856,39 @@
         0.02
       ],
       "tier": "T3",
-      "purpose": "portfolio",
+      "purpose": "saas",
       "styleTags": [],
       "badgeKo": "[임시]",
       "robotsCheckedAt": "temp:not-checked",
       "termsCheckedAt": "temp:not-checked",
-      "optOut": false
+      "optOut": false,
+      "humanLabels": {
+        "expression": 4,
+        "temperature": 3,
+        "shape": 2,
+        "density": 2,
+        "depth": 2
+      },
+      "theme": "light",
+      "lang": "en",
+      "era": "classic",
+      "redesignedAt": "2022-01",
+      "eraUncertain": true,
+      "sourceId": "tmp-source-6",
+      "maker": "tmp-studio-30",
+      "builder": null,
+      "templateOrigin": null,
+      "flags": [],
+      "phash1280": "061eae1e091d38f4",
+      "originalitySig": {
+        "display_font": "tmp-font-T8-display",
+        "body_font": "tmp-font-T8-body",
+        "primary_color": "#d38ab8",
+        "accent_color": "#4962f8",
+        "radius_family": "tmp-radius-4",
+        "depth_kind": "tmp-depth-3",
+        "layout_pattern": "tmp-pattern-6"
+      }
     }
   ]
 }

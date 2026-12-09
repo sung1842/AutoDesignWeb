@@ -1,0 +1,4 @@
+{
+  "$comment": "05장 R-38·ASM-179 ④: 레퍼런스 임베딩(pgvector)은 MVP에서 끈다. 켜려면 사람 결정 후 재잠금",
+  "REF_EMBEDDINGS": false
+}

@@ -104,3 +104,6 @@
 
 ## BLK-037 (M7) · 2026-12-09
 - M7 contracts.test의 오류 카탈로그 대조가 06장 6.4.2의 묶음 행(QUOTA_DAY / QUOTA_MONTH)을 못 읽고, 초대 소진 409 코드(INVITE_EXHAUSTED)가 카탈로그에 없으며, "live·키 없음이면 web도 기동 거부" 기대가 06장 env 표(키는 worker 전용)와 다릅니다. 테스트를 고칠지 06장을 고칠지 정해 주세요. 또 `verify:api-parity` 스크립트 이름은 잠긴 .guard/verify-scripts.json에 없어 추가할 수 없습니다(지금은 `pnpm api:parity`). 잠금 파일에 추가해 주세요. 상세: BLOCKED.md BLK-037
+
+## BLK-038 (M7) · 2026-12-09
+- M7 ref-data.test(AC-05-12a)가 `reference_features.embedding` 컬럼을 조회하지만 06장은 MVP에서 그 컬럼을 뺐습니다(S-22). 테스트를 "컬럼 없음" 검사로 바꿀지 정해 주세요. 상세: BLOCKED.md BLK-038

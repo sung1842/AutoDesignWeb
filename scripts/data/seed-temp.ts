@@ -1914,7 +1914,8 @@ function genReferences(ctx: Ctx): Out[] {
       typeId,
       l1,
       tier: tiers[i % 3],
-      purpose: purposes[Math.floor(i / 3) % 3],
+      // 5.2.2 용도 20·20·20, 티어×용도 셀 6~7(티어 = i mod 3, 용도 = (티어 + ⌊i/3⌋) mod 3)
+      purpose: purposes[((i % 3) + Math.floor(i / 3)) % 3],
       styleTags: [],
       badgeKo: "[임시]",
       robotsCheckedAt: "temp:not-checked",
@@ -1922,7 +1923,54 @@ function genReferences(ctx: Ctx): Out[] {
       optOut: false,
     });
   }
+  addQuotaFields(items);
   return [{ path: "data/references/seed.json", content: bundle(ctx, "references", items) }];
+}
+
+/**
+ * 05장 5.2.2 쿼터 판정용 temp 필드(ASM-179 ①, ASM-194). 난수를 쓰지 않아 다른 temp 묶음은 그대로다.
+ * 축 수준 1~5 = 축별 l1 순위 5분위(수준마다 12개), 테마 dark 10·light 50, 언어 ko 30·en 30, era current 40·classic 20,
+ * 발견 소스 6곳 × 10, 제작 주체 30곳 × 2, 빌더 12곳(템플릿 원본 각 1), canvas_heavy 2·popup_suspect 0,
+ * phash1280·originalitySig(08장 8.3 G2 7속성)는 temp 표지가 붙은 결정적 값(실제 캡처는 사람·ingest).
+ */
+function addQuotaFields(items: Obj[]): void {
+  const axes = ["expression", "temperature", "shape", "density", "depth"];
+  const levels = items.map(() => ({}) as Record<string, number>);
+  axes.forEach((ax, k) => {
+    const order = items
+      .map((it, i) => ({ i, v: (it.l1 as number[])[k] ?? 0.5 }))
+      .sort((a, b) => a.v - b.v || a.i - b.i);
+    order.forEach((o, r) => {
+      levels[o.i]![ax] = 1 + Math.floor((r * 5) / items.length);
+    });
+  });
+  const builders = ["framer", "webflow", "imweb"];
+  items.forEach((it, i) => {
+    const h = createHash("sha256").update(String(it.id)).digest("hex");
+    Object.assign(it, {
+      humanLabels: levels[i],
+      theme: i % 6 === 0 ? "dark" : "light",
+      lang: i % 2 === 0 ? "ko" : "en",
+      era: i % 3 === 2 ? "classic" : "current",
+      redesignedAt: i % 3 === 2 ? "2022-01" : "2025-06",
+      eraUncertain: true,
+      sourceId: `tmp-source-${(i % 6) + 1}`,
+      maker: `tmp-studio-${(i % 30) + 1}`,
+      builder: i % 5 === 0 ? builders[(i / 5) % 3] : null,
+      templateOrigin: i % 5 === 0 ? `tmp-template-${i + 1}` : null,
+      flags: i === 7 || i === 41 ? ["canvas_heavy"] : [],
+      phash1280: h.slice(0, 16),
+      originalitySig: {
+        display_font: `tmp-font-${String(it.typeId)}-display`,
+        body_font: `tmp-font-${String(it.typeId)}-body`,
+        primary_color: `#${h.slice(16, 22)}`,
+        accent_color: `#${h.slice(22, 28)}`,
+        radius_family: `tmp-radius-${(i % 4) + 1}`,
+        depth_kind: `tmp-depth-${(i % 3) + 1}`,
+        layout_pattern: `tmp-pattern-${(i % 6) + 1}`,
+      },
+    });
+  });
 }
 
 // ---------- B16 golden/GS-NN.json (07장 7.2.2 스키마·7.2.3 구성표 32행 골격, muRef·answers null(T-04)) ----------

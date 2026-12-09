@@ -1365,3 +1365,10 @@
 - 선택: ① apps/ingest는 package.json 없는 관리자 로컬 소스 폴더(상대 import, 새 의존성 0 — 허용 목록 변경 없음). 렌더·특징은 worker 하네스(openHarness: 외부 요청 0, 1280 뷰포트)를 재사용하고 L1 = toL1(L2, 현재 정규화기), 숫자 특징만 결과에 싣는다 ② 문서 HTML은 NetPort로만 받고 하네스에는 HTML 문자열만 넘겨 하위 리소스 외부 요청이 생기지 않는다(6.11.6보다 엄격) ③ 하위 페이지 후보 = /about·/work·/blog 순(운영자 지정 목록이 생기면 대체), pages 기본 1·상한 3 ④ 요청 간격은 NetPort별 상태(같은 deps 공유 시 도메인당 5s), robots 24h 캐시도 같은 상태 ⑤ 401·403·429 = 즉시 blocked + note "HTTP n", 연속 5xx 2회 = blocked ⑥ TDM 신호(tdmrep.json 경로·헤더·X-Robots-Tag·meta noai/noimageai) = sources.status blocked·tdm_reserved true, 추출 0 ⑦ compliance 버킷 검사(scripts/compliance/check.ts checkBuckets)는 기대값을 FINAL 06장 6.6 표에서 읽는다 ⑧ 트렌드 집계(apps/ingest/src/trend)는 reference_* 테이블만 읽는다
 - 영향 범위: apps/ingest/src/{index,trend/index}.ts, scripts/compliance/check.ts
 - 되돌리기 비용: 낮음
+
+## ASM-194 · M7 · gap · 2026-12-09T05:40Z
+- 질문: pnpm ingest quota·optout·tag(ASM-179)의 구현과 temp 시드 쿼터 필드
+- 근거 탐색: 05장 5.2.2·5.13.3·5.6, ASM-179
+- 선택: ① quota = 5.2.2 표 12차원 판정(총수·eTLD+1 중복, 티어, 용도, 티어×용도 셀, 유형·유형별 도메인 수, 축 수준(humanLabels), 테마, 언어, era, 발견 소스, 제작 주체(스튜디오·템플릿·빌더), 품질 플래그). eTLD+1은 data:validate와 같은 함수 ② temp 시드에 쿼터 필드를 난수 없이 결정적으로 붙인다(축 수준 = 축별 l1 순위 5분위, 용도 = (티어 + ⌊i/3⌋) mod 3로 20·20·20). phash1280·originalitySig는 temp 표지 값(실제 캡처는 사람·ingest) ③ optout = packages/db runOptout(관리자 경로와 같은 함수) ④ tag(5.6 비전 태깅)는 ref_tagger 공급자(BLK-027)·운영자 라벨 확정 뒤 구현, 지금은 종료 1 ⑤ config/feature-flags.json(REF_EMBEDDINGS=false, ASM-179 ④)을 새로 두고 자체 잠금 ⑥ seed:temp는 법무 문서(legal/*.md)를 옛 형식으로 덮어쓰므로 재실행 뒤 legal/을 되돌린다(생성기 법무 부분은 M7-04e 이후 손으로 관리)
+- 영향 범위: apps/ingest/src/cli.ts, scripts/data/seed-temp.ts, data/references/seed.json, config/feature-flags.json, package.json
+- 되돌리기 비용: 낮음
