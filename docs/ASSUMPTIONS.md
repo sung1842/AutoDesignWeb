@@ -1533,3 +1533,10 @@
 - 선택: ① 토스트는 `svc-toast`(z 101, pointer-events 없음 = 아래 버튼 클릭을 막지 않음)로, mobile에서 하단 바가 있으면 그 위(136px)로 띄운다 ② 4초 뒤 자동으로 닫고, 오류 토스트(quiz.back.409)만 [닫기] 버튼으로 수동 닫기 ③ ?__state=fast_toast 픽스처는 기준 이미지용으로 유지. 기준 이미지 S02-fast-toast 375·768 2장 갱신
 - 영향 범위: apps/web/src/app/d/[id]/survey.tsx, apps/web/src/app/globals.css, e2e/__screenshots__/…/states.spec.ts/S02-fast-toast-*.png
 - 되돌리기 비용: 낮음
+
+## ASM-218 · M8 · gap · 2026-12-10T05:05Z
+- 질문: S07 대기(queued) 행을 현재 단계로 표시하나? release:check browser-chromium 전체(ok) 실행에서 AC-01-31 ②가 실패 — 로컬 워커가 앞 잡을 처리하는 동안 ①의 잡이 30초 뒤에도 queued로 남았고, S07 대기 문구(<p>)에는 현재 단계 표시가 없어 `[aria-current=step]` 0개
+- 근거 탐색: 01장 1.6.2 단계 표(queued도 "순서를 기다리고 있어요" 한 행), AC-01-31(재접속 시 현재 단계 그대로), 1.13 S07 상태 표(재접속 시 현재 단계)
+- 선택: 대기 문구 <p>에 aria-current="step". status가 running인데 phase가 아직 queued인 짧은 구간도 같은 대기 행으로 보인다. 화면 모양 변화 없음
+- 영향 범위: apps/web/src/app/g/[jobId]/gen.tsx
+- 되돌리기 비용: 낮음

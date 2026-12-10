@@ -227,8 +227,9 @@ export function Gen({
       </header>
       {!done ? (
         <section aria-live="polite" data-testid="steps">
-          {v.status === "queued" ? (
-            <p>
+          {v.status === "queued" || v.phase === "queued" ? (
+            // 1.6.2: 대기(queued)도 한 단계 행이다 → 재접속 시 현재 단계로 표시(AC-01-31, ASM-218)
+            <p aria-current="step">
               {KO["gen.phase.queued"]}{" "}
               {v.queuePosition !== null
                 ? v.queuePosition <= 1
