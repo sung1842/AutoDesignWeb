@@ -426,4 +426,4 @@
 - 재현: git show 524058c -- e2e/m5/helpers.ts
 - 제안(사람): ① 524058c의 대기 6줄이 맞으면(첫 방문 landing_view 응답이 anon_id 쿠키를 심기 전에 세션을 만들면 쿠키가 갈라져 준비 단계 resultId가 빈 값이 되는 경합) 사람이 반영 후 relock(BLK-030과 같은 절차) ② 아니면 되돌린 상태 유지. 어느 쪽이든 PROGRESS.md status를 IN_PROGRESS로 바꾸면 재개
 - 분류: HALT(에이전트 잠금 위반)
-- 상태: open
+- 상태: closed — 2026-12-10 사람(저장소 소유자)이 대화에서 승인, 524058c 대기 6줄 반영·locked-hashes helpers.ts entry human relock

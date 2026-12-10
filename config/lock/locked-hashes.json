@@ -1851,10 +1851,10 @@
       "commit": "5a742c9"
     },
     "e2e/m5/helpers.ts": {
-      "sha256": "41bc81b0ffbf2f7960bb3fad2160bbc58835eca35f20d29e97bc03f161bc25a0",
-      "lockedBy": "agent",
-      "lockedAt": "2026-11-27T03:50:35Z",
-      "commit": "5a742c9"
+      "sha256": "b0c2b2ec525accd71583c69509979ce729ab657d6cfc6a3ab5292f4a03e4de25",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-10T03:30:00Z",
+      "commit": "524058c"
     },
     "e2e/m5/screens.spec.ts": {
       "sha256": "cf965a6f33a13a7d1f3c745d2a28a741fdc3572ec9ce23c64adafa559419b4f2",

@@ -120,6 +120,6 @@
 ## BLK-041 (M8) · 2026-12-09
 - release:check의 coverage·perf-lighthouse 단계에 필요한 `@vitest/coverage-v8`·`@lhci/cli`가 의존성 허용 목록에 없습니다. 추가해 주시면 연결합니다. 상세: BLOCKED.md BLK-041
 
-## BLK-042 (HALT, M8) · 2026-12-09
+## BLK-042 (HALT, M8) · 2026-12-09 — 해결됨(2026-12-10 소유자 승인, 에이전트가 대신 반영)
 - 이전 세션이 잠긴 테스트 도우미 `e2e/m5/helpers.ts`를 고쳐 커밋했습니다(524058c, 쿠키 발급 대기 6줄). guard가 잠금 위반으로 잡아 규칙(9.5.3)대로 작업을 멈췄습니다. 파일은 잠금 내용으로 되돌려 두었습니다.
 - 결정해 주세요: 그 6줄을 사람 relock으로 반영할지(e2e 준비 단계 경합 수정), 되돌린 채 둘지. 정한 뒤 PROGRESS.md status를 IN_PROGRESS로 바꾸면 재개합니다. 상세: BLOCKED.md BLK-042
