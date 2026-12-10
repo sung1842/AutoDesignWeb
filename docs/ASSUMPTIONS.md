@@ -1547,3 +1547,10 @@
 - 선택: ① cost-guards: `-t cost`가 m1/db.test의 AC-06-07만 골라 그 파일 전용 DB(tastefit_m1acc)를 만드는 마이그레이션 테스트가 빠진다 → 단계 실행기가 같은 db:reset(m1acc)을 먼저 돌린다(테스트 변경 없음). 남은 4 fail = cost_spike·usage_overrun(G-08, BLK-008)·cost_ramp·AC-01-58 ② e2e(BLK-032) ② browser-chromium: 전체(ok) 170 pass, 8 fail 모두 BLK-008·033·036, 시나리오 실행 AC-01-58 ①② = BLK-008·032 → BLOCKED.md 해당 항목에 "- 단계:" 추가. 재판정(--results 주입) exit 3, problems 0
 - 영향 범위: scripts/release/steps.ts, BLOCKED.md, reports/release-check-2.json
 - 되돌리기 비용: 낮음
+
+## ASM-220 · M8 · gap · 2026-12-10T11:55Z
+- 질문: M8 배정 AC 48개가 qa/traceability.yaml에 없다. E2E로만 검증하는 9개(AC-00-08·01-03·01-44·01-45·01-46·01-48·07-11·07-12·08-45)는 배정 위치(tests/acceptance/m8/) 밖이고, AC-06-99는 07장 AC-07-23 ④ 문장의 예시 가짜 ID다
+- 근거 탐색: 07장 AC-07-23 ②④(배정 위치 강제·가짜 ID는 경고와 함께 M8), 09장 AC-09-12(나머지는 release/manual-checklist.md 등재), m4·m6 ui.test.ts 브리지 선례
+- 선택: ① tests/acceptance/m8/ui.test.ts 브리지(Playwright 스펙 실행, states는 화면별 13개로 나눠 180s 안) ② AC-06-99는 manual-checklist에 "해당 없음" 행(사람 확인) ③ M8 매핑 48줄 추가 → qa:trace --upto M8 433/433, --audit 중복·리터럴 0
+- 영향 범위: tests/acceptance/m8/ui.test.ts, qa/traceability.yaml, release/manual-checklist.md
+- 되돌리기 비용: 낮음

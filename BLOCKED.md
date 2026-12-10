@@ -107,6 +107,7 @@
 - 재현(M6 G-08, 버전 렌더 게이트): pnpm -s exec vitest run tests/acceptance/m6/versions.test.ts -t "AC-06-41"
 - 추가(release:check 2회차, 2026-12-10, ASM-219): browser-chromium 전체(ok) 170 pass·8 fail 중 G-08 5건(flow ①·AC-01-34·58 ③·a11y AC-01-48·E2E-02/06), cost-guards 4 fail 중 cost_spike·usage_overrun(status failed) = 이 항목
 - 단계: a11y-auto, browser-chromium, cost-guards
+- 추가(2026-12-10): tests/acceptance/m8/ui.test.ts "AC-01-48 … axe serious/critical 0" 브리지 실패도 이 BLK(ASM-220)
 - 상태: open
 
 - 추가(M7 golden-eval, 2026-12-09T05:35Z, 게이트 변경 없음): eval:golden mock 96잡 전부 후보·폴백 G-08 실패 → 노출 0(NO_ELIGIBLE). 리포트 스키마·예산 중단(AC-06-64 ①②)은 녹색, 노출이 필요한 단언만 실패
@@ -372,6 +373,7 @@
 - 제안(사람): ① 1.5.2를 "결과 화면(/d/<id>/result)에서 링크 자동 발급, 공유 시 /r 링크 사용"으로 고치기(현재 구현) ② 또는 M4 E2E 기대 URL을 `/r/<shareId>`로 바꾸고 재잠금
 - 분류: 잠긴 01장과 잠긴 M4 수용 테스트 충돌(locked-conflict). 재현 줄 = AC-01-05(e2e quiz 완료 착지)
 - 단계: browser-chromium
+- 추가(2026-12-10): tests/acceptance/m8/ui.test.ts "AC-01-03 e2e/m8/routes-static.spec.ts" 브리지 실패도 이 BLK(ASM-220)
 - 상태: open
 
 ## BLK-037 · M7 · locked-conflict · 2026-12-09T05:15Z
