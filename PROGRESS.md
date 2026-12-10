@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-042 사람 승인으로 해소(2026-12-10, helpers.ts 대기 6줄 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-10T15:07Z, since: 2026-12-10T15:08Z}
+- lock: 
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -201,6 +201,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-11 00:10 | 변경 없음: 독립 작업 없음(BLK-035 등 사람 대기), unlock
 - 2026-12-10 21:20 | 독립 작업 없음(M5~M8 남은 단위 = BLK-035 자체 잠금 등 사람 대기), unlock
 - 2026-12-10 21:12 | M8-01g qa:trace ≤M8 433/433: 매핑 48줄·m8/ui.test 브리지 22/24(BLK-008·036), ASM-220
 - 2026-12-10 21:00 | M8-02 완료: 새 DB release:check exit 3(blockedRecorded)·problems 0, 세션 종료
