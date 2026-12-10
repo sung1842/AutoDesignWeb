@@ -3,13 +3,13 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-042 사람 승인으로 해소(2026-12-10, helpers.ts 대기 6줄 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-10T11:07Z, since: 2026-12-10T12:12Z}
+- lock: 
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-11 01:07  # 이 세션 시작(20:07 KST)+5h 추정
-- 마지막 갱신: 2026-12-10 21:12 KST (M8-01g 추적성 433/433)
+- 마지막 갱신: 2026-12-10 21:20 KST (M8-01g 추적성 완료, 남은 일은 사람 대기 BLK-035 등)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -201,6 +201,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-10 21:20 | 독립 작업 없음(M5~M8 남은 단위 = BLK-035 자체 잠금 등 사람 대기), unlock
 - 2026-12-10 21:12 | M8-01g qa:trace ≤M8 433/433: 매핑 48줄·m8/ui.test 브리지 22/24(BLK-008·036), ASM-220
 - 2026-12-10 21:00 | M8-02 완료: 새 DB release:check exit 3(blockedRecorded)·problems 0, 세션 종료
 - 2026-12-10 18:25 | M8-02 release:check 3회차 exit 1: golden 2단계가 로컬 eval 월 예산 누적으로 중단(환경), 나머지 BLK 연결
@@ -215,5 +216,3 @@
 - 2026-12-10 00:57 | M8-02b legal:check·fonts:budget 명령 추가(ASM-213): 법무 temp 7건, 폰트 첫 화면 최댓값 279.9KB
 - 2026-12-10 00:54 | M8-01b3 완료: S01 시작 거부 문구·[다시 시도], S02 오류 목 주입(UNDO·SEQ·오프라인·빠른 응답) errors.spec 24/24
 - 2026-12-10 00:49 | M8-01b3 S07·S08 다시 만들기(regenerate·확인 시트, ASM-212)·오류 목 주입 7/7, 상태 이미지 15장 재생성
-- 2026-12-10 00:40 | M8-01b3 오류 목 주입 S09·S10·S11 10/10: 422 배너+되돌림, 내보내기 실패 문구화·[문의하기]
-- 2026-12-10 00:29 | M8-01b3 오류 목 주입 E2E S06 18/18: 1.12 행동 링크·초대 코드·카운트다운·같은 프로젝트 재시도(ASM-211)
