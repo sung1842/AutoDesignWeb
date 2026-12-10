@@ -254,6 +254,20 @@ export function runStep(id: string, o: RunOpts): Outcome {
     }
     case "browser-chromium":
       return browserChromium();
+    case "cost-guards": {
+      // `-t cost`가 m1/db.test의 AC-06-07(cost_usd)만 고르면 그 파일 전용 DB를 만드는 마이그레이션 테스트가 빠져
+      // "tastefit_m1acc 없음"으로 실패한다 → 그 테스트와 같은 db:reset을 먼저 돌려 전제만 맞춘다(ASM-219)
+      const m1acc = "postgres://tastefit_app:tastefit_app@127.0.0.1:54322/tastefit_m1acc";
+      const prep = sh("pnpm", ["-s", "db:reset"], {
+        DATABASE_URL_DIRECT: m1acc,
+        DATABASE_URL_POOLED: m1acc,
+        STACK_PROFILE: "native",
+      });
+      if (prep.code !== 0)
+        return { status: "fail", evidence: `cost-guards 준비 db:reset(m1acc) → ${prep.code}\n${tail(prep.out)}` };
+      const cmd = COMMANDS[id];
+      return cmd ? pnpm(cmd[0], cmd.slice(1)) : { status: "fail", evidence: `실행기 없음(${id})` };
+    }
     case "asset-license-verify": {
       const r = pnpm("assets:verify");
       if (r.status !== "pass" && deferCondition("temp", id))

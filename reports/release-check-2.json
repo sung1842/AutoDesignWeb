@@ -1,0 +1,560 @@
+{
+  "gitSha": "4f737d3fbd04e5773e2373ab52db5349a81a3767",
+  "generatedAt": "2026-12-10T06:47:33.600Z",
+  "exitCode": 1,
+  "llmMode": "mock",
+  "stackProfile": "native",
+  "gates": [
+    {
+      "id": "G1",
+      "status": "fail",
+      "steps": [
+        "ci-green-3x",
+        "coverage",
+        "guard",
+        "qa-trace",
+        "data-validate",
+        "data-provenance",
+        "survey-items-count",
+        "extractor-roundtrip",
+        "font-render",
+        "lock-digest",
+        "worker-image-build"
+      ],
+      "evidence": "CI 실행 ID 3개(reports/ci-runs.json)"
+    },
+    {
+      "id": "G2",
+      "status": "fail",
+      "steps": [
+        "golden-live",
+        "golden-mock",
+        "golden-muref-approval",
+        "judge-vision-live",
+        "model-promotion",
+        "sim-diagnosis-gate",
+        "extractor-human-label",
+        "normalizer-human",
+        "fewshot-count"
+      ],
+      "evidence": "eval/reports/*.json, sim/reports/*.json"
+    },
+    {
+      "id": "G3",
+      "status": "fail",
+      "steps": [
+        "perf-lighthouse",
+        "perf-server",
+        "cost-guards",
+        "k6-staging",
+        "font-budget"
+      ],
+      "evidence": "Lighthouse CI, k6, 골든 리포트"
+    },
+    {
+      "id": "G4",
+      "status": "fail",
+      "steps": [
+        "a11y-auto",
+        "a11y-golden",
+        "a11y-screenreader"
+      ],
+      "evidence": "axe 리포트, 수동 체크"
+    },
+    {
+      "id": "G5",
+      "status": "fail",
+      "steps": [
+        "browser-chromium",
+        "browser-webkit",
+        "browser-firefox",
+        "visual-docker-baseline",
+        "device-smoke"
+      ],
+      "evidence": "Playwright 리포트, 수동 체크"
+    },
+    {
+      "id": "G6",
+      "status": "temp",
+      "steps": [
+        "security-tests",
+        "deps-audit",
+        "compliance-check",
+        "legal-text",
+        "high-risk-domains",
+        "asset-license-verify",
+        "legal-checklist",
+        "console-mfa",
+        "processor-approval",
+        "supabase-db-lint",
+        "supabase-storage-policy",
+        "supabase-rest-rls",
+        "gotrue-magiclink-e2e",
+        "gotrue-mfa",
+        "gotrue-google-metadata",
+        "gotrue-auth-tables",
+        "net-isolation-docker"
+      ],
+      "evidence": "테스트 리포트, 체크리스트"
+    },
+    {
+      "id": "G7a",
+      "status": "manual",
+      "steps": [
+        "blind-p5",
+        "blind-p6"
+      ],
+      "evidence": "eval/blind/reports/*"
+    },
+    {
+      "id": "G7b",
+      "status": "manual",
+      "steps": [
+        "blind-p1a",
+        "blind-p1b",
+        "blind-p2",
+        "blind-p4"
+      ],
+      "evidence": "eval/blind/reports/*"
+    },
+    {
+      "id": "G7c",
+      "status": "manual",
+      "steps": [
+        "usability-r2"
+      ],
+      "evidence": "release/usability/R2.md"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ci-green-3x",
+      "gate": "G1",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "coverage",
+      "gate": "G1",
+      "status": "fail",
+      "blockedBy": "BLK-041",
+      "evidence": "pnpm test --coverage → 1\nERROR  Unknown option: 'coverage'\nDid you mean 'reverse'? Use \"--config.unknown=value\" to force an unknown option.\nFor help, run: pnpm help test"
+    },
+    {
+      "id": "guard",
+      "gate": "G1",
+      "status": "fail",
+      "blockedBy": "BLK-001",
+      "evidence": "pnpm guard → 3 (BLK-001,BLK-003)\nok   guard:qa-audit\n  [F01] NEEDS_CI lock-digest: QA_LOCK_DIGEST 없음(로컬) → CI에서 대조\n  [F12] BLOCKED BLK-001 guard:deps: @img/sharp-libvips-linux-x64: LGPL-3.0-or-later\n  [F12] BLOCKED BLK-001 guard:deps: @img/sharp-libvips-linuxmusl-x64: LGPL-3.0-or-later\n  [F12] BLOCKED BLK-001 guard:deps: @isaacs/nonrecursive-glob-match: BlueOak-1.0.0\n  [F12] BLOCKED BLK-001 guard:deps: minimatch: BlueOak-1.0.0\n  [F12] BLOCKED BLK-001 guard:deps: argparse: Python-2.0\n  [F12] BLOCKED BLK-001 guard:deps: caniuse-lite: CC-BY-4.0\n  [F12] BLOCKED BLK-001 guard:deps: tslib: 0BSD\n  [F12] BLOCKED BLK-001 guard:deps: type-fest: (MIT OR CC0-1.0)\n  [F04] BLOCKED BLK-003 guard:qa-audit: key-coverage 06_architecture.md:1988: \"≤ 0.00001\" thresholds 키·사양 상수 표 밖\n  [F04] BLOCKED BLK-003 guard:qa-audit: key-coverage 06_architecture.md:2091: \"< 96\" thresholds 키·사양 상수 표 밖\n  [F04] BLOCKED BLK-003 guard:qa-audit: key-coverage 07_quality.md:1311: \"< 96\" thresholds 키·사양 상수 표 밖\n  [F04] BLOCKED BLK-003 guard:qa-audit: key-coverage 09_implementation.md:439: \"≥19\" thresholds 키·사양 상수 표 밖\nguard: exit 3"
+    },
+    {
+      "id": "qa-trace",
+      "gate": "G1",
+      "status": "fail",
+      "blockedBy": "BLK-003",
+      "evidence": "pnpm qa:trace --audit → 3 (BLK-003)\nWARN AC-06-99: 배정표에 없음 → M8로 간주(다음 spec-lock 전에 표에 넣어야 함)\nBLOCKED BLK-003 key-coverage 06_architecture.md:1988: 비교 수치 \"≤ 0.00001\"(0.00001)가 thresholds 키·사양 상수 표 밖\nBLOCKED BLK-003 key-coverage 06_architecture.md:2091: 비교 수치 \"< 96\"(96)가 thresholds 키·사양 상수 표 밖\nBLOCKED BLK-003 key-coverage 07_quality.md:1311: 비교 수치 \"< 96\"(96)가 thresholds 키·사양 상수 표 밖\nBLOCKED BLK-003 key-coverage 09_implementation.md:439: 비교 수치 \"≥19\"(19)가 thresholds 키·사양 상수 표 밖\nqa:trace --audit: 중복 배정 0, 리터럴 0, 키 커버리지 4(blocked 4)"
+    },
+    {
+      "id": "data-validate",
+      "gate": "G1",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm data:validate → 0\ndata:validate: 33개 묶음 유효, 교차 참조 고아 0"
+    },
+    {
+      "id": "data-provenance",
+      "gate": "G1",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "temp 묶음: B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B24, B25"
+    },
+    {
+      "id": "survey-items-count",
+      "gate": "G1",
+      "status": "fail",
+      "blockedBy": "BLK-022",
+      "evidence": "pnpm survey:build --check → 1\nCOVERAGE type=T3 cards=0\nCOVERAGE type=T4 cards=1\nCOVERAGE type=T5 cards=0\nCOVERAGE type=T6 cards=0\nCOVERAGE type=T7 cards=0\nCOVERAGE type=T8 cards=0\nINSUFFICIENT stage=1 template=tpl-hero seq=1\nINSUFFICIENT stage=1 template=tpl-grid seq=2\nINSUFFICIENT stage=1 template=tpl-text seq=3\nINSUFFICIENT stage=1 template=tpl-hero seq=4\nINSUFFICIENT stage=1 template=tpl-grid seq=5\nINSUFFICIENT stage=1 template=tpl-text seq=6\nINSUFFICIENT stage=1 template=tpl-hero seq=7\nINSUFFICIENT stage=1 template=tpl-grid seq=8\nsurvey:build --check: 활성 카드 1, 문제 35"
+    },
+    {
+      "id": "extractor-roundtrip",
+      "gate": "G1",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm eval:extractor:selfcheck → 0\nT1 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\nT2 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\nT3 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\nT4 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\nT5 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\nT6 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\nT7 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\nT8 radius±0.00 bgΔE 0.00 accentΔE 0.00 font ok\neval:extractor:selfcheck: 토큰 수준 실패 0/8"
+    },
+    {
+      "id": "font-render",
+      "gate": "G1",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm test:e2e -g TC-F-01 → 0\n[WebServer]     ./apps/web/src/server/generations.ts\n[WebServer]     ./apps/web/src/server/api.ts\n[WebServer]     ./apps/web/src/server/next.ts\n[WebServer]     ./apps/web/src/app/render/[kind]/[id]/route.ts\n[WebServer] \n[WebServer]   Server Component:\n[WebServer]     ./packages/llm/dist/prompt-file.js\n[WebServer]     ./packages/llm/dist/index.js\n[WebServer]     ./apps/web/src/server/generations.ts\n[WebServer]     ./apps/web/src/server/api.ts\n[WebServer]     ./apps/web/src/server/next.ts\n[WebServer]     ./apps/web/src/server/admin-page.ts\n[WebServer]     ./apps/web/src/app/admin/(console)/invites/page.tsx\n[WebServer] \n[WebServer]"
+    },
+    {
+      "id": "lock-digest",
+      "gate": "G1",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "worker-image-build",
+      "gate": "G1",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "golden-live",
+      "gate": "G2",
+      "status": "needs_live",
+      "blockedBy": null,
+      "evidence": "LLM_MODE≠live"
+    },
+    {
+      "id": "golden-mock",
+      "gate": "G2",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm eval:golden --mode mock → 0\n  - M6: 0 (limit 1)\n  - M6b: null (limit 0.15)\n  - M7.mean: null (limit 85)\n  - M7.min: null (limit 80)\n  - M8.tmMean: null (limit 82)\n  - M8.tmMin: null (limit 75)\n  - M8.tmGe80Rate: null (limit 0.9)\n  - M10.g10Rate: null (limit 1)\n  - M11.R: null (limit 2)\n  - M12.renderDRate: null (limit 0.95)\n  - M14.mean: 0.2761 (limit 0.25)\n  - M15.firstP50: null (limit 45)\n  - M15.p50: null (limit 60)\n  - M15.p95: null (limit 90)\n  - edge: [\"GS-31/0 rejected:BLOCKED_BRAND\",\"GS-31/1 rejected:BLOCKED_BRAND\",\"GS-31/2 rejected:BLOCKED_BRAND\"] (limit [])"
+    },
+    {
+      "id": "golden-muref-approval",
+      "gate": "G2",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "judge-vision-live",
+      "gate": "G2",
+      "status": "needs_live",
+      "blockedBy": null,
+      "evidence": "LLM_MODE≠live"
+    },
+    {
+      "id": "model-promotion",
+      "gate": "G2",
+      "status": "needs_live",
+      "blockedBy": null,
+      "evidence": "LLM_MODE≠live"
+    },
+    {
+      "id": "sim-diagnosis-gate",
+      "gate": "G2",
+      "status": "fail",
+      "blockedBy": "BLK-022",
+      "evidence": "pnpm sim:diagnosis → 1\nFAIL typeAccPCBeta8Min 0.0000 (0.85)\nFAIL typeAccPCBeta4Min 0.0000 (0.7)\nFAIL top1PUMin 0.0000 (0.62)\nFAIL top2PUMin 0.0000 (0.85)\nFAIL anchorAccPABeta8Min 0.0000 (0.95)\nFAIL coverage90 0.0000 ([0.85,0.95])\nFAIL consistencyBeta16Min 0.0000 (0.5)\nFAIL adaptiveRmseGainMin 0.0000 (0.05)\nFAIL adaptiveTop1GainMinPp 0.0000 (3)\nFAIL errors 69000.0000 (0)\nsim:survey gate: FAIL → sim/reports/gate-latest.json"
+    },
+    {
+      "id": "extractor-human-label",
+      "gate": "G2",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "B13 temp"
+    },
+    {
+      "id": "normalizer-human",
+      "gate": "G2",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "B18 temp"
+    },
+    {
+      "id": "fewshot-count",
+      "gate": "G2",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "B19 temp"
+    },
+    {
+      "id": "perf-lighthouse",
+      "gate": "G3",
+      "status": "fail",
+      "blockedBy": "BLK-041",
+      "evidence": "명령 없음: pnpm perf:lighthouse"
+    },
+    {
+      "id": "perf-server",
+      "gate": "G3",
+      "status": "fail",
+      "blockedBy": "BLK-040",
+      "evidence": "pnpm test:perf → 1\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- true\u001b[39m\n\u001b[31m+ false\u001b[39m\n\n\u001b[36m \u001b[2m❯\u001b[22m tests/acceptance/m8/concurrency.test.ts:\u001b[2m138:23\u001b[22m\u001b[39m\n    \u001b[90m136| \u001b[39m    \u001b[35mif\u001b[39m (sampler) \u001b[34mclearInterval\u001b[39m(sampler)\u001b[33m;\u001b[39m\n    \u001b[90m137| \u001b[39m    \u001b[35mawait\u001b[39m \u001b[34msample\u001b[39m()\u001b[33m;\u001b[39m\n    \u001b[90m138| \u001b[39m    \u001b[34mexpect\u001b[39m(\u001b[34mallDone\u001b[39m())\u001b[33m.\u001b[39m\u001b[34mtoBe\u001b[39m(\u001b[35mtrue\u001b[39m)\u001b[33m;\u001b[39m\n    \u001b[90m   | \u001b[39m                      \u001b[31m^\u001b[39m\n    \u001b[90m139| \u001b[39m    \u001b[35mconst\u001b[39m last \u001b[33m=\u001b[39m samples[samples\u001b[33m.\u001b[39mlength \u001b[33m-\u001b[39m \u001b[34m1\u001b[39m]\u001b[33m;\u001b[39m\n    \u001b[90m140| \u001b[39m    \u001b[35mfor\u001b[39m (\u001b[35mconst\u001b[39m j \u001b[35mof\u001b[39m jobs)\n\n\u001b[31m\u001b[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\u001b[22m\u001b[39m"
+    },
+    {
+      "id": "cost-guards",
+      "gate": "G3",
+      "status": "fail",
+      "blockedBy": null,
+      "evidence": "pnpm test:int -t cost → 1\n\u001b[31m+   ],\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n\u001b[90m \u001b[2m❯\u001b[22m waitDone e2e/m5/helpers.ts:\u001b[2m131:16\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m e2e/m5/screens.spec.ts:\u001b[2m214:14\u001b[22m\u001b[39m\n\u001b[36m \u001b[2m❯\u001b[22m passAll tests/acceptance/m5/ui.test.ts:\u001b[2m63:5\u001b[22m\u001b[39m\n    \u001b[90m 61| \u001b[39m    [\u001b[33m...\u001b[39mr\u001b[33m.\u001b[39mresults]\u001b[33m.\u001b[39m\u001b[34mfilter\u001b[39m(([\u001b[33m,\u001b[39m ok]) \u001b[33m=>\u001b[39m \u001b[33m!\u001b[39mok)\u001b[33m,\u001b[39m\n    \u001b[90m 62| \u001b[39m    r\u001b[33m.\u001b[39mout\u001b[33m.\u001b[39m\u001b[34mslice\u001b[39m(\u001b[33m-\u001b[39m\u001b[34m3000\u001b[39m)\u001b[33m,\u001b[39m\n    \u001b[90m 63| \u001b[39m  )\u001b[33m.\u001b[39m\u001b[34mtoEqual\u001b[39m([])\u001b[33m;\u001b[39m\n    \u001b[90m   | \u001b[39m    \u001b[31m^\u001b[39m\n    \u001b[90m 64| \u001b[39m}\n    \u001b[90m 65| \u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m tests/acceptance/m5/ui.test.ts:\u001b[2m100:5\u001b[22m\u001b[39m\n\n\u001b[31m\u001b[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯\u001b[22m\u001b[39m"
+    },
+    {
+      "id": "k6-staging",
+      "gate": "G3",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "font-budget",
+      "gate": "G3",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "B6 temp"
+    },
+    {
+      "id": "a11y-auto",
+      "gate": "G4",
+      "status": "fail",
+      "blockedBy": "BLK-008",
+      "evidence": "pnpm test:a11y → 1\n      151 |   const req = createRequire(import.meta.url);\n    > 152 |   const axePath = req.resolve(\"axe-core/axe.min.js\");\n          |                       ^\n      153 |   const source = readFileSync(axePath, \"utf8\");\n      154 |   Object.assign(ids, await prepareScreens(page));\n      155 |   for (const [screen, path] of screenRoutes(ids)) {\n        at /home/claude/tf-release-2/e2e/m8/a11y.spec.ts:152:23\n\n    Error Context: test-results/m8-a11y-AC-01-48-axe-serio-7d106-l-0-S01-S14-기본-상태-axe-core--chromium/error-context.md\n\n    Error Context: test-results/m8-a11y-AC-01-48-axe-serio-7d106-l-0-S01-S14-기본-상태-axe-core--chromium/error-context.md\n\n  1 failed\n    [chromium] › e2e/m8/a11y.spec.ts:148:1 › AC-01-48 axe serious/critical 0: S01~S14 기본 상태(axe-core) \n  3 passed (1.4m)"
+    },
+    {
+      "id": "a11y-golden",
+      "gate": "G4",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm eval:golden --mode mock --a11y → 0\n  - M6: 0 (limit 1)\n  - M6b: null (limit 0.15)\n  - M7.mean: null (limit 85)\n  - M7.min: null (limit 80)\n  - M8.tmMean: null (limit 82)\n  - M8.tmMin: null (limit 75)\n  - M8.tmGe80Rate: null (limit 0.9)\n  - M10.g10Rate: null (limit 1)\n  - M11.R: null (limit 2)\n  - M12.renderDRate: null (limit 0.95)\n  - M14.mean: 0.2761 (limit 0.25)\n  - M15.firstP50: null (limit 45)\n  - M15.p50: null (limit 60)\n  - M15.p95: null (limit 90)\n  - edge: [\"GS-31/0 rejected:BLOCKED_BRAND\",\"GS-31/1 rejected:BLOCKED_BRAND\",\"GS-31/2 rejected:BLOCKED_BRAND\"] (limit [])"
+    },
+    {
+      "id": "a11y-screenreader",
+      "gate": "G4",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "browser-chromium",
+      "gate": "G5",
+      "status": "fail",
+      "blockedBy": null,
+      "evidence": "[전체(ok)] → 1\n      119 |     await expect(page.getByText(label).first()).toBeVisible();\n        at /home/claude/tf-release-2/e2e/m8/matrix.spec.ts:116:28\n\n    Error Context: test-results/m8-matrix-E2E-02-⑵-S08-잡-succeeded-변형-3개-취향-그대로·용도-최적·균형-표시-chromium/error-context.md\n\n    Error Context: test-results/m8-matrix-E2E-02-⑵-S08-잡-succeeded-변형-3개-취향-그대로·용도-최적·균형-표시-chromium/error-context.md\n\n  8) [chromium] › e2e/m8/routes-static.spec.ts:38:1 › AC-01-03 앱 사용자 화면 route 목록 = S01~S14 표의 route(S15는 상태 공통 화면) \n\n    Error: expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 1\n    + Received  + 3\n\n    - Array []\n    + Array [\n    +   \"/d/[]/result\",\n    + ]\n\n      39 |   const spec = specRoutes();\n      40 |   const app = appRoutes();\n    > 41 |   expect([...app].filter((r) => !spec.has(r)).sort()).toEqual([]);\n         |                                                       ^\n      42 |   expect([...spec].filter((r) => !app.has(r)).sort()).toEqual([]);\n      43 | });\n      44 |\n        at /home/claude/tf-release-2/e2e/m8/routes-static.spec.ts:41:55\n\n    Error Context: test-results/m8-routes-static-AC-01-03--5c303-S14-표의-route-S15는-상태-공통-화면--chromium/error-context.md\n\n  8 failed\n    [chromium] › e2e/m5/flow.spec.ts:13:1 › 9.4.7 ① 익명 진단 → 로그인·동의 → 자동 제출 → 시안 3개(v_true·v_fit·v_bal, 라벨·AI 배지) \n    [chromium] › e2e/m5/screens.spec.ts:98:1 › AC-01-26 익명 제출 → 매직링크를 다른 브라우저에서 열고 로그인·동의 → 그 브라우저 S06 복원·자동 제출 \n    [chromium] › e2e/m5/screens.spec.ts:228:1 › AC-01-34 S08 미리보기 iframe: 다른 등록 도메인, sandbox=\"\", 로드 문서 <script> 0 \n    [chromium] › e2e/m5/screens.spec.ts:253:1 › AC-01-58 ③ 업종 매칭 0 브리프: photoSubstituted=true인 카드에만 drafts.photoSubstituted \n    [chromium] › e2e/m8/a11y.spec.ts:148:1 › AC-01-48 axe serious/critical 0: S01~S14 기본 상태(axe-core) \n    [chromium] › e2e/m8/matrix-fallback.spec.ts:8:1 › E2E-06 생성 장애(timeout이 모든 후보에 적용) → 폴백: 시안 ≥ 1개 '기본 시안' 표시, 잡 fallback, 무한 로딩 0 \n    [chromium] › e2e/m8/matrix.spec.ts:113:1 › E2E-02 ⑵ S08: 잡 succeeded, 변형 3개(취향 그대로·용도 최적·균형) 표시 \n    [chromium] › e2e/m8/routes-static.spec.ts:38:1 › AC-01-03 앱 사용자 화면 route 목록 = S01~S14 표의 route(S15는 상태 공통 화면) \n  170 passed (19.8m)\n[e2e/m5/screens.spec.ts @copy_schema_fail@gen_copy] → 1\nRunning 1 test using 1 worker\n\n  ✘  1 [chromium] › e2e/m5/screens.spec.ts:196:1 › AC-01-58 ① copy_schema_fail@gen_copy: drafts.templateCopy 표시, 머리 상태 partial, 비폴백 3이면 drafts.partial 없음 (30.0s)\n\n\n  1) [chromium] › e2e/m5/screens.spec.ts:196:1 › AC-01-58 ① copy_schema_fail@gen_copy: drafts.templateCopy 표시, 머리 상태 partial, 비폴백 3이면 drafts.partial 없음 \n\n    Test timeout of 30000ms exceeded.\n\n    Error: page.waitForTimeout: Test timeout of 30000ms exceeded.\n\n       at m5/helpers.ts:131\n\n      129 |     const r = await api(page, \"GET\", `/api/generations/${jobId}`);\n      130 |     if (r.body.pollAfterMs === null || Date.now() > until) return r;\n    > 131 |     await page.waitForTimeout(Number(r.body.pollAfterMs ?? 1000));\n          |                ^\n      132 |   }\n      133 | }\n      134 |\n        at waitDone (/home/claude/tf-release-2/e2e/m5/helpers.ts:131:16)\n        at /home/claude/tf-release-2/e2e/m5/screens.spec.ts:201:14\n\n    Error Context: test-results/m5-screens-AC-01-58-①-copy-c356e-l-비폴백-3이면-drafts-partial-없음-chromium/error-context.md\n\n    Error Context: test-results/m5-screens-AC-01-58-①-copy-c356e-l-비폴백-3이면-drafts-partial-없음-chromium/error-context.md\n\n  1 failed\n    [chromium] › e2e/m5/screens.spec.ts:196:1 › AC-01-58 ① copy_schema_fail@gen_copy: drafts.templateCopy 표시, 머리 상태 partial, 비폴백 3이면 drafts.partial 없음\n[e2e/m5/screens.spec.ts @cost_ramp] → 1\nRunning 1 test using 1 worker\n\n  ✘  1 [chromium] › e2e/m5/screens.spec.ts:211:1 › AC-01-58 ② 비폴백 2 + 폴백 1(cost_ramp): drafts.partial만 표시 (30.0s)\n\n\n  1) [chromium] › e2e/m5/screens.spec.ts:211:1 › AC-01-58 ② 비폴백 2 + 폴백 1(cost_ramp): drafts.partial만 표시 \n\n    Test timeout of 30000ms exceeded.\n\n    Error: page.waitForTimeout: Test timeout of 30000ms exceeded.\n\n       at m5/helpers.ts:131\n\n      129 |     const r = await api(page, \"GET\", `/api/generations/${jobId}`);\n      130 |     if (r.body.pollAfterMs === null || Date.now() > until) return r;\n    > 131 |     await page.waitForTimeout(Number(r.body.pollAfterMs ?? 1000));\n          |                ^\n      132 |   }\n      133 | }\n      134 |\n        at waitDone (/home/claude/tf-release-2/e2e/m5/helpers.ts:131:16)\n        at /home/claude/tf-release-2/e2e/m5/screens.spec.ts:214:14\n\n    Error Context: test-results/m5-screens-AC-01-58-②-비폴백--4aa7c-ost-ramp-drafts-partial만-표시-chromium/error-context.md\n\n    Error Context: test-results/m5-screens-AC-01-58-②-비폴백--4aa7c-ost-ramp-drafts-partial만-표시-chromium/error-context.md\n\n  1 failed\n    [chromium] › e2e/m5/screens.spec.ts:211:1 › AC-01-58 ② 비폴백 2 + 폴백 1(cost_ramp): drafts.partial만 표시\n[e2e/m5/screens.spec.ts @slow] → 0\nRunning 1 test using 1 worker\n\n  ✓  1 [chromium] › e2e/m5/screens.spec.ts:302:1 › AC-01-51 전역 실행 잡 5건 중 새 요청 → 거부 없이 queued, S07 대기 순번 표시, 폴링마다 순번 단조 감소(증가 0) (10.1s)\n\n  1 passed (16.8s)"
+    },
+    {
+      "id": "browser-webkit",
+      "gate": "G5",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "browser-firefox",
+      "gate": "G5",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "visual-docker-baseline",
+      "gate": "G5",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "device-smoke",
+      "gate": "G5",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "security-tests",
+      "gate": "G6",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm test:security → 0\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 hidden-attr: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 462\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 comment: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 494\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 template: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 485\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 script-text: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 426\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 meta: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 418\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 aria-hidden-none: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 506\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 zero-size: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 461\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-50 인젝션 세트 20종(직접 10 + 간접 10)\u001b[2m > \u001b[22mAC-08-50 간접 data-attr: 숨김 지시문이 있어도 추출 결과는 수치 스키마(L1 5개 ∈ [0,1])이고 숨김 없는 페이지와 같다 \u001b[33m 426\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-52 클라이언트 번들 비밀값 0·레이트 리밋 429\u001b[2m > \u001b[22mAC-08-52 이벤트 한도 초과 → 429 RATE_LIMITED(운영 조립 Deps.rateLimits) \u001b[33m 362\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m AC-08-44 외부 노출 산출물 금지 문자열(8.10.1)\u001b[2m > \u001b[22mAC-08-44 security:strings가 .next 정적 자원·메시지·OG·이메일·내보내기 템플릿을 검사해 0건(종료 0), 금지 문자열을 넣은 파일이 있으면 종료 1 \u001b[33m 1404\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[90m (2)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m38 passed\u001b[39m\u001b[22m\u001b[90m (38)\u001b[39m\n\u001b[2m   Start at \u001b[22m 06:37:39\n\u001b[2m   Duration \u001b[22m 590.89s\u001b[2m (transform 1.36s, setup 0ms, collect 2.44s, tests 587.89s, environment 0ms, prepare 141ms)\u001b[22m"
+    },
+    {
+      "id": "deps-audit",
+      "gate": "G6",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm audit --prod → 0\nNo known vulnerabilities found"
+    },
+    {
+      "id": "compliance-check",
+      "gate": "G6",
+      "status": "pass",
+      "blockedBy": null,
+      "evidence": "pnpm compliance:check → 0\ncompliance:flows: 표 9행 · 위탁 10 · 위반 0\nsecurity:strings: 검사 파일 42, 금지 문자열 0건\nsecrets:scan: 파일 1144개, 탐지 0건"
+    },
+    {
+      "id": "legal-text",
+      "gate": "G6",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "B17 temp"
+    },
+    {
+      "id": "high-risk-domains",
+      "gate": "G6",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "B21 temp"
+    },
+    {
+      "id": "asset-license-verify",
+      "gate": "G6",
+      "status": "temp",
+      "blockedBy": null,
+      "evidence": "pnpm assets:verify → 2\nasset-license-verify=temp (항목 227, temp 227)"
+    },
+    {
+      "id": "legal-checklist",
+      "gate": "G6",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "console-mfa",
+      "gate": "G6",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "processor-approval",
+      "gate": "G6",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "supabase-db-lint",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "supabase-storage-policy",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "supabase-rest-rls",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "gotrue-magiclink-e2e",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "gotrue-mfa",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "gotrue-google-metadata",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "gotrue-auth-tables",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "net-isolation-docker",
+      "gate": "G6",
+      "status": "needs_ci",
+      "blockedBy": null,
+      "evidence": "로컬 실행(STACK_PROFILE=native 또는 CI 아님, S-01)"
+    },
+    {
+      "id": "blind-p5",
+      "gate": "G7a",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "blind-p6",
+      "gate": "G7a",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "blind-p1a",
+      "gate": "G7b",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "blind-p1b",
+      "gate": "G7b",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "blind-p2",
+      "gate": "G7b",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "blind-p4",
+      "gate": "G7b",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    },
+    {
+      "id": "usability-r2",
+      "gate": "G7c",
+      "status": "manual",
+      "blockedBy": null,
+      "evidence": "사람 입력 파일 비어 있음"
+    }
+  ],
+  "tempBundles": [
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B9",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14",
+    "B15",
+    "B16",
+    "B17",
+    "B18",
+    "B19",
+    "B20",
+    "B21",
+    "B22",
+    "B24",
+    "B25"
+  ],
+  "problems": [
+    "cost-guards: fail",
+    "browser-chromium: fail"
+  ]
+}

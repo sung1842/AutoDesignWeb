@@ -1540,3 +1540,10 @@
 - 선택: 대기 문구 <p>에 aria-current="step". status가 running인데 phase가 아직 queued인 짧은 구간도 같은 대기 행으로 보인다. 화면 모양 변화 없음
 - 영향 범위: apps/web/src/app/g/[jobId]/gen.tsx
 - 되돌리기 비용: 낮음
+
+## ASM-219 · M8 · gap · 2026-12-10T07:45Z
+- 질문: release:check 2회차(df719ae 워크트리, exit 1)에서 BLK 연결 없는 fail이 cost-guards·browser-chromium 2개뿐이었다. 둘을 어떻게 처리하나?
+- 근거 탐색: 09장 9.9.1 종료 코드(BLK 기록된 fail만 → 3), 07장 7.11.2 cost-guards(`pnpm test:int -g cost`), judge.ts의 "- 단계:" 연결 규칙
+- 선택: ① cost-guards: `-t cost`가 m1/db.test의 AC-06-07만 골라 그 파일 전용 DB(tastefit_m1acc)를 만드는 마이그레이션 테스트가 빠진다 → 단계 실행기가 같은 db:reset(m1acc)을 먼저 돌린다(테스트 변경 없음). 남은 4 fail = cost_spike·usage_overrun(G-08, BLK-008)·cost_ramp·AC-01-58 ② e2e(BLK-032) ② browser-chromium: 전체(ok) 170 pass, 8 fail 모두 BLK-008·033·036, 시나리오 실행 AC-01-58 ①② = BLK-008·032 → BLOCKED.md 해당 항목에 "- 단계:" 추가. 재판정(--results 주입) exit 3, problems 0
+- 영향 범위: scripts/release/steps.ts, BLOCKED.md, reports/release-check-2.json
+- 되돌리기 비용: 낮음

@@ -105,7 +105,8 @@
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-06-40 slow"
 - 재현(M5 G-08): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-02 · AC-01-24"
 - 재현(M6 G-08, 버전 렌더 게이트): pnpm -s exec vitest run tests/acceptance/m6/versions.test.ts -t "AC-06-41"
-- 단계: a11y-auto
+- 추가(release:check 2회차, 2026-12-10, ASM-219): browser-chromium 전체(ok) 170 pass·8 fail 중 G-08 5건(flow ①·AC-01-34·58 ③·a11y AC-01-48·E2E-02/06), cost-guards 4 fail 중 cost_spike·usage_overrun(status failed) = 이 항목
+- 단계: a11y-auto, browser-chromium, cost-guards
 - 상태: open
 
 - 추가(M7 golden-eval, 2026-12-09T05:35Z, 게이트 변경 없음): eval:golden mock 96잡 전부 후보·폴백 G-08 실패 → 노출 0(NO_ELIGIBLE). 리포트 스키마·예산 중단(AC-06-64 ①②)은 녹색, 노출이 필요한 단언만 실패
@@ -329,6 +330,7 @@
 - 시도: (1) lowScoreTree를 후보 2~5에 적용 → diversity 2회(1 ok, 1 skip_repair)로 순서 붕괴 (2) 쌍의 둘째만 다른 hero → H 100으로 미달 아님. S7을 수정 루프 앞으로 옮기는 것(ASM-137)은 반영함
 - 제안(사람): ① 9.6.2 low-score-trees를 렌더 측정 조화(H1~H9)로 깎는 고정 트리로 마련하거나 ② cost_ramp에서 DIV-HERO를 면제할지 ③ 수정 대상을 변형당 1후보로 할지(4.11.2 "후보당" vs 6.2.3 "해당 변형만") 정해 주세요
 - 재현(e2e 브리지): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-58 ② e2e"
+- 단계: cost-guards, browser-chromium
 - 상태: open
 
 ## BLK-033 · M5 · locked-conflict · 2026-12-03T17:55Z
@@ -339,6 +341,7 @@
 - 제안(사람): 귀속 근거를 정해 주세요 ① 임시본 UUID(next의 draft)만으로 귀속(위 시도, 단순) ② 매직링크 발급 시 요청 브라우저 anon_id를 토큰에 묶고 콜백에서 그 anon의 임시본만 귀속(더 좁음, 06장 AuthPort 변경) ③ 기타. 정해지면 06장 6.5.3에 단계 추가
 - 분류: 잠긴 01장 AC-01-26(테스트)이 요구하는 귀속 수단이 잠긴 06장 6.4.3·6.5.3에 없음 = 잠긴 장 사이 충돌(locked-conflict). 같은 브리지에 AC-01-58 ③(BLK-008)도 있음
 - 재현(e2e 브리지): pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "AC-01-01 · AC-01-26"
+- 단계: browser-chromium
 - 상태: open
 
 ## BLK-034 · M6 · locked-conflict · 2026-12-04T02:05Z
@@ -368,6 +371,7 @@
 - 시도: 이동은 하지 않고, 결과 화면 진입 시 링크 자동 발급(POST /api/share, 기본 공개·멱등)과 "결과 공유하기" 시트를 구현(ASM-185). e2e/m4 21/21 녹색
 - 제안(사람): ① 1.5.2를 "결과 화면(/d/<id>/result)에서 링크 자동 발급, 공유 시 /r 링크 사용"으로 고치기(현재 구현) ② 또는 M4 E2E 기대 URL을 `/r/<shareId>`로 바꾸고 재잠금
 - 분류: 잠긴 01장과 잠긴 M4 수용 테스트 충돌(locked-conflict). 재현 줄 = AC-01-05(e2e quiz 완료 착지)
+- 단계: browser-chromium
 - 상태: open
 
 ## BLK-037 · M7 · locked-conflict · 2026-12-09T05:15Z
