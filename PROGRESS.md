@@ -9,7 +9,7 @@
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
 - review_pass_commit: 4519c49  # 원격 태그 푸시 403 → 태그 생성은 HUMAN_TODO(AD-020)
 - limit.next_reset_kst: 2026-12-11 19:07  # 이 세션 시작(14:07 KST)+5h 추정
-- 마지막 갱신: 2026-12-10 21:20 KST (M8-01g 추적성 완료, 남은 일은 사람 대기 BLK-035 등)
+- 마지막 갱신: 2026-12-11 19:08 KST (M8-01g 추적성 완료, 남은 일은 사람 대기 BLK-035 등)
 
 ## 실행 환경 사실(2026-11-18 점검)
 - Docker 데몬 없음(클라이언트만). 이미지 레지스트리·Playwright 브라우저 다운로드 프록시 차단.
@@ -201,6 +201,7 @@
 - [ ] release:check 요약
 
 ## 로그
+- 2026-12-11 19:08 | 변경 없음: 사람 커밋 없음, 독립 작업 없음(BLK-035 등 사람 대기)
 - 2026-12-11 14:08 | 변경 없음: 사람 커밋 없음, 독립 작업 없음(BLK-035 등 사람 대기), unlock
 - 2026-12-11 00:10 | 변경 없음: 독립 작업 없음(BLK-035 등 사람 대기), unlock
 - 2026-12-10 21:20 | 독립 작업 없음(M5~M8 남은 단위 = BLK-035 자체 잠금 등 사람 대기), unlock
@@ -215,4 +216,3 @@
 - 2026-12-10 03:05 | M8-02c browser-chromium 진단(준비 경합 수정, 브리지 전용 테스트 처리 미결), 세션 종료
 - 2026-12-10 02:56 | M8-02b release:check 1회차 96분 exit 1(reports/release-check-1.json), 실행기·BLK 연결·주석 수정(ASM-215)
 - 2026-12-10 01:15 | M8-02b TC-F-01 E2E(fonts.spec 1/1, ASM-214)·release 단계 dotenv 전달, release:check 전체 실행 시작
-- 2026-12-10 00:57 | M8-02b legal:check·fonts:budget 명령 추가(ASM-213): 법무 temp 7건, 폰트 첫 화면 최댓값 279.9KB
