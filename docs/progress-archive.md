@@ -472,3 +472,4 @@
 - 2026-12-10 03:05 | M8-02c browser-chromium 진단(준비 경합 수정, 브리지 전용 테스트 처리 미결), 세션 종료
 - 2026-12-10 02:56 | M8-02b release:check 1회차 96분 exit 1(reports/release-check-1.json), 실행기·BLK 연결·주석 수정(ASM-215)
 - 2026-12-10 03:58 | M8-02c browser-chromium 시나리오별 분할 실행(ASM-216): AC-01-51 통과, 58 ①② = BLK-008·032
+- 2026-12-10 04:50 | S02 빠른 응답 토스트 mobile 하단 바 가림 회귀 수정(ASM-217), quiz·survey 녹색
