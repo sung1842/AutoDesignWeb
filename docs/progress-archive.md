@@ -468,3 +468,4 @@
 - 2026-12-10 00:54 | M8-01b3 완료: S01 시작 거부 문구·[다시 시도], S02 오류 목 주입(UNDO·SEQ·오프라인·빠른 응답) errors.spec 24/24
 - 2026-12-10 00:49 | M8-01b3 S07·S08 다시 만들기(regenerate·확인 시트, ASM-212)·오류 목 주입 7/7, 상태 이미지 15장 재생성
 - 2026-12-10 00:57 | M8-02b legal:check·fonts:budget 명령 추가(ASM-213): 법무 temp 7건, 폰트 첫 화면 최댓값 279.9KB
+- 2026-12-10 01:15 | M8-02b TC-F-01 E2E(fonts.spec 1/1, ASM-214)·release 단계 dotenv 전달, release:check 전체 실행 시작
