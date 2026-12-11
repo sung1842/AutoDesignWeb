@@ -469,3 +469,5 @@
 - 2026-12-10 00:49 | M8-01b3 S07·S08 다시 만들기(regenerate·확인 시트, ASM-212)·오류 목 주입 7/7, 상태 이미지 15장 재생성
 - 2026-12-10 00:57 | M8-02b legal:check·fonts:budget 명령 추가(ASM-213): 법무 temp 7건, 폰트 첫 화면 최댓값 279.9KB
 - 2026-12-10 01:15 | M8-02b TC-F-01 E2E(fonts.spec 1/1, ASM-214)·release 단계 dotenv 전달, release:check 전체 실행 시작
+- 2026-12-10 03:05 | M8-02c browser-chromium 진단(준비 경합 수정, 브리지 전용 테스트 처리 미결), 세션 종료
+- 2026-12-10 02:56 | M8-02b release:check 1회차 96분 exit 1(reports/release-check-1.json), 실행기·BLK 연결·주석 수정(ASM-215)
