@@ -479,3 +479,4 @@
 - 2026-12-10 18:25 | M8-02 release:check 3회차 exit 1: golden 2단계가 로컬 eval 월 예산 누적으로 중단(환경), 나머지 BLK 연결
 - 2026-12-10 21:00 | M8-02 완료: 새 DB release:check exit 3(blockedRecorded)·problems 0, 세션 종료
 - 2026-12-10 21:12 | M8-01g qa:trace ≤M8 433/433: 매핑 48줄·m8/ui.test 브리지 22/24(BLK-008·036), ASM-220
+- 2026-12-10 21:20 | 독립 작업 없음(M5~M8 남은 단위 = BLK-035 자체 잠금 등 사람 대기), unlock
