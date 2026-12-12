@@ -475,3 +475,4 @@
 - 2026-12-10 04:50 | S02 빠른 응답 토스트 mobile 하단 바 가림 회귀 수정(ASM-217), quiz·survey 녹색
 - 2026-12-10 04:58 | HALT: guard가 524058c의 잠긴 e2e/m5/helpers.ts 수정 탐지(BLK-042), 되돌리고 종료
 - 2026-12-10 14:05 | M8-02c 전체(ok) chromium 168/178, 비BLK AC-01-31 ② 수정(대기 행 현재 단계, ASM-218)
+- 2026-12-10 16:45 | M8-02 release:check 2회차 exit 1→ cost-guards 준비·BLK 단계 연결로 재판정 exit 3(ASM-219)
