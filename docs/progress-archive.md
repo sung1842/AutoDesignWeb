@@ -476,3 +476,4 @@
 - 2026-12-10 04:58 | HALT: guard가 524058c의 잠긴 e2e/m5/helpers.ts 수정 탐지(BLK-042), 되돌리고 종료
 - 2026-12-10 14:05 | M8-02c 전체(ok) chromium 168/178, 비BLK AC-01-31 ② 수정(대기 행 현재 단계, ASM-218)
 - 2026-12-10 16:45 | M8-02 release:check 2회차 exit 1→ cost-guards 준비·BLK 단계 연결로 재판정 exit 3(ASM-219)
+- 2026-12-10 18:25 | M8-02 release:check 3회차 exit 1: golden 2단계가 로컬 eval 월 예산 누적으로 중단(환경), 나머지 BLK 연결
