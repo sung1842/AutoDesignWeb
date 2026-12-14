@@ -362,7 +362,7 @@
 - 제안(사람): ① 사람이 AD-031 절차를 직접 실행(삭제 커밋 → 같은 내용 test(acc) 커밋 → guard:self-lock → 잠금 커밋) ② 또는 자체 잠금 규칙 4를 "HEAD 커밋에서 추가 또는 수정된 파일"로 넓히는 결정(사람 잠금 대상 scripts/guard 변경)
 - 분류: 환경 권한(에이전트 단독 해결 불가). verify:m6·m6-done 태그는 자체 잠금 뒤에 진행
 - 추가(2026-12-04): M7 수용 테스트(tests/acceptance/m7 13파일·e2e/m7)도 같은 절차로 잠가야 한다(M7-01g). 해소 방식이 정해지면 m6·m7을 함께 처리
-- 상태: open
+- 상태: resolved 2026-12-14 — 저장소 소유자가 대화에서 승인, 2fe2414(삭제)·8dde6cd(test(acc) 재추가, 바이트 동일)·guard:self-lock 31파일(m6·m7 acceptance·e2e)
 
 ## BLK-036 · M7 · locked-conflict · 2026-12-09T05:05Z
 - 대상: 01장 1.5.2 머리말 "진단 완료 직후 결과 공유 링크 발급 → `/r/[shareId]`로 이동" ↔ e2e/m4/survey.spec.ts(자체 잠금) 35행 `toHaveURL(/\/d\/<uuid>\/result$/)`

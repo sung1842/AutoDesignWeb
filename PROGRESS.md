@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-042 사람 승인으로 해소(2026-12-10, helpers.ts 대기 6줄 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-14T13:21Z, since: 2026-12-14T14:28Z}
+- lock: {owner: 2026-12-14T13:21Z, since: 2026-12-14T14:32Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -219,3 +219,4 @@
 - 2026-12-14 22:50 | M5 live 어댑터(Claude 주·Gemini 폴백, AD-038)·llm:live-smoke: 실호출 잡 1건 레이아웃 6·카피 스키마 통과, $0.24, 노출 0(G-08)
 - 2026-12-14 23:23 | Supabase 전환 1: 스키마(마이그레이션 10, 소유자가 SQL Editor 적용·테이블 52 확인)·storage supabase 드라이버·버킷 7 왕복 OK
 - 2026-12-14 23:28 | Supabase 전환 2: AuthPort supabase(GoTrue)·env 드라이버 선택(web·worker·retention·survey:build)·auth-check 실호출 OK(AD-039)
+- 2026-12-14 23:32 | BLK-035 해소(소유자 승인): m6·m7 수용 테스트 test(acc) 8dde6cd·자체 잠금 31파일

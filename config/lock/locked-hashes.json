@@ -1885,6 +1885,192 @@
       "lockedBy": "agent",
       "lockedAt": "2026-12-09T05:27:45Z",
       "commit": "e2b6faf"
+    },
+    "tests/acceptance/m6/assets.test.ts": {
+      "sha256": "f3cd08ed90aa4e73e877a3a7c3d3936c79ba36d6c14544ac1a26dd60f21424d4",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m6/editor.test.ts": {
+      "sha256": "6171695822319b9357411c86d551705a5e86a888088fc43ad85aca6b91059988",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m6/exports.test.ts": {
+      "sha256": "000c3c7003818b8de2ab2f4a106a03ac78a01dee1d2b77414b964e52f3958c86",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m6/followup.test.ts": {
+      "sha256": "f704c484e600f03d80496314f616ec754dc8f053f37929a0a18b16afd5972ae9",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m6/pricing.test.ts": {
+      "sha256": "a3e7dc1a626616f043ca75af21ca8105ce4ee174d2b126a4bf154aafe52cd050",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m6/share.test.ts": {
+      "sha256": "03e4acb5b85949963bb019955b81ec250ef1cad5979b09c3a2f4e02ecfb3362b",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m6/ui.test.ts": {
+      "sha256": "6fe00c3e6efedc7753689c6ffd0eb28a19cd1876649174823a4a2223576f3e88",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m6/versions.test.ts": {
+      "sha256": "7ba711c20cd4dde03f3d6f0c218882776157b9694c258d30a03cfbd7b4e7dc0f",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/account-delete.test.ts": {
+      "sha256": "3c45a506c497586affa6e647ca6f2819c336a29fa4bea39bd42808a686339764",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/admin.test.ts": {
+      "sha256": "fdb4e6d363338818e407435293c590ea719e44df1ec3969c44daad5a58de0445",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/contracts.test.ts": {
+      "sha256": "3d1fb8cbc2fa29546c420d17f955ff7841d350da52d7c6c31afbd7a71c70ce45",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/eval-tools.test.ts": {
+      "sha256": "6d29c9c16370dc462cf09799bef0ad4c1efc1a51518e05bc7849afd533922cb1",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/golden-eval.test.ts": {
+      "sha256": "420254c25f346711b7c8021bb7c07e2946ff12badfe27dfbf78779ff3b21870b",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/helpers.ts": {
+      "sha256": "a975e0f4adb28c547e3fa2b231e678c61022ddeb7eb23c5f796767c5c6d8de73",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/ingest.test.ts": {
+      "sha256": "7f0c5b4947e77e51adea7671a84ef996ef0b80c2b8137e1ac9d88a9bf7664264",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/kpi.test.ts": {
+      "sha256": "4c5bc873013d335f5777b2c46673060e1775b0794edc9b78db6ef2c5513e787e",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/ops.test.ts": {
+      "sha256": "98d90dca814c9d9bed6782827011a282e619eb877aef735dcc8d766317beaa6d",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/privacy.test.ts": {
+      "sha256": "20f16f8adf1972002f461b89c904a47a42477c66ba45e9fb146b3b0518a98580",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/ratelimit.test.ts": {
+      "sha256": "05288fef1f994635e083aa12a24b7b7a6c9fae5d513fb82f492f1ef5a6000ac6",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/ref-data.test.ts": {
+      "sha256": "8c943e8201ebf52f6cb21f1fa32a217a511fb6c02d78f27a0398960bff7ac373",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/release-prep.test.ts": {
+      "sha256": "9f32c86c91cd7ae475968b8dd251e73e7e36edaa5017401450238258c67c668a",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/requests.test.ts": {
+      "sha256": "8a13905e5bc830831043ae913230eed5b4e160cdb12edd190c5206aa8c59137c",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "tests/acceptance/m7/retention.test.ts": {
+      "sha256": "72291ff24cf4c1f240237f1634a372878f6f415431587832f0061e47b4b48c1b",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m6/compare.spec.ts": {
+      "sha256": "d495ed2726ef48d516dd1bb11d0ae522f0434adb38fae324336d0d0f756512b1",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m6/edit.spec.ts": {
+      "sha256": "0d78efc701dcebb74fdb50fe386c9b758987938875022606c2313613c0434dbe",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m6/export.spec.ts": {
+      "sha256": "f090f1d57639f84c8af452274d74bea44cab6bd5b47aa278305e142cbe727171",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m6/helpers.ts": {
+      "sha256": "964b5d1567c584a5f0d3f193a06fb63fa0eb58e0fec966e4251e2825ee9cd2ce",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m6/j1.spec.ts": {
+      "sha256": "88bb370c35c3748f02632ca04f6c23ac16efe9b2c6982aba5473732a33568be4",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m6/me.spec.ts": {
+      "sha256": "ac6e25093134fbb97b561666dff93545fedd328e81010fbee532f8e9eeb23b74",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m6/share.spec.ts": {
+      "sha256": "ff95ebd28934e73b74f7e369e8845b54b19310ba790b329bd071997cbac4519c",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
+    },
+    "e2e/m7/admin.spec.ts": {
+      "sha256": "36cd8c0517f74146466eb3f07b05a1851c9737782abab8373a17903a0d5fe74f",
+      "lockedBy": "agent",
+      "lockedAt": "2026-12-14T14:32:31Z",
+      "commit": "8dde6cd"
     }
   }
 }
