@@ -386,7 +386,7 @@ export const MISC_CSS = `/* C17 Divider · C18 Wordmark */
   text-decoration: none;
   white-space: nowrap;
 }
-.tf-wordmark--footer { font-size: var(--tf-type-h3); }
+.tf-wordmark--footer { font-size: var(--tf-type-h3); white-space: normal; }
 .tf-wordmark--big-type { font-size: var(--tf-type-display); white-space: normal; }
 a.tf-wordmark {
   display: inline-flex;

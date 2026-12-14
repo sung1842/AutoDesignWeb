@@ -1,6 +1,7 @@
 // 04장 4.9 결정론적 컴파일러: DesignSpec + 확정 LayoutTree(PageSchema) → 정적 HTML 문자열.
 // 순수·isomorphic(4.9.1): node API·DOM·날짜·난수 미사용(CM-14). 텍스트는 전부 이스케이프(CM-05).
 // 블록 템플릿(CM-01)은 blocks/에 variant별로 등록하고, 없으면 일반 템플릿(generic)으로 그린다.
+import { expectedSizeImpl, HEADLINE_SPEC } from "@tastefit/design-spec/headline";
 import { rootCss } from "@tastefit/design-spec/tokens-css";
 import { stylesCss } from "./css/sources.js";
 import { textRoleCss, type TextRole } from "./css/text-roles.js";
@@ -299,7 +300,37 @@ function sectionHtml(
 /** 03장 C08: sticky는 프리셋 T2·T7만(ASM-048). */
 export const STICKY_NAV_TYPES: ReadonlySet<string> = new Set(["T2", "T7"]);
 
-function navHtml(tree: PTree, brand: string, typeId: string, sig?: SignatureLike): Html {
+/**
+ * 04장 4.10.2 `nav.wordmark` 넘침(T-30, ASM-226): 토큰 계산(렌더 측정 없음, 클라이언트·서버 동일).
+ * nav 한 줄 예산 = 3.8.1 headlineBudget 계수, 글자 영역 = 1280 콘텐츠 4/12 − 거터, 375 텍스트 폭 3/4(메뉴 버튼 자리).
+ * t-lead 예산 안 → 그대로, 넘치면 t-body, 그래도 넘치면 줄바꿈 허용(375 2줄, nav 높이 auto).
+ */
+export function navWordmarkFit(
+  name: string,
+  tokens: Record<string, unknown>,
+  containerPx: number,
+): { step: "t-body" | null; wrap: boolean } {
+  const n = [...name.replace(/\s+/g, "")].length;
+  const width = (vw: number): number =>
+    vw >= HEADLINE_SPEC.desktopVw
+      ? Math.floor((Math.min(containerPx, HEADLINE_SPEC.contentMax) * 4) / 12 - HEADLINE_SPEC.gutter)
+      : Math.floor((HEADLINE_SPEC.mobileText * 3) / 4);
+  const fits = (step: string): boolean =>
+    [HEADLINE_SPEC.desktopVw, 375].every((vw) => {
+      const per = Math.floor(width(vw) / (expectedSizeImpl(tokens, step, vw) * HEADLINE_SPEC.glyphW));
+      return n <= Math.floor(per * HEADLINE_SPEC.keepAll);
+    });
+  if (fits("t-lead")) return { step: null, wrap: false };
+  return { step: "t-body", wrap: !fits("t-body") };
+}
+
+function navHtml(
+  tree: PTree,
+  brand: string,
+  typeId: string,
+  sig?: SignatureLike,
+  fit: { step: string | null; wrap: boolean } = { step: null, wrap: false },
+): Html {
   const links = tree.nav.items.map((it) =>
     el(
       "a",
@@ -336,7 +367,17 @@ function navHtml(tree: PTree, brand: string, typeId: string, sig?: SignatureLike
     el(
       "nav",
       { class: "tf-container tf-navbar__inner", "aria-label": "주요 메뉴" },
-      el("a", { class: "tf-wordmark", "data-role": "nav.wordmark", href: "#main" }, brand),
+      el(
+        "a",
+        {
+          class: "tf-wordmark",
+          "data-role": "nav.wordmark",
+          "data-step": fit.step,
+          "data-wrap": fit.wrap ? "on" : null,
+          href: "#main",
+        },
+        brand,
+      ),
       el("div", { class: "tf-navbar__links" }, ...links),
       el(
         "details",
@@ -507,7 +548,18 @@ export function compilePageImpl(
   const body = join([
     el("a", { class: "tf-skip-link", "data-role": "nav.link", href: "#main" }, SKIP_LINK_KO),
     ...(sig?.id === "SIG-07" && sig.apply_to.includes("page") ? [grainHtml()] : []),
-    navHtml(tree, brand, spec.type_id, sig),
+    navHtml(
+      tree,
+      brand,
+      spec.type_id,
+      sig,
+      navWordmarkFit(
+        brand,
+        spec.tokens as Record<string, unknown>,
+        (spec.tokens as { layout?: { container?: { $value?: { value?: number } } } }).layout
+          ?.container?.$value?.value ?? HEADLINE_SPEC.contentMax,
+      ),
+    ),
     el("main", { id: "main" }, ...sections),
     footerHtml(tree, sig, brand),
   ]);

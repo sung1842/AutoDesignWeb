@@ -1590,3 +1590,10 @@
 - 영향 범위: packages/llm/src/mock.ts(synthDeck)
 - 되돌리기 비용: 낮음
 - 참고: mixed@4(ASM-221)는 전 섹션 pad 0이 AIL-07 (b) error가 되어 "warn 3개"가 아니라 error(G-09)로 노출 불가가 된다. 04장 4.12 lint.warn = 규칙 ID 집합이라 트리 변경만으로 서로 다른 warn 규칙 3개를 만들 수단이 부족 → BLK-028 결정과 함께 둔다(이번에 바꾸지 않음)
+
+## ASM-226 · M5 · gap · 2026-12-14T22:20Z
+- 질문: 04장 4.10.2 `nav.wordmark` 넘침(t-lead → t-body → 375 2줄 허용, nav 높이 auto)의 예산 폭과 푸터(big-type 아님) 워드마크 넘침 처리(AC-04-46 ② 30자에서 G-06 겹침·G-04 가로 넘침, verify:m5 미해결 실패)
+- 근거 탐색: 04장 4.10.2·AC-04-46 ②, 03장 3.1.5a nav.wordmark·3.8.1 headlineBudget 계수, AC-03-45 ④(하향 단계 허용), M6 AC-06-41 넘침 픽스처(라틴 40자 연속 → G-04 기대)
+- 선택: ① renderer `navWordmarkFit(name, tokens, container)` = 3.8.1 계수로 한 줄 예산(1280 글자 영역 = 콘텐츠 4/12 − 24, 375 = 343 × 3/4, ×0.85). t-lead 초과 → `data-step="t-body"`, t-body도 초과 → `data-wrap="on"`(white-space normal, flex 축소, 높이 auto. 줄바꿈은 768 이상에서도 필요할 때만 생김) ② `.tf-wordmark--footer`는 white-space normal(한글은 음절 사이 줄바꿈, 끊김 없는 라틴 연속은 그대로 넘쳐 G-04 → 수정 루프)
+- 영향 범위: packages/renderer/src/compile.ts, css/components.ts, css/blocks/chrome.ts
+- 되돌리기 비용: 낮음
