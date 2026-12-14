@@ -1,5 +1,21 @@
 # 사람이 해야 할 일
 
+## 요약: 남은 마일스톤을 막는 결정(2026-12-15 08:20 KST 정리)
+M0~M4 완료. 구현 가능한 독립 작업은 거의 소진됐고, M5~M8 완료는 아래 사람 결정에 달려 있습니다. 위에서부터 처리하면 효과가 큽니다(상세는 BLOCKED.md 같은 ID).
+| 순 | ID | 막는 것 | 필요한 결정(한 줄) |
+|---|---|---|---|
+| 1 | BLK-027 | M5(AC-08-39)·live 전부 | LLM 공급자 확정 → models.yaml compliance L1~L5·pricing, processors.yaml approved 기입(사람만) |
+| 2 | BLK-046 | M5 | AC-08-41b 테스트에 select 호출 추가 후 relock(권장) 또는 선택 전 GET에 v1 보기 |
+| 3 | BLK-045 | M5 골든 | 골든 수용 테스트의 일 예산(GEN_DAILY_BUDGET_USD) 처리 방식 |
+| 4 | BLK-028·032 | M5 시나리오 | mixed@4 수정 대상 규칙, cost_ramp 산술(4.11.2·6.9.4 ⑦) |
+| 5 | BLK-033 | M5 E2E | 다른 브라우저 매직링크 귀속 근거(draft UUID 능력 토큰 안 검토됨) |
+| 6 | BLK-043 | M6 | 잠긴 M6 테스트 2건이 G-08 미실행 시절 전제 → 테스트 수정·relock |
+| 7 | BLK-034 | M5·M6 골든 | GS-31 브랜드명 "토스"를 가상 이름으로 교체 |
+| 8 | BLK-036·037·038·039·044 | M7 | 잠긴 M7 테스트와 01·06·07장 충돌(경로 /r, 오류 카탈로그 파서, embedding 컬럼, prompt_version 형식, mixed 원가 M14) |
+| 9 | BLK-040·041 | M8 | 동시 10건 대기 기준식, coverage·lighthouse 도구 허용 목록 |
+| 10 | BLK-022 | M4 골든·출시 | 사람 데이터 묶음(특히 B18 정규화기·B12 설문 자산) 투입 |
+M8 수용 테스트 자체 잠금(test(acc) 재추가 커밋)도 BLK-035처럼 사람 승인이 필요합니다.
+
 자율 세션이 대신할 수 없어서 넘긴 일들. 처리하면 체크하고 커밋하세요.
 
 - [x] (2026-11-19 02:43 KST) 예약 실행 세션에서는 일회성 재개 예약 작업(`create_trigger`)을 만들 수 없음(사용자 승인 필요로 거부됨). CLAUDE.md 0-5절의 "초기화 직후 재개 예약"은 대화 세션에서만 가능. 3시간 정기 작업이 안전망으로 계속 돌므로 진행은 됨. 원하면 정기 작업 주기를 조정하거나, 0-5절을 "가능할 때만"으로 완화할지 결정.  → 해결(2026-11-19): 재개 예약 대신 정기 예약을 매시간 실행으로 변경, CLAUDE.md 0-5 개정
@@ -31,7 +47,7 @@
 - [ ] (ASM-017) processors.yaml(08장 8.7.6)과 흐름표(06장 6.1.3)의 processor_id·items 불일치 정리(llm-judge·llm-secondary 항목 추가, turnstile/cloudflare-turnstile 통일, vercel items)
 - [ ] (BLK-006) package.json·`.guard/verify-scripts.json`에 `verify:schema-parity` 추가 후 relock해 주세요(구현은 `pnpm db:schema-parity`로 완료, BLOCKED.md BLK-006)
 - [ ] (BLK-007) 사양 상수 표(07장 7.12.1)에 브랜드 hue 허용 5°·보정 사유 기준 0.20 행을 추가하고 M2 수용 테스트에 두 대조를 넣어 relock해 주세요(BLOCKED.md BLK-007)
-- [ ] (BLK-008) dependency-allowlist에 axe-core(MPL-2.0) 추가 여부를 결정하고, 추가하면 AC-03-15·G-08 axe 검사를 수용 테스트에 넣어 relock해 주세요(BLOCKED.md BLK-008)
+- [x] (BLK-008, 2026-12-14 해소 AD-040) dependency-allowlist에 axe-core(MPL-2.0) 추가 여부를 결정하고, 추가하면 AC-03-15·G-08 axe 검사를 수용 테스트에 넣어 relock해 주세요(BLOCKED.md BLK-008)
   - 2026-12-03 추가: 이 항목이 M5 완료를 막습니다. M5 생성 파이프라인은 G-08(axe) 없이는 모든 후보·폴백이 노출 불가라, e2e/m5 화면 테스트 7건이 실패하고 verify:m5가 통과할 수 없습니다(reports/verify-m5-2.json)
 - [ ] (ASM-028) design-spec calibrate의 κ 구간 경계 0.75·moved_axes 0.20을 감사 회피용이 아닌 사양 상수 표 객체(KAPPA_BANDS·CALIB_SPEC)로 둔 것이 괜찮은지 확인해 주세요. BLK-007의 SC 행 추가 시 함께 정리 가능
 - [ ] (ASM-030) JSON Schema 검증기(ajv 등)를 dependency-allowlist에 넣을지 결정해 주세요. 지금은 data-contracts의 최소 검증기로 data/tokens/schema.json을 검증합니다
@@ -89,7 +105,7 @@
 ## BLK-034 (M6) · 2026-12-04
 - 07장 골든 GS-31·TC-B-04의 브랜드명 "토스Toss 페이"가 08장 고위험 브랜드(토스)라 브리프에서 거부됩니다. 이름을 가상 이름(예: "한빛Hanbit 노트👨‍👩‍👧")으로 바꿀지, GS-31을 "거부 기대" 케이스로 바꿀지 정해 주세요. 상세: BLOCKED.md BLK-034
 
-## BLK-035 (M6) · 2026-12-04
+## BLK-035 (M6) · 2026-12-04 — 해소 2026-12-14(AD-040)
 - M6 수용 테스트 자체 잠금이 막혔습니다. 에이전트의 "테스트 파일 삭제 후 같은 내용 재추가" 커밋(AD-031, M2·M4·M5에서 쓴 절차)이 이 환경의 자동 승인에서 거부됩니다. 사람이 직접 실행하거나(`git rm -r tests/acceptance/m6 e2e/m6` 커밋 → 같은 파일 복원 `test(acc): m6 acceptance tests` 커밋 → `pnpm guard:self-lock tests/acceptance/m6 e2e/m6` → 잠금 해시 커밋), 다른 잠금 방식을 정해 주세요. 그 뒤 에이전트가 verify:m6를 이어 갑니다.
 - (추가) M7 수용 테스트도 같은 절차가 필요합니다: `tests/acceptance/m7 e2e/m7`(M7-01g). M6와 함께 처리해 주시면 됩니다.
 
@@ -141,3 +157,6 @@
 
 ## BLK-046 (M5) · 2026-12-14
 - 잠긴 M5 남용 판정 테스트(AC-08-41b)가 시안 선택(select, v1 생성) 없이 현재 버전을 읽어 실패합니다. 테스트에 select 호출을 넣을지(relock), 선택 전 GET에도 v1 보기를 줄지 정해 주세요. 상세: BLOCKED.md BLK-046
+
+## BLK-043 (M6) · 2026-12-14
+- 잠긴 M6 테스트 2건이 G-08 미실행 시절을 전제합니다: versions.test AC-06-41이 T4 허용 밖 shadow 0을 저장(422), e2e export.spec AC-01-41이 "저장본 G-08 failed"를 기대. 테스트 값(shadow 1·2)·전제 수정 후 relock해 주세요. 상세: BLOCKED.md BLK-043
