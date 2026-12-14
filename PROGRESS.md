@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-042 사람 승인으로 해소(2026-12-10, helpers.ts 대기 6줄 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-14T22:07Z, since: 2026-12-14T22:08Z}
+- lock: {owner: 2026-12-14T22:07Z, since: 2026-12-14T22:40Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -186,7 +186,7 @@
   - [~] 05 신고·문의·권리 요청: [x] a API(support.ts: 문의·verify 링크·자동 비공개·메일 하루 1통·mine=1 shareStatus, 메일 템플릿 5종, requests.test 8/8) [x] b 신고 모달(S13 #report 인라인·/r ReportDialog, report_submit 서버 이벤트, ASM-184. S14 /support는 04e) [x] c 결과 공유 자동 발급·공유 시트(ASM-185). /r 이동은 BLK-036(잠긴 M4 E2E 충돌) [x] d 결과 카드 이미지 저장(캔버스)·OG 8장(og:build)·/r og:image(ASM-188)
   - [~] 06 [ ] live provider 어댑터(공급자 미확정 → BLK-027) [x] eval:golden 실행기·지표 M1~M15·G·판정·release:check G2(ASM-186). 스모크 8잡: 전부 NO_ELIGIBLE(BLK-008) → verdict FAIL [x] golden-eval.test 전체 실행(48분): 스키마·예산 ①②④ 녹색, 노출 필요 4건 = BLK-008 재현 줄, ③ = BLK-039
   - [x] 07 배포 산출물(worker.Dockerfile 진입점·데이터·HEALTHCHECK 수정, deploy/fly.worker{,.stg}.toml, apps/web/vercel.json, 빌드 needs_ci)·.gitleaks.toml + pnpm secrets:scan(탐지 0), ASM-187
-  - [ ] 08a M7 테스트가 부르는 미구현 명령: [x] env:check-browsers(AC-06-34) [x] errors:map(AC-01-60①)+error.<CODE> 문구 35(ASM-189) [x] db:migrate-check(AC-06-33) [~] api-parity(⑪, 이름은 api:parity — verify:* 잠금 BLK-037 ⑥): 스크립트·관리자 라우트 파일 23개·POST /api/mockups/:id/feedback(API) 추가, 누락 89→19(ROUTES res/req 연결 ASM-190, 남은 19 = 관리자 다중 메서드·health/deep, M4 ① 51개 고정과 충돌 BLK-037) [x] S08 시안 피드백 UI(1.7, 좋아요·별로예요·사유 칩) [x] copy:lint(AC-01-49, MC-8 충돌 ASM-191) [x] compliance:flows(AC-06-58, processors 확정 전 country 표시) [~] ingest: [x] capture·captureMany·compliance 버킷·트렌드(ingest.test 11/11, ASM-193) [x] CLI ingest quota·optout(ASM-194) [ ] ingest tag(mock은 BLK-027 무관. 메모: 시험 m7/ref-data AC-05-16~18. temp DB는 캡처(픽스처 24, 스크린샷 없음)와 사람 라벨(시드 60, 캡처 없음)이 겹치지 않음 → 대상·ρ/κ 표본 규칙 ASM 필요. 5.6.2 l2 키(depth_id 등)↔03장 택소노미 id 대응(05장 930행 인터페이스 표) 확인. 미지 processor는 mock에서도 exit 1·llm_calls 0) · AC-05-12a embedding = BLK-038 [x] eval:blind:score [x] eval:compare(ASM-192) [x] eval:golden 0단계 compliance [x] eval:baseline(Mock 2종, 잠금 프롬프트·부록 자체 잠금) [x] eval:golden 끊긴 잡 정리·판정 줄 출력(AC-07-03) [!] ERROR_STATUS enum 대조·live 키 web 기동 거부(⑦) → BLK-037
+  - [ ] 08a M7 테스트가 부르는 미구현 명령: [x] env:check-browsers(AC-06-34) [x] errors:map(AC-01-60①)+error.<CODE> 문구 35(ASM-189) [x] db:migrate-check(AC-06-33) [~] api-parity(⑪, 이름은 api:parity — verify:* 잠금 BLK-037 ⑥): 스크립트·관리자 라우트 파일 23개·POST /api/mockups/:id/feedback(API) 추가, 누락 89→19(ROUTES res/req 연결 ASM-190, 남은 19 = 관리자 다중 메서드·health/deep, M4 ① 51개 고정과 충돌 BLK-037) [x] S08 시안 피드백 UI(1.7, 좋아요·별로예요·사유 칩) [x] copy:lint(AC-01-49, MC-8 충돌 ASM-191) [x] compliance:flows(AC-06-58, processors 확정 전 country 표시) [~] ingest: [x] capture·captureMany·compliance 버킷·트렌드(ingest.test 11/11, ASM-193) [x] CLI ingest quota·optout(ASM-194) [x] ingest tag(tag.ts, ASM-227: 평가 59·관측 24, ref-data 비전 3건 녹색. live 품질은 사람 라벨·캡처 뒤) · AC-05-12a embedding = BLK-038 [x] eval:blind:score [x] eval:compare(ASM-192) [x] eval:golden 0단계 compliance [x] eval:baseline(Mock 2종, 잠금 프롬프트·부록 자체 잠금) [x] eval:golden 끊긴 잡 정리·판정 줄 출력(AC-07-03) [!] ERROR_STATUS enum 대조·live 키 web 기동 거부(⑦) → BLK-037
   - [x] 08b docs/runbook.md·docs/runbooks/privacy-incident.md(M8 산출물 선작성)
   - [ ] 08 verify:m7 → m7-done
 - M8 계획(9.4.10, AC: 00-05·08·24, 01-03·44~48, 02-32, 03-40, 04-27~29·40~42, 05-19~21·26~32, 06-37, 07-10~12·14·19·21, 08-44·45·49~54, 09-06·10·12·16·19b. M5~M7 사람 대기 중 9.5.3 독립 작업):
@@ -201,7 +201,6 @@
 - [ ] release:check 요약
 
 ## 로그
-- 2026-12-14 22:50 | M5 live 어댑터(Claude 주·Gemini 폴백, AD-038)·llm:live-smoke: 실호출 잡 1건 레이아웃 6·카피 스키마 통과, $0.24, 노출 0(G-08)
 - 2026-12-14 23:23 | Supabase 전환 1: 스키마(마이그레이션 10, 소유자가 SQL Editor 적용·테이블 52 확인)·storage supabase 드라이버·버킷 7 왕복 OK
 - 2026-12-14 23:28 | Supabase 전환 2: AuthPort supabase(GoTrue)·env 드라이버 선택(web·worker·retention·survey:build)·auth-check 실호출 OK(AD-039)
 - 2026-12-14 23:32 | BLK-035 해소(소유자 승인): m6·m7 수용 테스트 test(acc) 8dde6cd·자체 잠금 31파일
@@ -217,3 +216,4 @@
 - 2026-12-15 07:25 | AC-04-46 ② 해소: nav 워드마크 t-body·줄바꿈(4.10.2)·푸터 워드마크 줄바꿈(ASM-226), 단독 녹색
 - 2026-12-15 08:05 | acceptance:m5 155/187: 실패는 BLK-027·028·032·033·045(골든 일 예산)·046(select 전 버전) 귀속
 - 2026-12-15 08:30 | 세션 종료: ingest tag 사전 조사 메모(M7-08a)
+- 2026-12-15 07:40 | M7-08a ingest tag: 5.6 태깅·ρ/κ·융합·κ 미달 null 저장·예산·처리자 검사(ASM-227), ref-data 5/6(12a=BLK-038)

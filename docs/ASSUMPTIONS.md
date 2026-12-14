@@ -1597,3 +1597,10 @@
 - 선택: ① renderer `navWordmarkFit(name, tokens, container)` = 3.8.1 계수로 한 줄 예산(1280 글자 영역 = 콘텐츠 4/12 − 24, 375 = 343 × 3/4, ×0.85). t-lead 초과 → `data-step="t-body"`, t-body도 초과 → `data-wrap="on"`(white-space normal, flex 축소, 높이 auto. 줄바꿈은 768 이상에서도 필요할 때만 생김) ② `.tf-wordmark--footer`는 white-space normal(한글은 음절 사이 줄바꿈, 끊김 없는 라틴 연속은 그대로 넘쳐 G-04 → 수정 루프)
 - 영향 범위: packages/renderer/src/compile.ts, css/components.ts, css/blocks/chrome.ts
 - 되돌리기 비용: 낮음
+
+## ASM-227 · M7 · gap · 2026-12-14T22:20Z
+- 질문: `pnpm ingest tag`(ASM-179 ③)의 대상·표본, 5.6.2 l2 키와 03장 택소노미 키 대응(5.6.2 `palette_structure_id`·`image_style_id`는 05장에만 있음), temp 환경에서 캡처 없는 시드의 이미지
+- 근거 탐색: 05장 5.6.1~5.6.4·5.7.3·AC-05-16~18, 06장 vlm_tags·llm_calls(purpose ref_tag)·env 표 REF_TAGGING_BUDGET_USD, data/taxonomy/taxonomy.json, db:seed temp 라벨(op·primary, l2 = 03장 키)
+- 선택: ① l2 대응 = depth_id↔depth.style, layout_pattern_id↔layout.grid_mode, palette_structure_id↔color.palette_id, image_style_id↔media.mode(열거값 = 택소노미 values). texture_grain은 사람 라벨 대응이 없어 κ 측정 불가 → 항상 null 저장 ② 대상 = active 사이트. op·primary 라벨 있음 = 평가 집합(ρ·κ, 캡처 있으면 원값 저장), 없음 = 관측 집합(최신 ok 캡처 필수, κ 미달 속성 null 저장). 이미지 = ref-screenshots full을 960×1800(top cover). live는 스크린샷 없으면 건너뜀, mock은 결정적 자리표시 바이트(외부 전송 없음) ③ ρ = Spearman(vlm 중앙값 정규화 vs 라벨 (y−1)/4), 융합 = 5-fold 학습 fold MSE 역수 가중(auto = 최신 reference_l1, 없으면 vlm만) ④ 검증 = 구조 위반 무효(1회 repair_schema 재요청 후 schema_invalid 기록), l2 범위 밖 값만 null ⑤ 처리자: processors.yaml 미등록은 mock도 호출 0·종료 1, live는 승인·effective_from까지 ⑥ 예산 = 호출 전 추정(6.9.4 ③)이 REF_TAGGING_BUDGET_USD 초과 시 중단·종료 1 ⑦ Mock tagText l2는 위 키의 열거값을 입력 해시로 고름(이전엔 빈 문자열)
+- 영향 범위: apps/ingest/src/{tag,cli}.ts, packages/llm/src/mock.ts
+- 되돌리기 비용: 낮음

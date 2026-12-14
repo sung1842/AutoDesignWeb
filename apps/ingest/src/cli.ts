@@ -1,11 +1,12 @@
 // pnpm ingest <quota|optout|tag> — 05장 관리자 로컬 CLI(ASM-179·ASM-194).
 //   quota [--seed <file>]  : 5.2.2 분포 할당 판정(차원별 줄 + 마지막 `위반 0` 또는 위반 목록·종료 1)
 //   optout <domain>        : 5.13.3 opt-out 배치(관리자 ADM-07·ADM-11과 같은 runOptout)
-//   tag                    : 5.6 비전 태깅(ref_tagger) — 공급자·사람 라벨 확정 전 미구현(종료 1)
+//   tag --runs N --report f: 5.6 비전 태깅(ref_tagger, tag.ts·ASM-227). 처리자 미등록·예산 초과는 호출 0·종료 1
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createDbPort, runOptout } from "../../../packages/db/src/index.js";
 import { etldPlusOne } from "../../../scripts/data/validate.js";
+import { runTag } from "./tag.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 type Item = Record<string, unknown>;
@@ -168,12 +169,7 @@ async function main(): Promise<number> {
       await db.close();
     }
   }
-  if (cmd === "tag") {
-    process.stderr.write(
-      "ingest tag: 비전 태깅은 ref_tagger 공급자·사람 라벨 확정 뒤(BLK-027, ASM-194)\n",
-    );
-    return 1;
-  }
+  if (cmd === "tag") return runTag(rest, process.env);
   process.stderr.write("ingest <quota|optout|tag>\n");
   return 2;
 }

@@ -593,19 +593,22 @@ function tagText(c: MockCall): string {
     .update(JSON.stringify(c.input ?? null))
     .digest();
   const axes = ["expression", "temperature", "shape", "density", "depth"];
+  // 5.6.2 l2 키 ↔ 03장 택소노미 키(ASM-227 ①). 값은 입력 해시로 결정적으로 고른 열거값
   const tax = data().taxonomy as unknown as { id: string; values: string[] }[];
-  const first = (prefix: string): string =>
-    tax.find((t) => t.id.startsWith(prefix))?.values[0] ?? "";
+  const pick = (key: string, n: number): string => {
+    const vs = tax.find((t) => t.id === key)?.values ?? [];
+    return vs[(h[8 + n] ?? 0) % Math.max(vs.length, 1)] ?? "";
+  };
   return JSON.stringify({
     axes: Object.fromEntries(
       axes.map((a, n) => [a, { score: ((h[n] ?? 0) % 5) + 1, evidence: "mock" }]),
     ),
     l2: {
-      depth_id: first("depth"),
-      layout_pattern_id: first("layout"),
-      palette_structure_id: first("palette"),
-      image_style_id: first("image"),
-      texture_grain: false,
+      depth_id: pick("depth.style", 0),
+      layout_pattern_id: pick("layout.grid_mode", 1),
+      palette_structure_id: pick("color.palette_id", 2),
+      image_style_id: pick("media.mode", 3),
+      texture_grain: ((h[12] ?? 0) & 1) === 1,
     },
     confidence: 0.5,
   });
