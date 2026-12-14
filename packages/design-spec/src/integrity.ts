@@ -82,7 +82,10 @@ interface SpecLike {
   l2: L2;
   tokens: Record<string, unknown>;
   brand_color: null | { hex_in: string };
+  brand_color_notice?: string | null;
 }
+/** 3.13 tint 경로(used_as_tint)가 바꿀 수 있는 잎. 이 경로는 brand_color 기록이 없어(역할 tint) 재파생할 수 없다. */
+const TINT_LEAVES = new Set(["color.surface", "color.surface-inverse"]);
 
 /** deriveTokens(l2[, 브랜드]) == spec.tokens. 다른 잎 경로를 돌려준다(빈 배열 = 일치). */
 export function specTokenDrift(spec: unknown, data: DesignData): string[] {
@@ -115,7 +118,8 @@ export function specTokenDrift(spec: unknown, data: DesignData): string[] {
   const a = new Map(tokenLeaves(derived).map((x) => [x.path.join("."), key(x.tok)]));
   const b = new Map(tokenLeaves(s.tokens).map((x) => [x.path.join("."), key(x.tok)]));
   const out: string[] = [];
-  for (const [k, v] of a) if (b.get(k) !== v) out.push(k);
+  const tint = s.brand_color === null && s.brand_color_notice === "used_as_tint";
+  for (const [k, v] of a) if (b.get(k) !== v && !(tint && TINT_LEAVES.has(k))) out.push(k);
   for (const k of b.keys()) if (!a.has(k)) out.push(k);
   return out;
 }

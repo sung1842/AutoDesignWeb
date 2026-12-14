@@ -103,14 +103,15 @@ function catalogFor(spec: Obj): Obj[] {
     .filter((b) => b.id !== "nav")
     .map((b) => {
       const id = str(b.id);
-      const variants =
-        id === "hero"
-          ? hero.map((h) => h.replace(/^hero\./, ""))
-          : (allowed[id] ??
-            (Array.isArray(b.variants) ? (b.variants as Obj[]).map((v) => str(v.id)) : []));
+      const defs = Array.isArray(b.variants) ? (b.variants as Obj[]) : [];
+      const ids = id === "hero" ? hero : (allowed[id] ?? defs.map((v) => str(v.id)));
       return {
         block: id,
-        variants,
+        // 변형별 허용 배경(allowed_bg)·설명: 이 밖의 bg 조합은 G-01 위반
+        variants: ids.map((vid) => {
+          const d = defs.find((v) => v.id === vid);
+          return { id: vid, allowed_bg: d?.allowed_bg ?? null, note: d?.metaKo ?? null };
+        }),
         slots: (Array.isArray(b.slots) ? (b.slots as Obj[]) : []).map((s) => ({
           id: s.id,
           kind: s.kind,
@@ -119,7 +120,7 @@ function catalogFor(spec: Obj): Obj[] {
         })),
       };
     })
-    .filter((b) => (b.variants as string[]).length > 0);
+    .filter((b) => b.variants.length > 0);
 }
 
 const CONTACT_KEYS = {
@@ -158,6 +159,11 @@ function layoutPrompt(c: MockCall): LivePrompt {
         "CATALOG 밖 block·variant",
         "COPY_KEYS 범위 밖 참조(deck:<key>#<n>, n < 개수)",
         "같은 섹션 id 반복",
+        "같은 덱 참조(deck:<key>#<n>)를 두 섹션 이상에서 다시 쓰기(LT-09)",
+        "섹션 bg를 그 variant의 allowed_bg 밖 값으로 두기",
+        "*.bento variant를 목록 항목 4개 미만이거나 수치·인용·이미지가 섞이지 않은 목록에 쓰기(AIL-12)",
+        "슬롯에 CATALOG의 그 슬롯 deckKeys 밖 키를 참조하기(예: stats 블록에 value.items)",
+        "COPY_KEYS에 없는 목록 키가 필요한 블록(예: stats.items가 없으면 stats 블록) 쓰기",
       ]),
     ],
   ];
