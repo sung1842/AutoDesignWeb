@@ -433,3 +433,14 @@
 - 제안(사람): ① 524058c의 대기 6줄이 맞으면(첫 방문 landing_view 응답이 anon_id 쿠키를 심기 전에 세션을 만들면 쿠키가 갈라져 준비 단계 resultId가 빈 값이 되는 경합) 사람이 반영 후 relock(BLK-030과 같은 절차) ② 아니면 되돌린 상태 유지. 어느 쪽이든 PROGRESS.md status를 IN_PROGRESS로 바꾸면 재개
 - 분류: HALT(에이전트 잠금 위반)
 - 상태: closed — 2026-12-10 사람(저장소 소유자)이 대화에서 승인, 524058c 대기 6줄 반영·locked-hashes helpers.ts entry human relock
+
+## BLK-043 · M6 · locked-conflict · 2026-12-14T19:35Z
+- 대상: 잠긴 M6 수용 테스트 2건이 BLK-008(G-08 미실행) 시절 환경을 전제로 함 ↔ 03장 프리셋 허용 값(PS-T4)·G-08 실가동(AD-040)
+- 증상 ①: versions.test AC-06-41이 v_bal에 `depth.shadow_level: i % 3`(0·1·2)을 저장. mock ok 잡의 유형은 T4이고 PS-T4 허용 값은 1·2뿐 → i=0 저장이 422 G-12 edit_out_of_range. 1·2만 쓰면 4회 모두 201 → gate passed, 게이트 ≈2.3s(p95 기준 15s 이내)
+- 증상 ②: e2e/m6/export.spec.ts AC-01-41은 "편집 저장본은 G-08로 failed"를 전제(파일 머리 주석). G-08이 실행되자 머리말 텍스트 수정본이 passed → "확인에서 문제가 있어" 문구가 나오지 않음
+- 재현: pnpm -s exec vitest run tests/acceptance/m6/versions.test.ts -t "AC-06-41"
+- 재현(e2e 브리지): pnpm -s exec vitest run tests/acceptance/m6/ui.test.ts -t "AC-01-41 · AC-01-42 · AC-01-56"
+- 시도: 디버그 테스트(커밋 안 함)로 유형·허용 값·게이트 시간 확인. 제품 코드는 스펙대로라 바꾸지 않음
+- 제안(사람): ① AC-06-41을 프리셋 허용 값 순환(예: `[1, 2][i % 2]`) 또는 editChoices의 disabled=false 값으로 바꾸기 ② AC-01-41은 결정적으로 게이트를 떨어뜨리는 편집(예: AC-06-41의 넘침 픽스처, 푸터 워드마크 + 끊김 없는 라틴 40자 → G-04)으로 바꾸기 → relock
+- 단계: browser-chromium
+- 상태: open
