@@ -34,7 +34,12 @@ export interface PageMeasure extends RawMeasure {
 }
 export interface Harness {
   measure(html: string, vw: number, opts?: { spec?: unknown }): Promise<PageMeasure>;
-  withPage<T>(html: string, vw: number, fn: (page: PageLike) => Promise<T>): Promise<T>;
+  withPage<T>(
+    html: string,
+    vw: number,
+    fn: (page: PageLike) => Promise<T>,
+    opts?: { javaScript?: boolean },
+  ): Promise<T>;
   /** 전체 페이지 PNG + 막은 요청(06장 6.8.3 render_blocked_requests). ASM-058 계약 확장. */
   screenshot(html: string, vw: number): Promise<{ png: Buffer; blocked: string[] }>;
   /** 02장 2.4.5 설문 자극물 뷰포트 촬영(fonts.ready + 500ms, reduced motion, 애니메이션 정지) + DOM 텍스트·img src(AC-02-09). */
@@ -152,6 +157,8 @@ interface OpenOpts {
   h?: number;
   dpr?: number;
   reducedMotion?: boolean;
+  /** axe-core 실행용(타이머·Promise가 페이지 컨텍스트에서 돌아야 함). 시안 HTML 자체에는 스크립트가 없다(6.8.2). */
+  javaScript?: boolean;
 }
 async function openPage(
   browser: Browser,
@@ -162,7 +169,7 @@ async function openPage(
   const ctx = await browser.newContext({
     viewport: { width: vw, height: o.h ?? viewH(vw) },
     deviceScaleFactor: o.dpr ?? 1,
-    javaScriptEnabled: false, // 06장 6.8.2: 시안 HTML에는 스크립트가 없다(측정 evaluate는 동작)
+    javaScriptEnabled: o.javaScript === true, // 06장 6.8.2: 시안 HTML에는 스크립트가 없다(측정 evaluate는 동작)
     ...(o.reducedMotion ? { reducedMotion: "reduce" as const } : {}),
   });
   const page = await ctx.newPage();
@@ -283,8 +290,8 @@ export async function openHarness(): Promise<Harness> {
         await closeS(s);
       }
     },
-    async withPage(html, vw, fn) {
-      const s = await openPage(browser, html, vw);
+    async withPage(html, vw, fn, opts = {}) {
+      const s = await openPage(browser, html, vw, opts.javaScript ? { javaScript: true } : {});
       try {
         return await fn(s.page as unknown as PageLike);
       } finally {

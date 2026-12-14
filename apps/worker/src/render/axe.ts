@@ -13,25 +13,29 @@ function axeSource(): string {
   return SOURCE;
 }
 
-/** 하네스 페이지(JS 꺼짐, evaluate만 동작)에서 axe.run(document) 위반(id·impact). */
+/** 하네스 페이지에서 axe.run(document) 위반(id·impact). axe는 타이머를 쓰므로 JS 켠 컨텍스트로 연다. */
 export function harnessAxe(h: Harness): AxeRunner {
   return (html, vw) =>
-    h.withPage(html, vw, async (page) => {
-      await page.evaluate((src: string) => {
-        // 페이지 스크립트는 꺼져 있어도 evaluate 컨텍스트에서는 실행된다
-        (0, eval)(src);
-      }, axeSource());
-      return page.evaluate(async () => {
-        const w = window as unknown as {
-          axe: {
-            run: (
-              ctx: Document,
-              o: { resultTypes: string[] },
-            ) => Promise<{ violations: { id: string; impact: string | null }[] }>;
+    h.withPage(
+      html,
+      vw,
+      async (page) => {
+        await page.evaluate((src: string) => {
+          (0, eval)(src);
+        }, axeSource());
+        return page.evaluate(async () => {
+          const w = window as unknown as {
+            axe: {
+              run: (
+                ctx: Document,
+                o: { resultTypes: string[] },
+              ) => Promise<{ violations: { id: string; impact: string | null }[] }>;
+            };
           };
-        };
-        const r = await w.axe.run(document, { resultTypes: ["violations"] });
-        return r.violations.map((v) => ({ id: v.id, impact: v.impact ?? "" }));
-      });
-    });
+          const r = await w.axe.run(document, { resultTypes: ["violations"] });
+          return r.violations.map((v) => ({ id: v.id, impact: v.impact ?? "" }));
+        });
+      },
+      { javaScript: true },
+    );
 }
