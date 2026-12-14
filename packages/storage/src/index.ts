@@ -204,7 +204,8 @@ export function createSupabaseStorage(o: SupabaseStorageOptions): StoragePort {
       if (!SEG.test(bucket)) throw new Error(`storage: 버킷 이름 ${bucket}`);
       // Storage list는 폴더 단위 → 하위 폴더를 따라 내려가며 파일 경로를 모은다
       const out: string[] = [];
-      const PAGE = 1000;
+      // 한 번에 받을 목록 항목 수(Storage API 상한 이하)
+      const PAGE = 256;
       const walk = async (dir: string): Promise<void> => {
         for (let offset = 0; ; offset += PAGE) {
           const r = await f(`${api}/object/list/${bucket}`, {

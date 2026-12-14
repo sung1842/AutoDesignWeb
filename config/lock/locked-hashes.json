@@ -105,10 +105,10 @@
       "commit": "4cc1735"
     },
     "scripts/guard/stages/deps.ts": {
-      "sha256": "56dafed0682d3bb380d60c3487e384466c4e8e433a7a4817029df9531bf11198",
-      "lockedBy": "agent",
-      "lockedAt": "2026-11-19T14:41:47Z",
-      "commit": "4cc1735"
+      "sha256": "bd39350ce0a009d2ebeb6469f6b79cdcee8c309b424c412751b36759d5a46cc8",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-14T14:33:45Z",
+      "commit": "d4c133c"
     },
     "scripts/guard/stages/lock.ts": {
       "sha256": "8ce034360129679f7c1869d26fed4b1d8e30b41d373d9f01f52806976f5d19d5",
@@ -189,10 +189,10 @@
       "commit": "4cc1735"
     },
     "docs/dependency-allowlist.md": {
-      "sha256": "3bfe559b2018d18e5863be1f56cec1a8c5c18128162e3842afa8d43b5698ec8a",
-      "lockedBy": "agent",
-      "lockedAt": "2026-11-19T14:41:47Z",
-      "commit": "4cc1735"
+      "sha256": "739e2c60ec224b9949b54be191e03313df351e2794860074efacaa2e199eb3ba",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-14T14:33:45Z",
+      "commit": "d4c133c"
     },
     "tests/acceptance/m1/data.test.ts": {
       "sha256": "502c8b20542cb5d6abbdd981a3f632e1278840b55c38b647d9041b1cfbbce8b8",

@@ -108,7 +108,7 @@
 - 추가(release:check 2회차, 2026-12-10, ASM-219): browser-chromium 전체(ok) 170 pass·8 fail 중 G-08 5건(flow ①·AC-01-34·58 ③·a11y AC-01-48·E2E-02/06), cost-guards 4 fail 중 cost_spike·usage_overrun(status failed) = 이 항목
 - 단계: a11y-auto, browser-chromium, cost-guards
 - 추가(2026-12-10): tests/acceptance/m8/ui.test.ts "AC-01-48 … axe serious/critical 0" 브리지 실패도 이 BLK(ASM-220)
-- 상태: open
+- 상태: resolved 2026-12-14 — 저장소 소유자가 대화에서 승인: dependency-allowlist·guard deps 라이선스(MPL-2.0) human relock, axe-core 설치, worker harnessAxe로 G-08 실행
 
 - 추가(M7 golden-eval, 2026-12-09T05:35Z, 게이트 변경 없음): eval:golden mock 96잡 전부 후보·폴백 G-08 실패 → 노출 0(NO_ELIGIBLE). 리포트 스키마·예산 중단(AC-06-64 ①②)은 녹색, 노출이 필요한 단언만 실패
 - 재현(M7 G-08): pnpm -s exec vitest run tests/acceptance/m7/golden-eval.test.ts -t "M3 스키마 유효율"

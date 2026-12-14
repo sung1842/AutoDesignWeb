@@ -20,6 +20,7 @@ import {
   type ReferenceSig,
 } from "@tastefit/scoring";
 import type { Harness, PageMeasure } from "../render/harness.js";
+import { harnessAxe } from "../render/axe.js";
 
 type Obj = { [k: string]: unknown };
 const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -43,7 +44,7 @@ export interface EvaluateOptions {
   candidateId?: string;
   /** 원본 유사도 비교 집합(08장 8.3.1). 기본 = 빈 집합(temp 레퍼런스 시드에 originality_sig 없음, ASM-078 ⑤). */
   references?: ReferenceSig[];
-  /** axe 실행기(G-08). 없으면 G-08 = fail "axe 미실행"(BLK-008). */
+  /** axe 실행기(G-08). 없으면 하네스 axe-core(harnessAxe). */
   axe?: (html: string, vw: number) => Promise<{ id: string; impact: string }[]>;
   round?: 0 | 1;
   origin?: "llm" | "repair" | "fallback";
@@ -142,17 +143,14 @@ export async function evaluateCandidate(
   const reg = s1280?.regions;
   const brandName =
     (typeof opts.brand?.name === "string" ? opts.brand.name : null) ?? reg?.wordmark ?? "";
-  const axeRuns = opts.axe
-    ? await Promise.all(
-        LINT_VIEWPORTS.map(async (vw) => ({
-          vw,
-          violations: await (opts.axe as NonNullable<EvaluateOptions["axe"]>)(c.html, vw),
-        })),
-      )
-    : null;
+  // 주입 실행기가 없으면 하네스 axe-core(BLK-008 해소, 2026-12-14)
+  const axe = opts.axe ?? harnessAxe(h);
+  const axeRuns = await Promise.all(
+    LINT_VIEWPORTS.map(async (vw) => ({ vw, violations: await axe(c.html, vw) })),
+  );
   const inputs: Record<string, unknown> = {
     "G-01": { spec: c.spec, tree: c.tree },
-    "G-08": axeRuns ? { axe: axeRuns } : { axe: [] },
+    "G-08": { axe: axeRuns },
     "G-09": { lint },
     "G-10": {
       brandName,
@@ -166,8 +164,7 @@ export async function evaluateCandidate(
   const hard = GATE_IDS.map((id) => {
     const fn = GATE_FNS[id];
     const r = fn ? fn(inputs[id] ?? { measures }) : { id, pass: false, violations: ["미구현"] };
-    const violations = id === "G-08" && !axeRuns ? ["axe 미실행(BLK-008)"] : r.violations;
-    const pass = id === "G-08" && !axeRuns ? false : r.pass;
+    const { violations, pass } = r;
     return {
       id,
       status: pass ? ("pass" as const) : ("fail" as const),
