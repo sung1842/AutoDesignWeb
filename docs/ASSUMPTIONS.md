@@ -1575,3 +1575,10 @@
 - 선택: 후보에 연결된 llm_calls가 전부 budget_skipped인 행은 M3 분모에서 뺀다(출력이 없으니 스키마 판정 대상 아님). 예산 건너뜀 자체는 기존 지표·경고로 따로 보인다
 - 영향 범위: scripts/eval/golden-metrics.ts
 - 되돌리기 비용: 낮음
+
+## ASM-224 · M7 · gap · 2026-12-14T20:40Z
+- 질문: AIL-14의 "입력 키워드"에 description·audience를 넣나(구현은 keywords·keyPoints·tags만 → 골든 smoke 비폴백 시안 23/23에 (b) warn, M9.warnMean 1.04 > 1)
+- 근거 탐색: 04장 4.6.3 CP-02 "브랜드 입력 키워드(`description`·`key_points`·`audience`의 명사)", 4.13.2 AIL-14 (a)(b)
+- 선택: description·audience 어절에서 끝 조사·서술 어미 1개(입니다·을·를·은·는·과 등)를 뗀 줄기(≥ keyMinChars)를 키워드에 더한다(형태소 분석기 없이 결정론, ASM-120 ①과 같은 방식). `[` 시작 자리표시는 기존대로 제외
+- 영향 범위: packages/linter/rules/AIL-14.ts
+- 되돌리기 비용: 낮음

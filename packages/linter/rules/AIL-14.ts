@@ -4,7 +4,21 @@ import type { Obj, Rule } from "../src/types.js";
 
 const strs = (x: unknown): string[] =>
   Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : [];
-/** 브랜드명 + 입력 키워드(keywords·keyPoints·tags) + 고유명사(properNouns·location). */
+/** 어절 끝 조사·서술 어미(긴 것 먼저). 형태소 분석 대신 결정론 규칙(ASM-224). */
+const TAIL =
+  /(입니다|합니다|습니다|이에요|예요|해요|에서|에게|으로|까지|부터|처럼|보다|하는|하고|과|와|을|를|은|는|이|가|에|의|로|도|만)$/u;
+/** 4.6.3 CP-02 "description·key_points·audience의 명사" 근사: 어절에서 조사·어미 1개를 떼어 낸 줄기. */
+function nounish(text: string, minChars: number): string[] {
+  return norm(text)
+    .split(/[\s.,!?·/()"'“”‘’]+/u)
+    .map((w) => {
+      const s = w.replace(TAIL, "");
+      return s.length >= minChars ? s : w;
+    })
+    .filter((w) => w.length >= minChars && /[\p{L}\p{N}]/u.test(w));
+}
+const textOf = (x: unknown): string[] => (typeof x === "string" ? [x] : strs(x));
+/** 브랜드명 + 입력 키워드(keywords·keyPoints·tags, description·audience 명사) + 고유명사(properNouns·location). */
 function terms(brand: Obj | null, minChars: number): { name: string; keys: string[] } {
   if (!brand) return { name: "", keys: [] };
   const name = typeof brand.name === "string" ? norm(brand.name) : "";
@@ -12,6 +26,9 @@ function terms(brand: Obj | null, minChars: number): { name: string; keys: strin
     ...strs(brand.keywords),
     ...strs(brand.keyPoints),
     ...strs(brand.tags),
+    ...[...textOf(brand.description), ...textOf(brand.audience)].flatMap((t) =>
+      nounish(t, minChars),
+    ),
     ...strs(brand.properNouns),
     ...(typeof brand.location === "string" ? [brand.location] : []),
     ...(isObj(brand.location) && typeof brand.location.area === "string"
