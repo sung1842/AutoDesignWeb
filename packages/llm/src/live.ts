@@ -180,7 +180,42 @@ function layoutPrompt(c: MockCall): LivePrompt {
   };
 }
 
-function copyPrompt(c: MockCall): LivePrompt {
+/** 스키마의 문자열 길이 범위 → 목표 글자 수(하한 쪽으로 짧게 쓰는 경향 보정: 범위의 35~75% 지점). */
+export function lengthTargets(schema: unknown, path = ""): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (n: unknown, p: string): void => {
+    if (!isObj(n)) return;
+    if (n.type === "string" && typeof n.minLength === "number" && typeof n.maxLength === "number") {
+      const lo = n.minLength;
+      const span = n.maxLength - lo;
+      out[p] =
+        span >= 20
+          ? `${Math.ceil(lo + span * 0.35)}~${Math.floor(lo + span * 0.75)}자`
+          : `${lo}~${n.maxLength}자`;
+      return;
+    }
+    if (isObj(n.properties))
+      for (const [k, v] of Object.entries(n.properties)) walk(v, p ? `${p}.${k}` : k);
+    if (n.items) walk(n.items, `${p}[]`);
+    if (Array.isArray(n.anyOf)) for (const v of n.anyOf) walk(v, p);
+  };
+  walk(schema, path);
+  return out;
+}
+
+/** 직전 카피 출력의 스키마 오류(repair_schema 프롬프트용). */
+function copyIssues(purpose: DeckPurpose, text: string): { path: string; message: string }[] {
+  try {
+    const r = CopyDeckSchema(purpose).safeParse(JSON.parse(text));
+    return r.success
+      ? []
+      : r.error.issues.slice(0, 30).map((x) => ({ path: x.path.join("."), message: x.message }));
+  } catch {
+    return [{ path: "", message: "JSON 파싱 실패" }];
+  }
+}
+
+function copyPrompt(c: MockCall, previous?: string): LivePrompt {
   const i = isObj(c.input) ? c.input : {};
   const purpose = asPurpose(str(i.purpose));
   const a = assemblePrompt("gen_copy", { brand: i.brand, spec: i.spec ?? {}, purpose });
@@ -196,17 +231,22 @@ function copyPrompt(c: MockCall): LivePrompt {
         "글자 수": "공백 포함 문자 수. 스키마의 길이 범위를 반드시 지킨다",
       }),
     ],
+    ["TARGET_LENGTHS", JSON.stringify(lengthTargets(schema))],
   ];
   if (isObj(i.deck)) blocks.push(["CURRENT_DECK", JSON.stringify(i.deck)]);
+  if (c.callKind === "repair_schema" && previous) {
+    blocks.push(["PREVIOUS_OUTPUT", previous]);
+    blocks.push(["SCHEMA_ERRORS", JSON.stringify(copyIssues(purpose, previous))]);
+  }
   if (Array.isArray(i.violations)) blocks.push(["VIOLATIONS", JSON.stringify(i.violations)]);
   const task =
     c.callKind === "repair_quality"
       ? "TASK: CURRENT_DECK에서 VIOLATIONS가 가리키는 키의 옵션만 고친 전체 덱을 OUTPUT_SCHEMA JSON으로 출력한다."
       : c.callKind === "repair_schema"
-        ? "TASK: 이전 출력이 스키마 검증에 실패했다. 키 집합·개수·글자 수 범위를 정확히 지켜 OUTPUT_SCHEMA JSON으로 다시 출력한다."
+        ? "TASK: PREVIOUS_OUTPUT이 SCHEMA_ERRORS 때문에 검증에 실패했다. 오류 항목을 TARGET_LENGTHS에 맞게 고치고 나머지는 유지해 OUTPUT_SCHEMA JSON 전체를 다시 출력한다."
         : "TASK: BRAND_DATA로 한국어 카피 덱을 OUTPUT_SCHEMA JSON으로 출력한다.";
   const counting =
-    "모든 문자열은 OUTPUT_SCHEMA의 minLength~maxLength(공백·문장부호 포함 글자 수)를 반드시 지킨다. 각 문장을 쓴 뒤 글자 수를 세어 범위 가운데쯤으로 맞춘다. 배열 개수(minItems~maxItems)도 지킨다.";
+    "모든 문자열은 OUTPUT_SCHEMA의 minLength~maxLength(공백·문장부호 포함 글자 수)를 반드시 지킨다. 길이는 TARGET_LENGTHS의 목표 범위로 쓴다(짧게 쓰는 실수가 잦다: 긴 본문은 2~3문장). 배열 개수(minItems~maxItems)도 지킨다.";
   return {
     system: `${a.messages[0]?.content ?? ""}\n\n${OUTPUT_RULE}`,
     user: [
@@ -251,12 +291,12 @@ function tagPrompt(c: MockCall): LivePrompt {
 }
 
 /** 역할별 프롬프트(라이브 전송본). 테스트·스모크에서 내용을 확인할 수 있게 공개한다. */
-export function buildLivePrompt(c: MockCall): LivePrompt {
+export function buildLivePrompt(c: MockCall, previousCopy?: string): LivePrompt {
   switch (c.role) {
     case "gen_layout":
       return layoutPrompt(c);
     case "gen_copy":
-      return copyPrompt(c);
+      return copyPrompt(c, previousCopy);
     case "judge_vision":
       return judgePrompt(c);
     default:
@@ -431,6 +471,7 @@ export function createLiveProvider(o: LiveOptions): LiveProvider {
     const r = models.roles[role];
     return isFallback ? (r.fallbacks[0] ?? r.primary) : r.primary;
   };
+  let lastCopy: string | undefined;
   const keyFor = (v: Vendor): string =>
     (v === "anthropic" ? env.LLM_PRIMARY_API_KEY : env.LLM_SECONDARY_API_KEY) ?? "";
   return {
@@ -447,7 +488,7 @@ export function createLiveProvider(o: LiveOptions): LiveProvider {
       const e = entryOf(c.role, c.isFallback === true);
       const vendor = VENDOR_OF[e.processor_id];
       if (!vendor) throw new LlmError("E_MODELS_INVALID", `공급자 매핑 없음 ${e.processor_id}`);
-      const p = buildLivePrompt(c);
+      const p = buildLivePrompt(c, lastCopy);
       if ((c.role === "judge_vision" || c.role === "ref_tagger") && p.images.length === 0)
         return { kind: "provider_error", httpStatus: 0 };
       const key = keyFor(vendor);
@@ -473,6 +514,8 @@ export function createLiveProvider(o: LiveOptions): LiveProvider {
                 c.signal,
               );
         const res = toResult(vendor, out, Date.now() - t0, p.images.length);
+        // 잡 단위 공급자: 직전 카피 출력을 repair_schema 프롬프트에 넘긴다
+        if (c.role === "gen_copy" && res.kind === "ok") lastCopy = res.text;
         if (env.LLM_LIVE_DUMP && res.kind === "ok")
           dump(
             env.LLM_LIVE_DUMP,
