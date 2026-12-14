@@ -455,3 +455,12 @@
 - 제안(사람, 택1): ① M14는 `--scenario ok`(또는 live) 실행에서만 판정 ② mixed 실행의 M14 기준을 cap(0.30)만으로 ③ M14 평균 기준 상향(07장·thresholds relock)
 - 단계: golden-eval
 - 상태: open
+
+## BLK-045 · M5 · locked-conflict · 2026-12-14T22:45Z
+- 대상: tests/acceptance/m5/golden.test.ts "골든 세트 실행(32 × 3, Mock)"(잠금, 사용자 API 경로 P.job("ok")) ↔ 06장 6.10 KS-1 일 상한 `spend_today(user_job) + 0.30 ≤ GEN_DAILY_BUDGET_USD`(기본 10)
+- 증상: ok 잡 원가 = C_base 0.23363(6.9.4 ②). 같은 KST 날짜에 96잡 ≈ $22.4라 42잡(GS-14) 뒤 GS-15~32 생성 요청이 503 GEN_BUDGET_EXCEEDED → 골든 집계 4건(AC-04-16·24·44 ④·46 ①③)도 연쇄 실패. 테스트 DB(tastefit_m5golden)는 매번 새것이라 환경 문제 아님
+- 재현: pnpm -s exec vitest run tests/acceptance/m5/golden.test.ts (GS-15 → 503 GEN_BUDGET_EXCEEDED, resetAt 다음 KST 자정)
+- 시도: 기본값·판정식 변경은 06장 상수라 하지 않음. 테스트 지원 파일(_support/pipe.ts)도 잠금
+- 제안(사람, 택1): ① golden.test beforeAll에서 feature_flags GEN_DAILY_BUDGET_USD를 ≥ 25로 설정(6.10.4 운영 플래그, 0~1000) ② 골든 잡을 purpose='eval'로 만들고 EVAL_* 예산으로 집계(06장 6.10.3과 일치) ③ RUNS를 하루 예산 안으로 나눔
+- 단계: acceptance-m5
+- 상태: open
