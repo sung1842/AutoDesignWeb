@@ -151,6 +151,24 @@ export interface DiagnosisSessions {
   versions: Json;
 }
 
+export interface Ev {
+  actor: string | null;
+  anon_id: string | null;
+  app_version: string | null;
+  device: string | null;
+  event_id: string | null;
+  is_internal: boolean | null;
+  name: string | null;
+  props: Json | null;
+  referrer_host: string | null;
+  session_id: string | null;
+  source: string | null;
+  taxonomy_version: string | null;
+  ts: Timestamp | null;
+  user_id: string | null;
+  utm: Json | null;
+}
+
 export interface EvalJudgments {
   ai_like_left: boolean | null;
   ai_like_right: boolean | null;
@@ -706,6 +724,7 @@ export interface DB {
   consents_archive: ConsentsArchive;
   diagnosis_results: DiagnosisResults;
   diagnosis_sessions: DiagnosisSessions;
+  ev: Ev;
   eval_judgments: EvalJudgments;
   eval_sets: EvalSets;
   events: Events;
