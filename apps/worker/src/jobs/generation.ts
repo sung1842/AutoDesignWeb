@@ -19,17 +19,19 @@ import {
   type DesignSpec,
   type RawTree,
 } from "@tastefit/design-spec";
-import { findRepoRoot, thresholdNumber } from "@tastefit/config";
+import { findRepoRoot, thresholdNumber, withDotenv } from "@tastefit/config";
 import { maskText } from "@tastefit/compliance";
 import { flagValue, q, type DbPort, type Row, type Tx } from "@tastefit/db";
 import { CopyDeckSchema, LayoutTreeRawSchema, type DeckPurpose } from "@tastefit/layout-schema";
 import { lintAll } from "@tastefit/linter";
 import {
+  createLiveProvider,
   createMockProvider,
   loadModels,
   requestHash,
   type CallKind,
   type CacheState,
+  type LiveProvider,
   type LlmRole,
   type MockProvider,
   type MockResult,
@@ -74,13 +76,16 @@ export const openPipelineHarness = (): Promise<Harness> => openHarness();
 let DATA: DesignData | null = null;
 const data = (): DesignData => (DATA ??= loadDesignData(findRepoRoot()));
 
+/** models.yaml pricing 키: live = 실제 처리자/모델(AD-038), mock = 고정 mock 단가(S-13). */
+function priceKey(provider: MockProvider, role: LlmRole, isFallback: boolean): string {
+  if (isLive(provider)) return provider.pricingKey(role, isFallback);
+  return role === "judge_vision" || role === "ref_tagger" ? "mock/mock-vision" : "mock/mock-page";
+}
+const isLive = (p: MockProvider): p is LiveProvider => (p as Partial<LiveProvider>).mode === "live";
 /** 6.9.4 비용식(호출마다 소수 5자리 half-up). */
-function costOf(role: LlmRole, r: Extract<MockResult, { kind: "ok" }>): number {
+function costOf(role: LlmRole, r: Extract<MockResult, { kind: "ok" }>, key: string): number {
   const m = loadModels();
-  const p =
-    m.pricing[
-      role === "judge_vision" || role === "ref_tagger" ? "mock/mock-vision" : "mock/mock-page"
-    ];
+  const p = m.pricing[key];
   if (!p) return 0;
   const u = r.usage;
   const raw =
@@ -130,12 +135,13 @@ type CallSpec = {
   onResponse?: (ok: boolean) => void;
 };
 /** 6.9.4 ③ 추정식: Σ블록(실측 토큰 × 1.1) × 블록 단가 + maxOutputTokens × 출력 단가 + 이미지 × per_image, 소수 5자리 half-up. */
-function estimateOf(role: LlmRole, pv: { usage: MockUsage; estimateMultiplier: number }): number {
+function estimateOf(
+  role: LlmRole,
+  pv: { usage: MockUsage; estimateMultiplier: number },
+  key: string,
+): number {
   const m = loadModels();
-  const p =
-    m.pricing[
-      role === "judge_vision" || role === "ref_tagger" ? "mock/mock-vision" : "mock/mock-page"
-    ];
+  const p = m.pricing[key];
   if (!p) return 0;
   const u = pv.usage;
   const k = ESTIMATE.inputSafety;
@@ -162,23 +168,26 @@ async function recordCall(
   const roles = (x.snapshot.roles ?? {}) as Record<string, Obj>;
   const rs = roles[o.role] ?? {};
   const ok = r.kind === "ok" ? r : null;
+  const live = isLive(x.provider) ? x.provider.entryOf(o.role, o.isFallback === true) : null;
   await x.d.db.withService((tx) =>
     q(
       tx,
       `insert into llm_calls (job_id, owner_id, candidate_id, role, call_kind, purpose, processor_id, model, prompt_id, prompt_version,
          prompt_sha256, attempt, is_fallback, mode, tokens_in, tokens_out, cached_tokens_in, cache_write_tokens_in, cost_usd, latency_ms,
          started_at, first_token_at, status, error_code, request_hash)
-       values ($1,$2,$3,$4,$5,$24,$6,$7,$8,$9,$10,$11,$12,'mock',$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
+       values ($1,$2,$3,$4,$5,$24,$6,$7,$8,$9,$10,$11,$12,$25,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
       [
         x.job.id,
         x.job.owner_id,
         o.candidateId ?? null,
         o.role,
         o.callKind,
-        String(rs.processorId ?? "mock"),
-        o.isFallback
-          ? `${String(rs.model ?? "mock-page")}#fallback`
-          : String(rs.model ?? "mock-page"),
+        live ? live.processor_id : String(rs.processorId ?? "mock"),
+        live
+          ? live.model
+          : o.isFallback
+            ? `${String(rs.model ?? "mock-page")}#fallback`
+            : String(rs.model ?? "mock-page"),
         String(rs.promptId ?? o.role),
         Number(rs.promptVersion ?? 1),
         String(rs.promptSha256 ?? ""),
@@ -197,6 +206,7 @@ async function recordCall(
         requestHash(o.role, `${o.role}@v${Number(rs.promptVersion ?? 1)}`, o.input ?? null),
         // T-21(06장 6.10.3): eval:golden 잡은 config_snapshot.purpose='eval' → GEN_* 예산·spend_today 밖(ASM-171 ②)
         x.snapshot.purpose === "eval" ? "eval" : "user_job",
+        live ? "live" : "mock",
       ],
     ),
   );
@@ -231,7 +241,8 @@ async function invoke(x: Ctx, o: CallSpec): Promise<CallResult> {
     attempt: o.attempt ?? 1,
     ...(o.cacheState ? { cacheState: o.cacheState } : {}),
   });
-  const est = estimateOf(o.role, pv);
+  const pkey = priceKey(x.provider, o.role, o.isFallback === true);
+  const est = estimateOf(o.role, pv, pkey);
   const hold = await x.budget.reserve(est, { role: o.role, callKind: o.callKind });
   if (!hold.ok) {
     x.costCapped = true;
@@ -258,6 +269,7 @@ async function invoke(x: Ctx, o: CallSpec): Promise<CallResult> {
       attempt: o.attempt ?? 1,
       input: o.input,
       signal: ac.signal,
+      ...(o.isFallback ? { isFallback: true } : {}),
       ...(o.cacheState ? { cacheState: o.cacheState } : {}),
     });
   } catch (e) {
@@ -272,7 +284,7 @@ async function invoke(x: Ctx, o: CallSpec): Promise<CallResult> {
   const abortStatus =
     r.kind === "aborted" ? (ac.signal.reason === "slo" ? "aborted" : "timeout") : undefined;
   const ok = r.kind === "ok" ? r : null;
-  const cost = ok ? costOf(o.role, ok) : 0;
+  const cost = ok ? costOf(o.role, ok, pkey) : 0;
   // ④ settle(실비) | release(usage 없음)
   const settled = ok ? x.budget.settle(hold.id, cost) : Promise.resolve();
   if (!ok) x.budget.release(hold.id);
@@ -736,9 +748,14 @@ async function runJob(
   );
   const project = pr.rows[0] ?? {};
   const snapshot = (job.config_snapshot ?? {}) as Obj;
+  // 잡 생성 시 고정한 모드(config_snapshot.llmMode, 6.9.3): live = 실제 공급자(AD-038), 그 밖 = MockProvider
   const provider =
     d.provider ??
-    createMockProvider({ scenario: (snapshot.mockScenario as string | undefined) ?? undefined });
+    (snapshot.llmMode === "live"
+      ? createLiveProvider({ env: withDotenv(findRepoRoot()) })
+      : createMockProvider({
+          scenario: (snapshot.mockScenario as string | undefined) ?? undefined,
+        }));
   const jobCap = await d.db.withService((tx) => flagValue(tx, "JOB_COST_CAP_USD", JOB_CAP_DEFAULT));
   const slo = new AbortController();
   const sloTimer = setTimeout(

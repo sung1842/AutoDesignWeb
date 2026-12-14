@@ -1,0 +1,495 @@
+// 실제 공급자(live) 어댑터(AD-038, BLK-027): Anthropic Messages API(주) · Google Gemini generateContent(폴백·judge).
+// MockProvider와 같은 계약(complete·preview)을 지켜 워커(callLlm: 재시도·폴백·예산·기록)가 모드와 무관하게 동작한다.
+// 프롬프트는 packages/llm/prompts/<role>@v1.md(SYSTEM) + 4.7.2 블록(assemblePrompt) + 출력 계약 블록으로 조립한다.
+// 키: LLM_PRIMARY_API_KEY(Anthropic)·LLM_SECONDARY_API_KEY(Gemini). 키가 비어 있으면 헤더를 붙이지 않는다
+// (네트워크 시크릿을 프록시가 붙이는 환경). 처리자 승인(assertLiveReady)은 로컬 밖(APP_ENV≠local)에서 강제한다.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
+import { findRepoRoot } from "@tastefit/config";
+import { CopyDeckSchema, layoutTreeRawJsonSchema, type DeckPurpose } from "@tastefit/layout-schema";
+import { LlmError, type LlmRole } from "./gateway.js";
+import { assertLiveReady, loadModels, type ModelEntry, type Models } from "./models.js";
+import { assemblePrompt } from "./prompt.js";
+import { loadPrompt, renderPrompt } from "./prompt-file.js";
+import { emitPayload } from "./payload-sink.js";
+import { createMockProvider, type MockCall, type MockProvider, type MockResult } from "./mock.js";
+import { parseScenario } from "./scenario.js";
+
+type Obj = { [k: string]: unknown };
+const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
+const str = (x: unknown): string => (typeof x === "string" ? x : "");
+
+export type Vendor = "anthropic" | "gemini";
+/** processor_id → 공급자(AD-038). */
+export const VENDOR_OF: Readonly<Record<string, Vendor>> = {
+  "llm-primary": "anthropic",
+  "llm-secondary": "gemini",
+  "llm-judge": "gemini",
+};
+const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
+const ANTHROPIC_VERSION = "2023-06-01";
+const geminiUrl = (model: string): string =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+/** Retry-After 헤더가 없을 때 쓰는 대기(ms). */
+const DEFAULT_RETRY_AFTER_MS = 2000;
+
+export interface LiveImage {
+  mediaType: "image/png" | "image/jpeg" | "image/webp";
+  base64: string;
+}
+export interface LivePrompt {
+  system: string;
+  user: string;
+  images: LiveImage[];
+}
+
+export interface LiveProvider extends MockProvider {
+  readonly mode: "live";
+  /** models.yaml pricing 키(processor_id/model). */
+  pricingKey(role: LlmRole, isFallback: boolean): string;
+  entryOf(role: LlmRole, isFallback: boolean): ModelEntry;
+}
+
+// ---------- 프롬프트 조립 ----------
+
+function blocksJson(): Obj[] {
+  return (
+    JSON.parse(readFileSync(join(findRepoRoot(), "data/taxonomy/blocks.json"), "utf8")) as {
+      items: Obj[];
+    }
+  ).items;
+}
+function clicheList(): string[] {
+  try {
+    return (
+      JSON.parse(readFileSync(join(findRepoRoot(), "data/linter/cliche_ko.json"), "utf8")) as {
+        items: { text: string }[];
+      }
+    ).items.map((i) => i.text);
+  } catch {
+    return [];
+  }
+}
+const asPurpose = (p: string): DeckPurpose =>
+  p === "portfolio" || p === "local_business" ? p : "saas";
+
+/** CopyDeck 키 → 옵션 개수(덱이 있으면 실제 길이, 없으면 스키마 최소 개수). */
+export function copyKeys(purpose: DeckPurpose, deck?: Obj): Record<string, number> {
+  if (deck)
+    return Object.fromEntries(
+      Object.entries(deck)
+        .filter(([, v]) => Array.isArray(v))
+        .map(([k, v]) => [k, (v as unknown[]).length]),
+    );
+  const js = z.toJSONSchema(CopyDeckSchema(purpose), { unrepresentable: "any" }) as {
+    properties?: Record<string, { minItems?: number; anyOf?: { minItems?: number }[] }>;
+  };
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(js.properties ?? {})) {
+    const n = v.minItems ?? v.anyOf?.find((a) => a.minItems !== undefined)?.minItems ?? 1;
+    if (n > 0) out[k] = n;
+  }
+  return out;
+}
+
+function catalogFor(spec: Obj): Obj[] {
+  const lc = isObj(spec.layout_constraints) ? spec.layout_constraints : {};
+  const allowed = isObj(lc.allowed_variants)
+    ? (lc.allowed_variants as Record<string, string[]>)
+    : {};
+  const hero = Array.isArray(lc.hero_variants) ? (lc.hero_variants as string[]) : [];
+  return blocksJson()
+    .filter((b) => b.id !== "nav")
+    .map((b) => {
+      const id = str(b.id);
+      const variants =
+        id === "hero"
+          ? hero.map((h) => h.replace(/^hero\./, ""))
+          : (allowed[id] ??
+            (Array.isArray(b.variants) ? (b.variants as Obj[]).map((v) => str(v.id)) : []));
+      return {
+        block: id,
+        variants,
+        slots: (Array.isArray(b.slots) ? (b.slots as Obj[]) : []).map((s) => ({
+          id: s.id,
+          kind: s.kind,
+          required: s.required,
+          deckKeys: s.deckKeys,
+        })),
+      };
+    })
+    .filter((b) => (b.variants as string[]).length > 0);
+}
+
+const CONTACT_KEYS = {
+  "contact.address": 1,
+  "contact.hours": 1,
+  "contact.phone": 1,
+  "contact.email": 1,
+} as const;
+const OUTPUT_RULE = "응답은 JSON 객체 하나만 출력한다. 코드 펜스·설명·주석을 붙이지 않는다.";
+
+function layoutPrompt(c: MockCall): LivePrompt {
+  const i = isObj(c.input) ? c.input : {};
+  const spec = isObj(i.spec) ? i.spec : {};
+  const purpose = asPurpose(str(i.purpose));
+  const a = assemblePrompt("gen_layout", { brand: i.brand, spec, purpose });
+  const lc = isObj(spec.layout_constraints) ? spec.layout_constraints : {};
+  const slots = Array.isArray(lc.pattern_slots) ? (lc.pattern_slots as string[]) : [];
+  const required = {
+    schemaVersion: "1",
+    spec_id: str(spec.spec_id),
+    pattern_id: slots[(c.candidateIndex ?? 0) % 2] ?? slots[0] ?? "",
+  };
+  const deck = isObj(i.deck) ? i.deck : undefined;
+  const blocks: [string, string][] = [
+    ["REQUIRED_FIELDS", JSON.stringify(required)],
+    ["CATALOG", JSON.stringify(catalogFor(spec))],
+    [
+      "COPY_KEYS",
+      // contact.*는 컴파일러가 예시값을 채운다(4.6.2): 연락처 슬롯은 deck:contact.<항목>#0로 참조
+      JSON.stringify({ ...copyKeys(purpose, deck), ...CONTACT_KEYS }),
+    ],
+    [
+      "FORBIDDEN",
+      JSON.stringify([
+        "스키마 밖 필드(색·크기·간격·폰트·CSS·HTML·class)",
+        "CATALOG 밖 block·variant",
+        "COPY_KEYS 범위 밖 참조(deck:<key>#<n>, n < 개수)",
+        "같은 섹션 id 반복",
+      ]),
+    ],
+  ];
+  if (Array.isArray(i.violations) && i.violations.length)
+    blocks.push(["VIOLATIONS", JSON.stringify(i.violations)]);
+  if (Array.isArray(i.axis_gaps) && i.axis_gaps.length)
+    blocks.push(["AXIS_GAPS", JSON.stringify(i.axis_gaps)]);
+  if (Array.isArray(i.keep)) blocks.push(["KEEP", JSON.stringify(i.keep)]);
+  const task =
+    c.callKind === "initial"
+      ? "TASK: REQUIRED_FIELDS 값을 그대로 쓰고, pattern_id에 맞는 섹션 구성을 OUTPUT_SCHEMA JSON으로 만든다. 섹션 id는 영문 소문자·숫자·하이픈. hero 섹션이 첫 번째다."
+      : "TASK: VIOLATIONS(있으면)를 고치고 AXIS_GAPS 방향으로 variant를 조정한 새 구성을 OUTPUT_SCHEMA JSON으로 다시 만든다. REQUIRED_FIELDS 값은 그대로.";
+  return {
+    // 고정 부분(SYSTEM + OUTPUT_SCHEMA)은 system에 두어 프롬프트 캐시를 탄다
+    system: `${a.messages[0]?.content ?? ""}\n\n${OUTPUT_RULE}\n\n[OUTPUT_SCHEMA]\n${JSON.stringify(layoutTreeRawJsonSchema())}`,
+    user: [a.messages[1]?.content ?? "", ...blocks.map(([n, v]) => `[${n}]\n${v}`), task].join(
+      "\n\n",
+    ),
+    images: [],
+  };
+}
+
+function copyPrompt(c: MockCall): LivePrompt {
+  const i = isObj(c.input) ? c.input : {};
+  const purpose = asPurpose(str(i.purpose));
+  const a = assemblePrompt("gen_copy", { brand: i.brand, spec: i.spec ?? {}, purpose });
+  const schema = z.toJSONSchema(CopyDeckSchema(purpose), { unrepresentable: "any" });
+  const blocks: [string, string][] = [
+    ["OUTPUT_SCHEMA", JSON.stringify(schema)],
+    ["COPY_KEYS", JSON.stringify(copyKeys(purpose))],
+    ["FORBIDDEN", JSON.stringify(clicheList().slice(0, 80))],
+    [
+      "LIMITS",
+      JSON.stringify({
+        "hero.headline 중 1개 이상 최대 글자 수": Number(i.maxCharsJob) || 24,
+        "글자 수": "공백 포함 문자 수. 스키마의 길이 범위를 반드시 지킨다",
+      }),
+    ],
+  ];
+  if (isObj(i.deck)) blocks.push(["CURRENT_DECK", JSON.stringify(i.deck)]);
+  if (Array.isArray(i.violations)) blocks.push(["VIOLATIONS", JSON.stringify(i.violations)]);
+  const task =
+    c.callKind === "repair_quality"
+      ? "TASK: CURRENT_DECK에서 VIOLATIONS가 가리키는 키의 옵션만 고친 전체 덱을 OUTPUT_SCHEMA JSON으로 출력한다."
+      : c.callKind === "repair_schema"
+        ? "TASK: 이전 출력이 스키마 검증에 실패했다. 키 집합·개수·글자 수 범위를 정확히 지켜 OUTPUT_SCHEMA JSON으로 다시 출력한다."
+        : "TASK: BRAND_DATA로 한국어 카피 덱을 OUTPUT_SCHEMA JSON으로 출력한다.";
+  const counting =
+    "모든 문자열은 OUTPUT_SCHEMA의 minLength~maxLength(공백·문장부호 포함 글자 수)를 반드시 지킨다. 각 문장을 쓴 뒤 글자 수를 세어 범위 가운데쯤으로 맞춘다. 배열 개수(minItems~maxItems)도 지킨다.";
+  return {
+    system: `${a.messages[0]?.content ?? ""}\n\n${OUTPUT_RULE}`,
+    user: [
+      a.messages[1]?.content ?? "",
+      ...blocks.map(([n, v]) => `[${n}]\n${v}`),
+      counting,
+      task,
+    ].join("\n\n"),
+    images: [],
+  };
+}
+
+function imagesOf(i: Obj): LiveImage[] {
+  return (Array.isArray(i.images) ? i.images : []).filter(
+    (x): x is LiveImage =>
+      isObj(x) && typeof x.base64 === "string" && typeof x.mediaType === "string",
+  );
+}
+
+function judgePrompt(c: MockCall): LivePrompt {
+  const i = isObj(c.input) ? c.input : {};
+  const file = loadPrompt("judge_vision", 1);
+  return {
+    system: renderPrompt(file, {
+      purpose: str(i.purpose),
+      type_keywords: JSON.stringify(i.type_keywords ?? []),
+      ai_tells: JSON.stringify(i.ai_tells ?? []),
+    }),
+    user: "첫 번째 이미지가 A, 두 번째 이미지가 B다. 지정된 JSON만 출력한다.",
+    images: imagesOf(i),
+  };
+}
+
+function tagPrompt(c: MockCall): LivePrompt {
+  const i = isObj(c.input) ? c.input : {};
+  const file = loadPrompt("ref_tagger", 1);
+  return {
+    system: renderPrompt(file, { taxonomy_l2: JSON.stringify(i.taxonomy_l2 ?? {}) }),
+    user: "이미지의 시각 특성을 태깅한 JSON만 출력한다.",
+    images: imagesOf(i),
+  };
+}
+
+/** 역할별 프롬프트(라이브 전송본). 테스트·스모크에서 내용을 확인할 수 있게 공개한다. */
+export function buildLivePrompt(c: MockCall): LivePrompt {
+  switch (c.role) {
+    case "gen_layout":
+      return layoutPrompt(c);
+    case "gen_copy":
+      return copyPrompt(c);
+    case "judge_vision":
+      return judgePrompt(c);
+    default:
+      return tagPrompt(c);
+  }
+}
+
+/** 응답 텍스트에서 JSON 본문만 꺼낸다(코드 펜스·앞뒤 설명 제거). */
+export function extractJsonText(t: string): string {
+  const fence = /```(?:json)?\s*([\s\S]*?)```/.exec(t);
+  const body = (fence?.[1] ?? t).trim();
+  const a = body.indexOf("{");
+  const b = body.lastIndexOf("}");
+  return a >= 0 && b > a ? body.slice(a, b + 1) : body;
+}
+
+/** 디버그 덤프(LLM_LIVE_DUMP=<디렉터리>, 로컬 전용). */
+function dump(dir: string, name: string, v: unknown): void {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${name}-${Date.now()}.json`), JSON.stringify(v, null, 1));
+}
+
+// ---------- HTTP ----------
+
+type FetchLike = typeof fetch;
+/** 429 Too Many Requests · 529 Overloaded(Anthropic). */
+const RATE_LIMITED = new Set([429, 529]);
+interface CallOut {
+  ok: boolean;
+  status: number;
+  retryAfterMs: number;
+  json: Obj | null;
+}
+async function post(
+  f: FetchLike,
+  url: string,
+  headers: Record<string, string>,
+  body: Obj,
+  signal: AbortSignal,
+): Promise<CallOut> {
+  const r = await f(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify(body),
+    signal,
+  });
+  const ra = Number(r.headers.get("retry-after"));
+  let json: Obj | null = null;
+  try {
+    const j: unknown = await r.json();
+    json = isObj(j) ? j : null;
+  } catch {
+    json = null;
+  }
+  return {
+    ok: r.ok,
+    status: r.status,
+    retryAfterMs: Number.isFinite(ra) && ra > 0 ? ra * 1000 : DEFAULT_RETRY_AFTER_MS,
+    json,
+  };
+}
+
+function anthropicBody(e: ModelEntry, p: LivePrompt): Obj {
+  const content: Obj[] = [
+    ...p.images.map((im) => ({
+      type: "image",
+      source: { type: "base64", media_type: im.mediaType, data: im.base64 },
+    })),
+    { type: "text", text: p.user },
+  ];
+  return {
+    model: e.model,
+    max_tokens: e.params.maxOutputTokens,
+    // 사고 블록 없이 바로 JSON(출력 토큰 예산 = 본문, 4.7.1 maxOutputTokens)
+    thinking: { type: "between_tools" },
+    // Claude 5.x는 temperature 파라미터를 받지 않는다(400 invalid_request_error) → 공급자 기본값
+    // 고정 SYSTEM은 캐시(6.9.4 cacheState)
+    system: [{ type: "text", text: p.system, cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content }],
+  };
+}
+function geminiBody(e: ModelEntry, p: LivePrompt): Obj {
+  return {
+    systemInstruction: { parts: [{ text: p.system }] },
+    contents: [
+      {
+        role: "user",
+        parts: [
+          ...p.images.map((im) => ({ inlineData: { mimeType: im.mediaType, data: im.base64 } })),
+          { text: p.user },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: e.params.temperature,
+      maxOutputTokens: e.params.maxOutputTokens,
+      responseMimeType: "application/json",
+    },
+  };
+}
+
+const num = (x: unknown): number => (typeof x === "number" && Number.isFinite(x) ? x : 0);
+
+function toResult(vendor: Vendor, o: CallOut, latencyMs: number, images: number): MockResult {
+  if (RATE_LIMITED.has(o.status)) return { kind: "rate_limited", retryAfterMs: o.retryAfterMs };
+  if (!o.ok || !o.json) return { kind: "provider_error", httpStatus: o.status };
+  const j = o.json;
+  if (vendor === "anthropic") {
+    if (j.stop_reason === "refusal") return { kind: "refused" };
+    const text = (Array.isArray(j.content) ? (j.content as Obj[]) : [])
+      .filter((b) => b.type === "text")
+      .map((b) => str(b.text))
+      .join("");
+    const u = isObj(j.usage) ? j.usage : {};
+    return {
+      kind: "ok",
+      text: extractJsonText(text),
+      usage: {
+        tokensIn: num(u.input_tokens),
+        cachedTokensIn: num(u.cache_read_input_tokens),
+        cacheWriteTokensIn: num(u.cache_creation_input_tokens),
+        tokensOut: num(u.output_tokens),
+        images,
+      },
+      latencyMs,
+      priceMultiplier: 1,
+      estimateMultiplier: 1,
+    };
+  }
+  const cand = (Array.isArray(j.candidates) ? (j.candidates as Obj[]) : [])[0];
+  if (!cand) {
+    const fb = isObj(j.promptFeedback) ? j.promptFeedback : {};
+    return fb.blockReason ? { kind: "refused" } : { kind: "provider_error", httpStatus: o.status };
+  }
+  if (cand.finishReason === "SAFETY" || cand.finishReason === "PROHIBITED_CONTENT")
+    return { kind: "refused" };
+  const parts =
+    isObj(cand.content) && Array.isArray(cand.content.parts) ? (cand.content.parts as Obj[]) : [];
+  const u = isObj(j.usageMetadata) ? j.usageMetadata : {};
+  const cached = num(u.cachedContentTokenCount);
+  return {
+    kind: "ok",
+    text: extractJsonText(parts.map((p) => str(p.text)).join("")),
+    usage: {
+      tokensIn: Math.max(0, num(u.promptTokenCount) - cached),
+      cachedTokensIn: cached,
+      cacheWriteTokensIn: 0,
+      tokensOut: num(u.candidatesTokenCount) + num(u.thoughtsTokenCount),
+      images,
+    },
+    latencyMs,
+    priceMultiplier: 1,
+    estimateMultiplier: 1,
+  };
+}
+
+export interface LiveOptions {
+  env: Readonly<Record<string, string | undefined>>;
+  models?: Models;
+  fetch?: FetchLike;
+}
+
+export function createLiveProvider(o: LiveOptions): LiveProvider {
+  const models = o.models ?? loadModels();
+  const env = o.env;
+  // 처리자 승인(08장 8.8.1): 로컬(합성 데이터) 밖에서는 승인된 처리자만
+  if ((env.APP_ENV ?? "local") !== "local") assertLiveReady(models);
+  const f = o.fetch ?? globalThis.fetch;
+  // 호출 전 추정(6.9.4 ③)은 mock과 같은 블록 크기 표를 쓴다(단가는 실제 모델 pricing)
+  const estimator = createMockProvider({ scenario: "ok", latencyMs: 0 });
+  const entryOf = (role: LlmRole, isFallback: boolean): ModelEntry => {
+    const r = models.roles[role];
+    return isFallback ? (r.fallbacks[0] ?? r.primary) : r.primary;
+  };
+  const keyFor = (v: Vendor): string =>
+    (v === "anthropic" ? env.LLM_PRIMARY_API_KEY : env.LLM_SECONDARY_API_KEY) ?? "";
+  return {
+    mode: "live",
+    scenario: parseScenario("ok"),
+    entryOf,
+    pricingKey: (role, isFallback) => {
+      const e = entryOf(role, isFallback);
+      return `${e.processor_id}/${e.model}`;
+    },
+    preview: (c) => estimator.preview(c),
+    async complete(c) {
+      emitPayload({ role: c.role, callKind: c.callKind, input: c.input });
+      const e = entryOf(c.role, c.isFallback === true);
+      const vendor = VENDOR_OF[e.processor_id];
+      if (!vendor) throw new LlmError("E_MODELS_INVALID", `공급자 매핑 없음 ${e.processor_id}`);
+      const p = buildLivePrompt(c);
+      if ((c.role === "judge_vision" || c.role === "ref_tagger") && p.images.length === 0)
+        return { kind: "provider_error", httpStatus: 0 };
+      const key = keyFor(vendor);
+      const t0 = Date.now();
+      try {
+        const out =
+          vendor === "anthropic"
+            ? await post(
+                f,
+                ANTHROPIC_URL,
+                {
+                  "anthropic-version": ANTHROPIC_VERSION,
+                  ...(key ? { "x-api-key": key } : {}),
+                },
+                anthropicBody(e, p),
+                c.signal,
+              )
+            : await post(
+                f,
+                geminiUrl(e.model),
+                key ? { "x-goog-api-key": key } : {},
+                geminiBody(e, p),
+                c.signal,
+              );
+        const res = toResult(vendor, out, Date.now() - t0, p.images.length);
+        if (env.LLM_LIVE_DUMP && res.kind === "ok")
+          dump(
+            env.LLM_LIVE_DUMP,
+            `${c.role}-${c.callKind}-${String(c.candidateIndex)}-${c.attempt}`,
+            { prompt: p, text: res.text },
+          );
+        if (res.kind !== "ok" && env.LLM_LIVE_DEBUG === "1")
+          process.stderr.write(
+            `[live] ${c.role} ${e.model} ${out.status} ${JSON.stringify(out.json).slice(0, 400)}\n`,
+          );
+        return res;
+      } catch (err) {
+        if (c.signal.aborted) return { kind: "aborted" };
+        if (env.LLM_LIVE_DEBUG === "1")
+          process.stderr.write(`[live] ${c.role} ${e.model} ${String(err)}\n`);
+        return { kind: "provider_error", httpStatus: 0 };
+      }
+    },
+  };
+}

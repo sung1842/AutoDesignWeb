@@ -13,6 +13,9 @@
     },
     {
       "path": "../design-spec"
+    },
+    {
+      "path": "../layout-schema"
     }
   ]
 }

@@ -27,6 +27,8 @@ export interface MockCall {
   input: unknown;
   signal: AbortSignal;
   cacheState?: CacheState;
+  /** models.yaml 첫 폴백 모델로 호출(live 어댑터가 공급자를 고른다. mock은 무시). */
+  isFallback?: boolean;
 }
 export interface MockUsage {
   tokensIn: number;

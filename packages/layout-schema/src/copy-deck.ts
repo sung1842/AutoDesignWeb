@@ -4,10 +4,14 @@ import { z } from "zod";
 
 export type DeckPurpose = "saas" | "portfolio" | "local_business";
 const len = (min: number, max: number) =>
-  z.string().refine((s) => {
-    const n = Array.from(s).length;
-    return n >= min && n <= max;
-  }, `길이 ${min}~${max}`);
+  z
+    .string()
+    .refine((s) => {
+      const n = Array.from(s).length;
+      return n >= min && n <= max;
+    }, `길이 ${min}~${max}`)
+    // JSON Schema(live 프롬프트 OUTPUT_SCHEMA)에 길이 범위를 싣는다(refine은 표현되지 않음, AD-038)
+    .meta({ minLength: min, maxLength: max, description: `공백 포함 ${min}~${max}자` });
 const many = <T extends z.ZodType>(item: T, min: number, max: number) =>
   z.array(item).min(min).max(max);
 const exact = <T extends z.ZodType>(item: T, n: number) => many(item, n, n);

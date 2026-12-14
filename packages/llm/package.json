@@ -18,6 +18,7 @@
   "dependencies": {
     "@tastefit/config": "workspace:^",
     "@tastefit/design-spec": "workspace:^",
+    "@tastefit/layout-schema": "workspace:^",
     "yaml": "^2.9.0",
     "zod": "^4.0.0"
   }

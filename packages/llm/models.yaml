@@ -1,20 +1,21 @@
 # 06장 6.9.2 models.yaml. provenance: temp — 운영 모델 ID·단가·L1~L5는 사람이 공급자 원문 확인 후 기입(7.2.8 승격, 08장 8.8.1).
+# AD-038(2026-12-14 소유자 결정): llm-primary = Anthropic, llm-secondary·llm-judge = Google Gemini. 단가는 2차 출처(공식 원문 확인 전 → checked_at null), Gemini는 유료 단가로 추정(무료 티어 키는 운영 금지, AC-08-39).
 # family = 공급자 계열(04장 4.10.5: judge_vision 계열 ≠ gen_layout·gen_copy 계열). compliance = 08장 8.8.1 L1~L5(ASM-107 ④).
-revision: 1
+revision: 2
 processors_file: ../../legal/processors.yaml
 roles:
   gen_layout:
     primary:
       processor_id: llm-primary
       family: family-primary
-      model: tbd-primary-page
+      model: claude-sonnet-5-5
       params: { temperature: 0.7, maxOutputTokens: 1200 }
       timeout_ms: 40000
       compliance: { L1: false, L2: false, L3: false, L4: false, L5: false, checked_at: null }
     fallbacks:
       - processor_id: llm-secondary
         family: family-secondary
-        model: tbd-secondary-page
+        model: gemini-3.5-flash
         params: { temperature: 0.7, maxOutputTokens: 1200 }
         timeout_ms: 40000
         compliance: { L1: false, L2: false, L3: false, L4: false, L5: false, checked_at: null }
@@ -24,14 +25,14 @@ roles:
     primary:
       processor_id: llm-primary
       family: family-primary
-      model: tbd-primary-page
+      model: claude-sonnet-5-5
       params: { temperature: 0.8, maxOutputTokens: 3000 }
       timeout_ms: 40000
       compliance: { L1: false, L2: false, L3: false, L4: false, L5: false, checked_at: null }
     fallbacks:
       - processor_id: llm-secondary
         family: family-secondary
-        model: tbd-secondary-page
+        model: gemini-3.5-flash
         params: { temperature: 0.8, maxOutputTokens: 3000 }
         timeout_ms: 40000
         compliance: { L1: false, L2: false, L3: false, L4: false, L5: false, checked_at: null }
@@ -41,7 +42,7 @@ roles:
     primary:
       processor_id: llm-judge
       family: family-judge
-      model: tbd-judge-vision
+      model: gemini-3.5-flash
       params: { temperature: 0, maxOutputTokens: 300 }
       timeout_ms: 30000
       compliance: { L1: false, L2: false, L3: false, L4: false, L5: false, checked_at: null }
@@ -53,7 +54,7 @@ roles:
     primary:
       processor_id: llm-primary
       family: family-primary
-      model: tbd-primary-page
+      model: claude-sonnet-5-5
       params: { temperature: 0, maxOutputTokens: 400 }
       timeout_ms: 30000
       compliance: { L1: false, L2: false, L3: false, L4: false, L5: false, checked_at: null }
@@ -62,9 +63,9 @@ roles:
     max_input_tokens: 3000
     max_images: 1
 pricing:
-  "llm-primary/tbd-primary-page": { input_per_mtok: 0, output_per_mtok: 0, cached_input_per_mtok: 0, cache_write_per_mtok: 0, per_image: 0, source_url: "", checked_at: null }
-  "llm-secondary/tbd-secondary-page": { input_per_mtok: 0, output_per_mtok: 0, cached_input_per_mtok: 0, cache_write_per_mtok: 0, per_image: 0, source_url: "", checked_at: null }
-  "llm-judge/tbd-judge-vision": { input_per_mtok: 0, output_per_mtok: 0, cached_input_per_mtok: 0, cache_write_per_mtok: 0, per_image: 0, source_url: "", checked_at: null }
+  "llm-primary/claude-sonnet-5-5": { input_per_mtok: 2, output_per_mtok: 10, cached_input_per_mtok: 0.2, cache_write_per_mtok: 2.5, per_image: 0, source_url: "https://www.eesel.ai/blog/claude-sonnet-5-5-pricing", checked_at: null }
+  "llm-secondary/gemini-3.5-flash": { input_per_mtok: 1.5, output_per_mtok: 9, cached_input_per_mtok: 1.5, cache_write_per_mtok: 1.5, per_image: 0, source_url: "https://ai.google.dev/gemini-api/docs/pricing", checked_at: null }
+  "llm-judge/gemini-3.5-flash": { input_per_mtok: 1.5, output_per_mtok: 9, cached_input_per_mtok: 1.5, cache_write_per_mtok: 1.5, per_image: 0, source_url: "https://ai.google.dev/gemini-api/docs/pricing", checked_at: null }
   "mock/mock-page": { input_per_mtok: 3, output_per_mtok: 15, cached_input_per_mtok: 0.30, cache_write_per_mtok: 3.75, per_image: 0, source_url: "fixed-mock", checked_at: "2026-11-19" }
   "mock/mock-vision": { input_per_mtok: 1, output_per_mtok: 5, cached_input_per_mtok: 0.10, cache_write_per_mtok: 1.25, per_image: 0, source_url: "fixed-mock", checked_at: "2026-11-19" }
 retry:
