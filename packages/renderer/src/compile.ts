@@ -441,6 +441,13 @@ function inverseMode(tokens: Record<string, unknown>): string {
   ];
   return ext?.inverseButtonMode === "primary" ? "primary" : "invert";
 }
+/** 3.1.3 accentTextSafe(TokenSet $extensions). 없으면 unsafe(텍스트에 accent를 쓰지 않음). */
+function accentText(tokens: Record<string, unknown>): "safe" | "unsafe" {
+  const ext = (tokens.$extensions as Record<string, { accentTextSafe?: boolean }> | undefined)?.[
+    "app.tastefit"
+  ];
+  return ext?.accentTextSafe === true ? "safe" : "unsafe";
+}
 /** 토큰 세트 font.weight.<k> 값. */
 function weightOf(tokens: Record<string, unknown>, k: string, fb: number): number {
   const w = (
@@ -556,6 +563,7 @@ export function documentHtml(
     "data-depth": depth,
     "data-shadow-level": shadowLevel,
     "data-inverse-button": inverseMode(spec.tokens),
+    "data-accent-text": accentText(spec.tokens),
     "data-type": spec.type_id,
     "data-spec-id": spec.spec_id,
     "data-signature": spec.signature?.id ?? null,

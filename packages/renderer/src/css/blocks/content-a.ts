@@ -32,6 +32,8 @@ export const CONTENT_A_CSS = `/* TasteFit blocks/value·feature·showcase·stats
 .tf-value__item, .tf-process__item, .tf-feature__item { display: flex; flex-direction: column; gap: var(--tf-space-3); }
 .tf-value__item-text { display: flex; flex-direction: column; gap: var(--tf-space-3); }
 .tf-value__index, .tf-process__index { color: var(--tf-color-accent); }
+/* 03장 3.1.3·T-27: accent 텍스트는 accentTextSafe일 때만. 아니면 fg-muted(대비 보장, AC-03-44·G-08) */
+[data-accent-text="unsafe"] .tf-value__index, [data-accent-text="unsafe"] .tf-process__index { color: var(--tf-color-fg-muted); }
 .tf-value__item-body, .tf-process__item-body, .tf-feature__item-body { color: var(--tf-color-fg-muted); }
 .tf-icon { display: inline-flex; flex: none; color: var(--tf-color-accent); }
 .tf-value__item > .tf-icon { align-self: flex-start; }
