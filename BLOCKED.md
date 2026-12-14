@@ -464,3 +464,12 @@
 - 제안(사람, 택1): ① golden.test beforeAll에서 feature_flags GEN_DAILY_BUDGET_USD를 ≥ 25로 설정(6.10.4 운영 플래그, 0~1000) ② 골든 잡을 purpose='eval'로 만들고 EVAL_* 예산으로 집계(06장 6.10.3과 일치) ③ RUNS를 하루 예산 안으로 나눔
 - 단계: acceptance-m5
 - 상태: open
+
+## BLK-046 · M5 · locked-conflict · 2026-12-14T23:05Z
+- 대상: tests/acceptance/m5/abuse.test.ts AC-08-41b 2건(잠금, ASM-118) ↔ 06장 6.4.3 `POST /api/mockups/:id/select` "최초 선택 시 v1 생성"
+- 증상: 테스트는 select 없이 `GET /api/mockups/:id`의 `currentVersion.editState`를 읽는다. 선택 전 시안은 버전 행이 없어 currentVersion = null → TypeError(editState). 두 번째 건(409 VERSION_GATE_NOT_PASSED)도 같은 준비 단계를 쓴다. 2026-12-03 verify-m5부터 계속 실패
+- 재현: pnpm -s exec vitest run tests/acceptance/m5/abuse.test.ts -t "AC-08-41b"
+- 시도: GET에서 버전을 만드는 부작용은 6.4.3 select 규칙과 어긋나 하지 않음. 테스트 수정은 금지
+- 제안(사람, 택1): ① abuse.test beforeAll에서 `POST /api/mockups/:id/select` 1회 호출(relock) ② GET 응답 currentVersion을 선택 전에도 가상 v1 보기로 채우는 규칙을 06장에 추가
+- 단계: acceptance-m5
+- 상태: open
