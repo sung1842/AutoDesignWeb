@@ -5,7 +5,16 @@ import { join } from "node:path";
 import { readJson, readText, type Finding } from "../lib.js";
 
 const ALLOWLIST = "docs/dependency-allowlist.md";
-const LICENSES = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "OFL-1.1"]);
+// MPL-2.0: axe-core(G-08, 2026-12-14 소유자 승인·BLK-008)
+const LICENSES = new Set([
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "OFL-1.1",
+  "MPL-2.0",
+]);
 /** BLK-001(locked-conflict)에 기록된 패키지·라이선스 쌍. 이 밖의 위반은 FAIL. */
 const BLK_001: ReadonlyArray<[RegExp, string]> = [
   [/^@img\/sharp-libvips-/, "LGPL-3.0-or-later"],

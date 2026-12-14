@@ -1,7 +1,7 @@
 # 허용 의존성 목록 (09장 9.5.5 F12)
 
 - 상태: **초안(provenance: temp)** — 사람이 없어 P3에서 에이전트가 09장 9.1.3 의존 규칙과 06장 스택에서 뽑아 작성했다(2026-11-19, AD-023). 사람 확인 전까지 M0 끝까지는 에이전트가 행을 더할 수 있고(근거를 ASSUMPTIONS.md에 기록), M0 종료 시 잠근다. 잠근 뒤 새 패키지가 필요하면 BLOCKED.md(`locked-conflict`).
-- 라이선스: MIT / Apache-2.0 / BSD-2·3-Clause / ISC / OFL-1.1만(`license-checker`). 간접 의존성도 같은 규칙.
+- 라이선스: MIT / Apache-2.0 / BSD-2·3-Clause / ISC / OFL-1.1 / MPL-2.0(axe-core, 2026-12-14 소유자 승인·BLK-008)만(`license-checker`). 간접 의존성도 같은 규칙.
 - 버전: 아래 범위(작성 시점 npm 최신 major). `playwright`는 컨테이너에 설치된 chromium과 맞춰 정확 고정.
 - "쓰는 곳"을 벗어난 import는 9.1.3 의존 규칙 검사(`scripts/guard/deps.ts`)가 막는다.
 
@@ -28,6 +28,7 @@
 | pg, @types/pg | ^8.0.0 | packages/db | MIT |
 | pg-boss | ^12.0.0 | apps/worker, packages/db(큐 상태) | MIT |
 | @supabase/supabase-js | ^2.0.0 | auth·storage의 supabase 드라이버 안에서만 | MIT |
+| axe-core | ^4.14.1 | apps/worker(G-08 렌더 게이트), e2e·수용 테스트(dev) — 2026-12-14 소유자 승인(BLK-008) | MPL-2.0 |
 | sharp | ^0.35.0 | data-contracts(B8 플레이스홀더), assets, worker | Apache-2.0 |
 | jszip | ^3.10.0 | exporter | MIT 또는 GPL-3.0 이중 → MIT로 사용 |
 | @fontsource/noto-sans-kr, @fontsource/noto-serif-kr | ^5.0.0 | temp 폰트 대체(B6, S-02) | OFL-1.1 |
