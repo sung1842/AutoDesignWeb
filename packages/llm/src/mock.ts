@@ -276,7 +276,8 @@ function synthDeck(input: unknown): Obj {
   });
   if (purpose === "saas") {
     deck["value.items"] = [0, 1, 2].map((n) => tb(n, [6, 18], [30, 90]));
-    deck["feature.items"] = [0, 1, 2].map((n) => tb(n + 1, [6, 20], [40, 120]));
+    // 4.6.2 상한 5개: saas 패턴은 process·feature가 feature.items를 나눠 쓴다(PS-4 process 3 + feature 2, LT-09, ASM-225)
+    deck["feature.items"] = [0, 1, 2, 3, 4].map((n) => tb(n + 1, [6, 20], [40, 120]));
     deck["faq.items"] = [
       "어떻게 시작하나요?",
       "비용은 어떻게 되나요?",

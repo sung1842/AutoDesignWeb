@@ -299,6 +299,7 @@
 - 재현(M5 verify 진단, mixed 기대 repair_quality 1): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-09-07"  (G-08 임시 통과 진단에서 AC-09-07 실패는 mixed 항목뿐, 2026-12-03T16:55Z)
 - 처리: mixed@4 Mock 구현은 남김. 사람이 4.11.2 대상 규칙(경고 전용 후보 제외 여부) 또는 TC-R-15 기대 수를 정하면 진행
 - 추가(2026-12-14): mixed@4 Mock 구현(ASM-221, warn 3개 = LT-06 2·LT-07). 단독 실행 결과 diversity = 후보 [0, 1](후보 4가 시퀀스 집합에 들어와 hero 종류 조건이 후보 0도 지목), repair_quality = 후보 4(budget_skipped), 후보 2는 BLK-018로 대상 아님. 기대(diversity [1]·repair_quality [2])와 여전히 다름
+- 추가(2026-12-14 21:00Z): 골든 smoke 확인 결과 mixed@4 트리(전 섹션 pad 0)는 AIL-07 (b) error → G-09 실패(warn 3개가 아님). 04장 4.12 lint.warn은 규칙 ID 집합이라 트리 변경만으로 서로 다른 warn 3규칙을 만들기 어렵다(ASM-225 참고). 사람 결정 시 mixed@4 정의(error 허용 여부)도 함께 정해 주세요
 - 상태: open
 
 ## BLK-029 · M5 · locked-conflict · 2026-12-01T19:40Z
@@ -444,4 +445,13 @@
 - 시도: 디버그 테스트(커밋 안 함)로 유형·허용 값·게이트 시간 확인. 제품 코드는 스펙대로라 바꾸지 않음
 - 제안(사람): ① AC-06-41을 프리셋 허용 값 순환(예: `[1, 2][i % 2]`) 또는 editChoices의 disabled=false 값으로 바꾸기 ② AC-01-41은 결정적으로 게이트를 떨어뜨리는 편집(예: AC-06-41의 넘침 픽스처, 푸터 워드마크 + 끊김 없는 라틴 40자 → G-04)으로 바꾸기 → relock
 - 단계: browser-chromium
+- 상태: open
+
+## BLK-044 · M7 · locked-conflict · 2026-12-14T21:15Z
+- 대상: 07장 7.2.2 M14 평균 ≤ US$0.25(thresholds release.golden) ↔ 07장 TC-R-15·09장 9.6.2 `mixed`(eval:golden mock 기본)가 잡마다 repair_schema 1·diversity 1·repair_quality 1을 강제 + 06장 6.9.4 ② 원가식
+- 증상: mixed 잡 원가 = C_base − 6·C_vision(0.20363) + 재호출 3 × 0.02535 = 0.27968 → 비전 단계 spent ≥ skipVisionUsd(0.24)로 judge_vision 생략돼도 평균 0.2797 > 0.25. smoke 8/8 잡 모두 0.27967(구조적, 구현 결함 아님)
+- 재현: pnpm eval:golden --mode mock --smoke --out /tmp/smoke (DATABASE_URL_DIRECT 필요) → verdict.failures M14.mean
+- 시도: 임계값·시나리오 변경은 금지라 하지 않음. M5·M9는 ASM-224·225로 해소(smoke M5 1.0, M9.warnMean 0.67)
+- 제안(사람, 택1): ① M14는 `--scenario ok`(또는 live) 실행에서만 판정 ② mixed 실행의 M14 기준을 cap(0.30)만으로 ③ M14 평균 기준 상향(07장·thresholds relock)
+- 단계: golden-eval
 - 상태: open

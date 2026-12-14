@@ -132,3 +132,6 @@
 - [ ] Supabase Auth: Authentication > URL Configuration에 Site URL·Redirect URL(`<서비스 주소>/auth/callback`) 등록, 실제 사용자 메일 발송용 SMTP 설정(기본 SMTP는 팀원 주소·시간당 몇 통).
 - [ ] Supabase 시드: 대화로 전달한 `tastefit-supabase-seed.sql`을 SQL Editor에서 1회 실행(이미 했으면 체크).
 - [ ] 배포 환경에서 앱 → Supabase Postgres 접속 확인(이 작업 환경은 Postgres 포트 불가). docs/SUPABASE.md env 참고.
+
+## BLK-044 (M7) · 2026-12-14
+- 골든 mock 기본 시나리오 `mixed`는 잡마다 재호출 3회를 강제해 원가가 구조적으로 $0.2797 → M14 평균 ≤ $0.25를 넘을 수 없습니다. M14를 ok/live 실행에서만 볼지, mixed에서는 상한 0.30만 볼지, 기준을 바꿀지 정해 주세요. 상세: BLOCKED.md BLK-044

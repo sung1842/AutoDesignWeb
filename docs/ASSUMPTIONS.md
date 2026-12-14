@@ -1582,3 +1582,11 @@
 - 선택: description·audience 어절에서 끝 조사·서술 어미 1개(입니다·을·를·은·는·과 등)를 뗀 줄기(≥ keyMinChars)를 키워드에 더한다(형태소 분석기 없이 결정론, ASM-120 ①과 같은 방식). `[` 시작 자리표시는 기존대로 제외
 - 영향 범위: packages/linter/rules/AIL-14.ts
 - 되돌리기 비용: 낮음
+
+## ASM-225 · M7 · gap · 2026-12-14T21:00Z
+- 질문: Mock gen_copy saas 덱 feature.items가 3개라 process·feature가 함께 있는 패턴(PS-4·회전)에서 patternRaw가 index를 0부터 다시 써 LT-09(덱 참조 중복) → G-01 실패(골든 GS-01 슬롯 5·다양성 재호출, partial 원인)
+- 근거 탐색: 04장 4.6.2 feature.items 3–5, copy-deck.ts many(…, 3, 5), fixtures/layouts/saas-ps4-03(덱 5 = process 3 + feature 2), 9.6.2 "ok 보장"
+- 선택: Mock saas 덱 feature.items를 상한 5개로 만든다. patternRaw(폴백 공용)는 그대로
+- 영향 범위: packages/llm/src/mock.ts(synthDeck)
+- 되돌리기 비용: 낮음
+- 참고: mixed@4(ASM-221)는 전 섹션 pad 0이 AIL-07 (b) error가 되어 "warn 3개"가 아니라 error(G-09)로 노출 불가가 된다. 04장 4.12 lint.warn = 규칙 ID 집합이라 트리 변경만으로 서로 다른 warn 규칙 3개를 만들 수단이 부족 → BLK-028 결정과 함께 둔다(이번에 바꾸지 않음)
