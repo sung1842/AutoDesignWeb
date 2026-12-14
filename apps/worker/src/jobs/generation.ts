@@ -82,6 +82,23 @@ function priceKey(provider: MockProvider, role: LlmRole, isFallback: boolean): s
   return role === "judge_vision" || role === "ref_tagger" ? "mock/mock-vision" : "mock/mock-page";
 }
 const isLive = (p: MockProvider): p is LiveProvider => (p as Partial<LiveProvider>).mode === "live";
+/** 06장 6.13.2 RENDER_MAX_CONTEXTS(기본 3): 동시에 평가(렌더)할 후보 수. */
+const renderContexts = (): number => {
+  const n = Number(process.env.RENDER_MAX_CONTEXTS ?? "");
+  return Number.isInteger(n) && n >= 1 ? n : RENDER_CONTEXTS_DEFAULT;
+};
+const RENDER_CONTEXTS_DEFAULT = 3;
+/** 항목을 최대 n개씩 동시에 처리(순서와 무관한 작업용). */
+async function pool<T>(items: T[], n: number, fn: (t: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const t = items[next++] as T;
+      await fn(t);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+}
 /** 6.9.4 비용식(호출마다 소수 5자리 half-up). */
 function costOf(role: LlmRole, r: Extract<MockResult, { kind: "ok" }>, key: string): number {
   const m = loadModels();
@@ -990,10 +1007,11 @@ async function runJob(
       );
       if (again.has(i)) divFail.add(i);
     }
-    const evalAll = async (): Promise<void> => {
-      for (const [i, c] of cands.entries()) {
+    // 06장 6.8.2 세마포어: 후보 평가를 머신당 RENDER_MAX_CONTEXTS(기본 3)개까지 동시에
+    const evalAll = (): Promise<void> =>
+      pool([...cands.entries()], renderContexts(), async ([i, c]) => {
         const raw = raws[i] ?? null;
-        if (!raw) continue;
+        if (!raw) return;
         await evaluate(x, c, raw, copy.deck, brand);
         if (divFail.has(i) && c.cols) {
           c.cols = {
@@ -1010,8 +1028,7 @@ async function runJob(
             ),
           );
         }
-      }
-    };
+      });
     await evalAll();
     // 4.11.2 카피 패치(ASM-131): 노출 불가 후보에 카피 원인 위반(AIL-13·14·19·21·23)이 있으면 gen_copy repair_quality 1회,
     // 위반 덱 키만 바꾸고(남으면 같은 키의 다른 index → 템플릿 문구) 모든 후보를 재병합·재검사한다

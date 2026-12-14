@@ -210,3 +210,4 @@
 - 2026-12-15 00:20 | live 잡 n_real 3 노출 달성. 반전 면 카드 대비 수정·카피 목표 길이/재시도 오류 전달. 폴백 72 녹색 유지
 - 2026-12-15 00:28 | G-12 tint 오탐 수정(used_as_tint는 surface 잎 재파생 불가)·live 카탈로그 allowed_bg·LT-09/AIL-12 금지 규칙·axe 진단(TF_AXE_DEBUG)
 - 2026-12-15 00:38 | live SaaS 잡 succeeded(n_real 3, $0.24, 120s): PATTERN 순서·섹션 수·bento 제외, 반전 면 목록 번호 대비
+- 2026-12-15 03:46 | verify:m5(G-08 실가동 후): m3·m4 pass_blocked. 후보 평가 동시 RENDER_MAX_CONTEXTS(6.8.2). 골든 96잡이 GEN_DAILY_BUDGET($10) 초과(잡당 mock $0.26) → BLK-043 예정
