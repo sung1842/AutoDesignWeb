@@ -76,7 +76,8 @@
     "assets:verify": "tsx scripts/data/assets-verify.ts",
     "retention:sweep": "tsx apps/worker/src/retention/sweep.ts",
     "llm:live-smoke": "tsx scripts/llm/live-smoke.ts",
-    "supabase:storage-setup": "tsx scripts/supabase/storage-setup.ts"
+    "supabase:storage-setup": "tsx scripts/supabase/storage-setup.ts",
+    "supabase:auth-check": "tsx scripts/supabase/auth-check.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

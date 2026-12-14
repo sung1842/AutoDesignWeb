@@ -290,3 +290,26 @@ export async function ensureSupabaseBuckets(
   }
   return made;
 }
+
+/** env(STORAGE_DRIVER)로 StoragePort를 고른다: supabase | fs(local 전용) | 없음(null). */
+export function storageFromEnv(
+  v: Readonly<Record<string, string | undefined>>,
+  o: { fsRoot?: string } = {},
+): StoragePort | null {
+  const driver = v.STORAGE_DRIVER ?? "fs";
+  if (driver === "supabase") {
+    if (!v.SUPABASE_URL || !v.SUPABASE_SERVICE_ROLE_KEY) return null;
+    return createSupabaseStorage({
+      url: v.SUPABASE_URL,
+      serviceKey: v.SUPABASE_SERVICE_ROLE_KEY,
+      ...(v.STORAGE_PUBLIC_ORIGIN ? { publicOrigin: v.STORAGE_PUBLIC_ORIGIN } : {}),
+    });
+  }
+  if (driver === "fs" && (v.APP_ENV ?? "local") === "local")
+    return createFsStorage({
+      ...(o.fsRoot ? { root: o.fsRoot } : {}),
+      webOrigin: v.WEB_ORIGIN ?? "http://localhost:3000",
+      secret: v.LOCAL_JWT_SECRET ?? "",
+    });
+  return null;
+}

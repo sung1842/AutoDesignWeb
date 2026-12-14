@@ -125,6 +125,9 @@ importers:
       '@tastefit/assets':
         specifier: workspace:^
         version: link:../../packages/assets
+      '@tastefit/auth':
+        specifier: workspace:^
+        version: link:../../packages/auth
       '@tastefit/compliance':
         specifier: workspace:^
         version: link:../../packages/compliance

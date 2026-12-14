@@ -6,6 +6,8 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { q, type Aal, type DbPort } from "@tastefit/db";
 import { createLocalMail, type MailPort } from "@tastefit/mail";
 import { matchStep, newTotpSecret } from "./totp.js";
+// 순환 import: supabase.ts는 이 모듈의 값(AuthError 등)을 함수 안에서만 쓴다
+import { createSupabaseAuth } from "./supabase.js";
 
 export { totpAt, stepOf, base32Decode, base32Encode } from "./totp.js";
 
@@ -256,4 +258,30 @@ export function createLocalAuth(o: LocalAuthOptions): AuthPort {
       await o.db.withService((tx) => q(tx, "delete from auth.users where id = $1", [uid]));
     },
   };
+}
+export {
+  createSupabaseAuth,
+  decodeSession,
+  encodeSession,
+  type SupabaseAuthOptions,
+} from "./supabase.js";
+
+/** env(AUTH_DRIVER)로 AuthPort를 고른다: supabase | local(LOCAL_JWT_SECRET 필요) | 없음(null). */
+export function authFromEnv(
+  v: Readonly<Record<string, string | undefined>>,
+  db: DbPort,
+): AuthPort | null {
+  if (v.AUTH_DRIVER === "supabase") {
+    if (!v.SUPABASE_URL || !v.SUPABASE_ANON_KEY || !v.SUPABASE_SERVICE_ROLE_KEY) return null;
+    return createSupabaseAuth({
+      db,
+      url: v.SUPABASE_URL,
+      anonKey: v.SUPABASE_ANON_KEY,
+      serviceKey: v.SUPABASE_SERVICE_ROLE_KEY,
+      webOrigin: v.WEB_ORIGIN ?? "",
+    });
+  }
+  return v.LOCAL_JWT_SECRET
+    ? createLocalAuth({ db, secret: v.LOCAL_JWT_SECRET, webOrigin: v.WEB_ORIGIN ?? "" })
+    : null;
 }

@@ -9,7 +9,8 @@ import { runGenerationJob, openPipelineHarness } from "./jobs/generation.js";
 import { applyKillSwitch } from "./jobs/finish.js";
 import { runNextVersionGate } from "./jobs/version-gate.js";
 import { runNextExport } from "./jobs/export.js";
-import { createFsStorage } from "@tastefit/storage";
+import { storageFromEnv } from "@tastefit/storage";
+import { authFromEnv } from "@tastefit/auth";
 import { pendingAccountDeletes, runAccountDelete } from "./jobs/account-delete.js";
 import { runAlerts } from "./jobs/alerts.js";
 import { runRetention } from "./jobs/retention.js";
@@ -97,14 +98,8 @@ const gateTimer = setInterval(() => {
     });
 }, POLL_MS);
 
-// 내보내기 잡(06장 6.4.3, 04장 4.16): queued 1건씩. fs 드라이버만(STORAGE_DRIVER=fs, 6.13.1). supabase 드라이버는 needs_ci
-const storage =
-  env.values.APP_ENV === "local" && env.values.STORAGE_DRIVER === "fs"
-    ? createFsStorage({
-        webOrigin: env.values.WEB_ORIGIN ?? "",
-        secret: env.values.LOCAL_JWT_SECRET ?? "",
-      })
-    : null;
+// 내보내기 잡(06장 6.4.3, 04장 4.16): queued 1건씩. STORAGE_DRIVER = supabase | fs(local 전용, 6.13.1)
+const storage = storageFromEnv(env.values);
 let exporting = false;
 const exportTimer = setInterval(() => {
   if (exporting || !ready || !storage) return;
@@ -119,8 +114,9 @@ const exportTimer = setInterval(() => {
 }, POLL_MS);
 
 // M7 운영 잡(ASM-168·169·173): 계정 삭제 폴링(1s), alerts(5분), retention(매일 18:00 UTC = 03:00 KST)
-const authAdmin = {
-  // native 프로파일: shim auth 스키마를 직접 다룬다(local AuthPort와 같은 SQL). supabase 드라이버는 needs_ci
+const supaAuth = env.values.AUTH_DRIVER === "supabase" ? authFromEnv(env.values, db) : null;
+const authAdmin = supaAuth ?? {
+  // native 프로파일: shim auth 스키마를 직접 다룬다(local AuthPort와 같은 SQL). supabase = GoTrue admin(AD-039)
   adminSignOutAll: (uid: string) =>
     db
       .withService((tx) =>

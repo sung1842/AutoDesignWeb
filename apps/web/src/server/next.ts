@@ -1,7 +1,7 @@
 // Next 라우트 파일 공용: env에서 Deps를 한 번 만들고 handle에 위임(ASM-095 ①).
-import { createLocalAuth } from "@tastefit/auth";
+import { authFromEnv } from "@tastefit/auth";
 import { createDbPort, webConnectionString } from "@tastefit/db";
-import { createFsStorage } from "@tastefit/storage";
+import { storageFromEnv } from "@tastefit/storage";
 import { serverEnv } from "../server-env";
 import { handle, rateLimitsFor, type Deps } from "./api";
 import { findRepoRoot } from "@tastefit/config";
@@ -20,29 +20,20 @@ function deps(): Deps {
   const v = serverEnv().values;
   const fs = v.APP_ENV === "local" && v.STORAGE_DRIVER === "fs";
   const db = createDbPort(webConnectionString(v));
-  // native 프로파일: AuthPort local(6.13.1). supabase 드라이버는 needs_ci(ASM-104 ⑤)
+  // AUTH_DRIVER·STORAGE_DRIVER: supabase(실서비스, AD-039) | local·fs(native 프로파일, 6.13.1)
+  const auth = authFromEnv(v, db);
   const rn = v.APP_ENV === "local" ? process.env.RETENTION_NOW : undefined;
   D = {
     db,
     ...(rn ? { now: () => relNow(rn) } : {}),
-    ...(v.LOCAL_JWT_SECRET
-      ? {
-          auth: createLocalAuth({
-            db,
-            secret: v.LOCAL_JWT_SECRET,
-            webOrigin: v.WEB_ORIGIN ?? "",
-          }),
-        }
-      : {}),
+    ...(auth ? { auth } : {}),
     webOrigin: v.WEB_ORIGIN ?? "",
     rateLimits: rateLimitsFor(v.APP_ENV),
     preview:
       v.PREVIEW_ORIGIN && v.PREVIEW_SIGNING_SECRET
         ? { origin: v.PREVIEW_ORIGIN, secret: v.PREVIEW_SIGNING_SECRET }
         : null,
-    storage: fs
-      ? createFsStorage({ webOrigin: v.WEB_ORIGIN ?? "", secret: v.LOCAL_JWT_SECRET ?? "" })
-      : null,
+    storage: storageFromEnv(v),
     ...(fs && v.LOCAL_JWT_SECRET ? { storageSecret: v.LOCAL_JWT_SECRET } : {}),
   };
   return D;

@@ -10,7 +10,12 @@ import { mapL1toL2 } from "../../packages/taxonomy/src/index.js";
 import { EXTRACTOR_VERSION } from "../../packages/extractor/src/index.js";
 import { AXIS_KEYS } from "../../packages/data-contracts/src/index.js";
 import { createDbPort, q, type Tx } from "../../packages/db/src/index.js";
-import { FS_DEFAULT_ROOT, createFsStorage } from "../../packages/storage/src/index.js";
+import {
+  FS_DEFAULT_ROOT,
+  createFsStorage,
+  storageFromEnv,
+  type StoragePort,
+} from "../../packages/storage/src/index.js";
 import {
   AXIS_IDS,
   STIMULI_SPEC,
@@ -232,7 +237,7 @@ const approvedSet = (): Set<string> =>
 interface Ctx {
   h: Harness;
   data: ReturnType<typeof loadDesignData>;
-  storage: ReturnType<typeof createFsStorage>;
+  storage: StoragePort;
   tv: string;
   nv: string;
   stats: { rendered: number; uploaded: number; skipped: number };
@@ -539,11 +544,18 @@ async function main(): Promise<number> {
   const ctx: Ctx = {
     h: await openHarness(),
     data: loadDesignData(ROOT),
-    storage: createFsStorage({
-      root: arg(args, "--storage-root") ?? FS_DEFAULT_ROOT,
-      webOrigin: env.WEB_ORIGIN ?? "http://localhost:3000",
-      secret: env.LOCAL_JWT_SECRET ?? "survey-build-unsigned",
-    }),
+    // STORAGE_DRIVER=supabase면 Supabase survey-assets(public)로 올린다(AD-039), 기본은 fs
+    storage:
+      env.STORAGE_DRIVER === "supabase"
+        ? (storageFromEnv(env) ??
+          (() => {
+            throw new Error("survey:build: SUPABASE_URL·SUPABASE_SERVICE_ROLE_KEY 필요");
+          })())
+        : createFsStorage({
+            root: arg(args, "--storage-root") ?? FS_DEFAULT_ROOT,
+            webOrigin: env.WEB_ORIGIN ?? "http://localhost:3000",
+            secret: env.LOCAL_JWT_SECRET ?? "survey-build-unsigned",
+          }),
     tv: pl.taxonomyVersion,
     nv: normalizerVersion(),
     stats: { rendered: 0, uploaded: 0, skipped: 0 },

@@ -2,7 +2,7 @@
 // RETENTION_NOW는 APP_ENV=local에서만 받는다(prod 거부, 06장 AC-06-32).
 import { findRepoRoot, withDotenv } from "@tastefit/config";
 import { createDbPort } from "@tastefit/db";
-import { createFsStorage } from "@tastefit/storage";
+import { storageFromEnv } from "@tastefit/storage";
 import { retentionNow, runRetention } from "../jobs/retention.js";
 
 const env = withDotenv(findRepoRoot());
@@ -16,13 +16,10 @@ if (!url) {
   process.exit(1);
 }
 const db = createDbPort(url);
-const storage =
-  (env.STORAGE_DRIVER ?? "fs") === "fs"
-    ? createFsStorage({
-        webOrigin: env.WEB_ORIGIN ?? "http://localhost:3000",
-        secret: env.LOCAL_JWT_SECRET ?? "x".repeat(32),
-      })
-    : null;
+const storage = storageFromEnv({
+  ...env,
+  LOCAL_JWT_SECRET: env.LOCAL_JWT_SECRET ?? "x".repeat(32),
+});
 const now = retentionNow(env.RETENTION_NOW);
 const r = await runRetention(db, { now, storage });
 await db.close();
