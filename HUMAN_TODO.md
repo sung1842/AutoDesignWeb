@@ -123,3 +123,12 @@
 ## BLK-042 (HALT, M8) · 2026-12-09 — 해결됨(2026-12-10 소유자 승인, 에이전트가 대신 반영)
 - 이전 세션이 잠긴 테스트 도우미 `e2e/m5/helpers.ts`를 고쳐 커밋했습니다(524058c, 쿠키 발급 대기 6줄). guard가 잠금 위반으로 잡아 규칙(9.5.3)대로 작업을 멈췄습니다. 파일은 잠금 내용으로 되돌려 두었습니다.
 - 결정해 주세요: 그 6줄을 사람 relock으로 반영할지(e2e 준비 단계 경합 수정), 되돌린 채 둘지. 정한 뒤 PROGRESS.md status를 IN_PROGRESS로 바꾸면 재개합니다. 상세: BLOCKED.md BLK-042
+
+## 2026-12-14 실연동(AD-038·039) 후 사람 작업
+- [ ] Gemini 도메인 허용: claude.ai Settings > Capabilities 허용 도메인에 `generativelanguage.googleapis.com` 추가(지금은 차단 → 폴백·judge_vision 실호출 불가). 무료 티어 키는 입력이 구글 학습에 쓰일 수 있어 운영 금지(08장 AC-08-39), 운영 전 유료 키로 교체.
+- [ ] 키 교체(rotate): 대화에 노출된 Anthropic·Gemini 키, Supabase service_role 키. 교체 후 .env.local(또는 배포 환경 변수)만 바꾸면 됨.
+- [ ] 단가 원문 확인: packages/llm/models.yaml pricing은 2차 출처 값(checked_at null). 공식 가격표 확인 후 checked_at 기입.
+- [ ] 처리위탁사 승인: legal/processors.yaml에 Anthropic·Google 항목 추가·approved(사람만). 승인 전에는 APP_ENV≠local에서 live 기동 거부(설계대로).
+- [ ] Supabase Auth: Authentication > URL Configuration에 Site URL·Redirect URL(`<서비스 주소>/auth/callback`) 등록, 실제 사용자 메일 발송용 SMTP 설정(기본 SMTP는 팀원 주소·시간당 몇 통).
+- [ ] Supabase 시드: 대화로 전달한 `tastefit-supabase-seed.sql`을 SQL Editor에서 1회 실행(이미 했으면 체크).
+- [ ] 배포 환경에서 앱 → Supabase Postgres 접속 확인(이 작업 환경은 Postgres 포트 불가). docs/SUPABASE.md env 참고.
