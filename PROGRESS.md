@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-042 사람 승인으로 해소(2026-12-10, helpers.ts 대기 6줄 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-14T13:21Z, since: 2026-12-14T15:28Z}
+- lock: {owner: 2026-12-14T13:21Z, since: 2026-12-14T15:38Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -224,3 +224,4 @@
 - 2026-12-15 00:08 | G-08 실가동: 폴백 72 전부 G-01~G-13 통과(accentTextSafe=false면 목록 번호 fg-muted, 3.1.3·T-27)
 - 2026-12-15 00:20 | live 잡 n_real 3 노출 달성. 반전 면 카드 대비 수정·카피 목표 길이/재시도 오류 전달. 폴백 72 녹색 유지
 - 2026-12-15 00:28 | G-12 tint 오탐 수정(used_as_tint는 surface 잎 재파생 불가)·live 카탈로그 allowed_bg·LT-09/AIL-12 금지 규칙·axe 진단(TF_AXE_DEBUG)
+- 2026-12-15 00:38 | live SaaS 잡 succeeded(n_real 3, $0.24, 120s): PATTERN 순서·섹션 수·bento 제외, 반전 면 목록 번호 대비

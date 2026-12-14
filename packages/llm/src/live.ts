@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { findRepoRoot } from "@tastefit/config";
 import { CopyDeckSchema, layoutTreeRawJsonSchema, type DeckPurpose } from "@tastefit/layout-schema";
+import { PATTERNS, fillSectionMin } from "@tastefit/design-spec";
 import { LlmError, type LlmRole } from "./gateway.js";
 import { assertLiveReady, loadModels, type ModelEntry, type Models } from "./models.js";
 import { assemblePrompt } from "./prompt.js";
@@ -104,7 +105,10 @@ function catalogFor(spec: Obj): Obj[] {
     .map((b) => {
       const id = str(b.id);
       const defs = Array.isArray(b.variants) ? (b.variants as Obj[]) : [];
-      const ids = id === "hero" ? hero : (allowed[id] ?? defs.map((v) => str(v.id)));
+      // *.bento는 항목 4개 이상·내용 유형 3종 혼합(AIL-12)을 레이아웃 단계에서 보장할 수 없어 제외한다
+      const ids = (id === "hero" ? hero : (allowed[id] ?? defs.map((v) => str(v.id)))).filter(
+        (v) => !v.endsWith(".bento"),
+      );
       return {
         block: id,
         // 변형별 허용 배경(allowed_bg)·설명: 이 밖의 bg 조합은 G-01 위반
@@ -121,6 +125,28 @@ function catalogFor(spec: Obj): Obj[] {
       };
     })
     .filter((b) => b.variants.length > 0);
+}
+
+function patternOf(purpose: DeckPurpose, id: string, lc: Obj, keys: Record<string, number>): Obj {
+  const p = (PATTERNS[purpose] ?? []).find((x) => x.id === id);
+  if (!p) return { id };
+  const heroes = Array.isArray(lc.hero_variants) ? (lc.hero_variants as string[]) : [];
+  const want = `hero.${p.hero}`;
+  // 덱에 목록이 없는 블록(stats·proof)은 빼고, section_count.min까지 선택 블록으로 채운다(mock과 같은 규칙, 4.6.2)
+  const LIST_KEY: Record<string, string> = { stats: "stats.items", proof: "proof.items" };
+  const usable = (b: string): boolean => !LIST_KEY[b] || (keys[LIST_KEY[b] ?? ""] ?? 0) > 0;
+  const order = fillSectionMin(
+    ["hero", ...p.order.filter(usable)],
+    lc as unknown as Parameters<typeof fillSectionMin>[1],
+  ).filter(usable);
+  const sc = isObj(lc.section_count) ? lc.section_count : {};
+  return {
+    id,
+    section_order: order,
+    hero_variant: heroes.includes(want) ? want : (heroes[0] ?? want),
+    section_count: sc,
+    rule: "section_order의 블록·순서와 hero_variant를 그대로 쓴다. 섹션 수는 section_count 범위(footer 제외). rhythm(같은 bg 연속 상한·inverse 섹션 수 범위·가운데 정렬 비율)을 지킨다.",
+  };
 }
 
 const CONTACT_KEYS = {
@@ -146,6 +172,11 @@ function layoutPrompt(c: MockCall): LivePrompt {
   const deck = isObj(i.deck) ? i.deck : undefined;
   const blocks: [string, string][] = [
     ["REQUIRED_FIELDS", JSON.stringify(required)],
+    // 패턴 정의(4.8): 후보마다 pattern_slots가 달라 이 순서를 따르면 잡 안의 구성 다양성(hero 종류·섹션 순서)이 확보된다
+    [
+      "PATTERN",
+      JSON.stringify(patternOf(purpose, required.pattern_id, lc, copyKeys(purpose, deck))),
+    ],
     ["CATALOG", JSON.stringify(catalogFor(spec))],
     [
       "COPY_KEYS",
@@ -161,7 +192,6 @@ function layoutPrompt(c: MockCall): LivePrompt {
         "같은 섹션 id 반복",
         "같은 덱 참조(deck:<key>#<n>)를 두 섹션 이상에서 다시 쓰기(LT-09)",
         "섹션 bg를 그 variant의 allowed_bg 밖 값으로 두기",
-        "*.bento variant를 목록 항목 4개 미만이거나 수치·인용·이미지가 섞이지 않은 목록에 쓰기(AIL-12)",
         "슬롯에 CATALOG의 그 슬롯 deckKeys 밖 키를 참조하기(예: stats 블록에 value.items)",
         "COPY_KEYS에 없는 목록 키가 필요한 블록(예: stats.items가 없으면 stats 블록) 쓰기",
       ]),
