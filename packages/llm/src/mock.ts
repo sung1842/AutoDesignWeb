@@ -1,5 +1,5 @@
 // 09장 9.6.2 MockProvider: 역할별 결정적 응답 + 장애 주입(ASM-107 ①②⑥⑦). 공급자 계층만(스키마 검증·재시도·예산은 callLlm).
-// 미구현(M5-06): mixed 4번(BLK-028). 효과표(mock-variant-effects.json, ASM-134)는 mixed 2·axis_gaps 수리에 쓴다. 해당 경로는 오류로 드러낸다. low_score = CF-12 변형(ASM-130).
+// mixed 4 = warn 3개(ASM-221, 수리 대상 규칙은 BLK-028). 효과표(mock-variant-effects.json, ASM-134)는 mixed 2·axis_gaps 수리에 쓴다. 해당 경로는 오류로 드러낸다. low_score = CF-12 변형(ASM-130).
 import { emitPayload } from "./payload-sink.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -369,6 +369,45 @@ export function lowScoreTree(sections: Obj[]): void {
   };
 }
 
+/**
+ * mixed@4(9.6.2 "warn 3개", ASM-221): 스키마·error 규칙은 지키고 린터 warn 3개를 낸다.
+ * pad 전부 0 → LT-07, 같은 bg 3연속 이상 → LT-06(run), inverse 개수 범위 밖 → LT-06(inverse).
+ * light(inverse [1,2]): 전부 bg(inverse 0). dark(inverse [0,1]): 끝 두 섹션 inverse(2개, 섹션 ≥ 5라 bg run ≥ 3).
+ */
+export function warnThreeTree(sections: Obj[], dark: boolean): void {
+  sections.forEach((x, k) => {
+    x.pad = 0;
+    x.bg = dark && k >= sections.length - 2 ? "inverse" : "bg";
+  });
+}
+
+/**
+ * 받은 덱에 없는 키·범위 밖 index를 가리키는 선택(required=false) copy 슬롯을 뺀다(ASM-222).
+ * 실모델은 덱을 보고 참조하므로 이런 참조를 내지 않는다. 예: saas PS-3 showcase.caption = work.items#0(saas 덱에 없음),
+ * 순서를 돈 portfolio 트리에서 gallery가 work.items를 다 쓴 뒤 showcase.caption #4. contact.*는 컴파일러가 채운다(4.6.2).
+ * 장애 주입(mixed@3 등)은 이 뒤에 적용되므로 그대로 드러난다.
+ */
+function dropDanglingOptional(sections: Obj[], deck: Record<string, unknown>): void {
+  const meta = new Map(
+    (data().blocks as unknown as { id: string; slots: { id: string; required?: boolean }[] }[]).map(
+      (b) => [b.id, b],
+    ),
+  );
+  for (const sec of sections) {
+    const slots = isObj(sec.slots) ? sec.slots : null;
+    if (!slots) continue;
+    for (const [id, v] of Object.entries(slots)) {
+      const ref = isObj(v) ? str(v.copy) : "";
+      const m = /^deck:([a-z_.]+)#(\d)$/.exec(ref);
+      if (!m || (m[1] ?? "").startsWith("contact.")) continue;
+      const list = deck[m[1] ?? ""];
+      if (Array.isArray(list) && Number(m[2]) < list.length) continue;
+      const sd = meta.get(str(sec.block))?.slots.find((x) => x.id === id);
+      if (sd && sd.required === false) delete slots[id];
+    }
+  }
+}
+
 // ---- gen_layout ----
 function layoutText(c: MockCall, s: Scenario | null): string {
   const i = isObj(c.input) ? c.input : {};
@@ -439,6 +478,7 @@ function layoutText(c: MockCall, s: Scenario | null): string {
     order ? { order } : {},
   ) as unknown as Obj;
   const sections = tree.sections as Obj[];
+  dropDanglingOptional(sections, deck);
   // 수리 규칙(T-18): repair_quality·diversity는 violations[].where 섹션의 variant를 허용 목록의 다음 값으로 바꾼다
   if (c.callKind !== "initial" && Array.isArray(i.violations)) {
     const lc = spec.layout_constraints as unknown as {
@@ -517,8 +557,8 @@ function layoutText(c: MockCall, s: Scenario | null): string {
           "expression",
           -1,
         );
-      if (idx === 4)
-        throw new LlmError("E_MOCK_SCENARIO", `mixed@${idx}는 M5-06에서 구현(BLK-028)`);
+      // mixed 4: warn 3개(노출 불가, 4.11.2). 수리 대상 여부는 파이프라인 몫(BLK-028)
+      if (idx === 4) warnThreeTree(sections, (spec as unknown as Obj).theme === "dark");
       break;
     default:
   }

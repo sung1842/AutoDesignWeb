@@ -212,9 +212,18 @@ export function computeMetrics(cases: CaseRuns[]): Record<string, unknown> {
   const initial = calls.filter(
     (k) => (k.role === "gen_layout" || k.role === "gen_copy") && k.call_kind === "initial",
   );
+  // 예산으로 호출 자체가 건너뛰어진 후보(budget_skipped만 있고 모델 출력 없음)는 스키마 판정 대상이 아니다(ASM-223)
+  const byCand = new Map<string, string[]>();
+  for (const k of calls)
+    if (typeof k.candidate_id === "string")
+      byCand.set(k.candidate_id, [...(byCand.get(k.candidate_id) ?? []), String(k.status)]);
+  const noOutput = (id: unknown): boolean => {
+    const st = byCand.get(String(id));
+    return !!st && st.length > 0 && st.every((x) => x === "budget_skipped");
+  };
   const cands = jobs
     .flatMap((r) => (r.raw.cands ?? []) as Obj[])
-    .filter((k) => k.origin !== "fallback");
+    .filter((k) => k.origin !== "fallback" && !noOutput(k.id));
   const vTrue = real
     .filter((e) => e.variant === "v_true" && e.tm !== null)
     .map((e) => e.tm as number);

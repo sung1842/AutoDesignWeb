@@ -1554,3 +1554,24 @@
 - 선택: ① tests/acceptance/m8/ui.test.ts 브리지(Playwright 스펙 실행, states는 화면별 13개로 나눠 180s 안) ② AC-06-99는 manual-checklist에 "해당 없음" 행(사람 확인) ③ M8 매핑 48줄 추가 → qa:trace --upto M8 433/433, --audit 중복·리터럴 0
 - 영향 범위: tests/acceptance/m8/ui.test.ts, qa/traceability.yaml, release/manual-checklist.md
 - 되돌리기 비용: 낮음
+
+## ASM-221 · M5 · gap · 2026-12-14T21:30Z
+- 질문: 9.6.2 `mixed` 후보 4 = "warn 3개"를 Mock이 어떻게 만드나(BLK-028은 수리 대상 규칙만 사람 결정 대기, Mock 출력은 미구현으로 E_MOCK_SCENARIO → 슬롯 4 schema_valid=false가 골든 M3·M5를 끌어내림)
+- 근거 탐색: 04장 4.5.3 LT-06·07(warn), 린터 stage-t 상수(light inverse [1,2], dark [0,1]), purposes sectionCount 최소 5
+- 선택: 섹션 전부 pad 0(LT-07) + bg 같은 값 연속(LT-06 run) + inverse 개수 범위 밖(light 0개, dark 끝 두 섹션 inverse 2개). error 규칙·스키마는 그대로. 수리 대상에 넣을지는 BLK-028 결정 몫(파이프라인 무변경)
+- 영향 범위: packages/llm/src/mock.ts(warnThreeTree)
+- 되돌리기 비용: 낮음
+
+## ASM-222 · M5 · gap · 2026-12-14T21:55Z
+- 질문: Mock gen_layout이 patternRaw 그대로 덱에 없는 선택 슬롯 참조(saas PS-3 showcase.caption = work.items#0, 회전한 portfolio 트리의 work.items#4)를 내 deckRefsOk에서 initial·repair_schema 모두 실패 → 골든 saas·portfolio 잡에서 슬롯 0·1·5 등이 schema_valid=false(M3·M5 미달)
+- 근거 탐색: 9.6.2 "ok 보장"·실모델은 덱을 보고 참조, blocks.json showcase.caption required=false, 06장 deckRefsOk(범위 밖 = 스키마 실패)
+- 선택: Mock에서 patternRaw 뒤 받은 덱 기준으로 범위 밖 선택 copy 슬롯만 제거(contact.* 제외, 필수 슬롯은 그대로). 장애 주입은 그 뒤 적용. design-spec patternRaw(픽스처·폴백 공용)는 바꾸지 않음
+- 영향 범위: packages/llm/src/mock.ts(dropDanglingOptional)
+- 되돌리기 비용: 낮음
+
+## ASM-223 · M7 · gap · 2026-12-14T22:10Z
+- 질문: 골든 M3(스키마 유효율, 수리 후, 후보 단위)에 예산 초과로 호출이 budget_skipped된 repair 후보 행(모델 출력 없음, schema_valid=false)을 넣나
+- 근거 탐색: 07장 M3 정의 "04장 repair 후 통과 비율(후보 단위)", 6.9.4 budget_skipped(호출 안 함), 골든 수용 테스트는 --mock-cost-per-job 0.25로 예산 건너뜀을 일부러 만든다
+- 선택: 후보에 연결된 llm_calls가 전부 budget_skipped인 행은 M3 분모에서 뺀다(출력이 없으니 스키마 판정 대상 아님). 예산 건너뜀 자체는 기존 지표·경고로 따로 보인다
+- 영향 범위: scripts/eval/golden-metrics.ts
+- 되돌리기 비용: 낮음

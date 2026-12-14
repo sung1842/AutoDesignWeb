@@ -298,6 +298,7 @@
 - 추가(2026-12-03): mixed@2(효과표, hero 제외 expression 최소 variant)·axis_gaps 수리 구현(ASM-134·135). 단 temp 정규화기는 reliable 0축(BLK-018)이라 TM = 100 고정 → 후보 2가 TM < 75로 repair_quality 대상이 되지 않는다. 이 테스트는 BLK-018·BLK-028 둘 다 풀려야 녹색
 - 재현(M5 verify 진단, mixed 기대 repair_quality 1): pnpm -s exec vitest run tests/acceptance/m5/scenarios.test.ts -t "AC-09-07"  (G-08 임시 통과 진단에서 AC-09-07 실패는 mixed 항목뿐, 2026-12-03T16:55Z)
 - 처리: mixed@4 Mock 구현은 남김. 사람이 4.11.2 대상 규칙(경고 전용 후보 제외 여부) 또는 TC-R-15 기대 수를 정하면 진행
+- 추가(2026-12-14): mixed@4 Mock 구현(ASM-221, warn 3개 = LT-06 2·LT-07). 단독 실행 결과 diversity = 후보 [0, 1](후보 4가 시퀀스 집합에 들어와 hero 종류 조건이 후보 0도 지목), repair_quality = 후보 4(budget_skipped), 후보 2는 BLK-018로 대상 아님. 기대(diversity [1]·repair_quality [2])와 여전히 다름
 - 상태: open
 
 ## BLK-029 · M5 · locked-conflict · 2026-12-01T19:40Z
