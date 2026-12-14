@@ -73,7 +73,7 @@ button { font: inherit; color: inherit; }
 }
 /* 반전 면 안의 밝은 카드·셀은 면을 비워 반전 글자 대비를 지킨다(경계는 괘선, G-02·G-08) */
 .tf-section[data-bg="inverse"] :is(.tf-card, .tf-bento__cell, .tf-menu__list--cards > .tf-menu__item, .tf-showcase__figure--framed) {
-  background: transparent;
+  background: none;
   box-shadow: inset 0 0 0 var(--tf-border-width-thin) var(--tf-color-border);
 }
 /* 3.1.3 버튼@inverse(inverseButtonMode = invert): bg = fg-inverse, 글자 = surface-inverse. 이미지 오버레이 위도 같다 */
