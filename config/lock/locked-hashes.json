@@ -1761,10 +1761,10 @@
       "commit": "f4dc6b6"
     },
     "tests/acceptance/m5/abuse.test.ts": {
-      "sha256": "727e30f36bc95da7a45d90210330c6e302f2cf02cf65e5ddc6edbda30cbb201e",
-      "lockedBy": "agent",
-      "lockedAt": "2026-11-27T03:50:35Z",
-      "commit": "5a742c9"
+      "sha256": "3b576a287333649562d7929d7a4b0414611e92bebde5cc1ea8a5a0c3e39fa7cc",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-15T08:17:18Z",
+      "commit": "c067c31"
     },
     "tests/acceptance/m5/access.test.ts": {
       "sha256": "b27538c7aeade2d1d178e79f8db48fa36d2c03a6f1d8d2afe3b8f59ed65a0388",
@@ -1803,10 +1803,10 @@
       "commit": "5a742c9"
     },
     "tests/acceptance/m5/golden.test.ts": {
-      "sha256": "6b662820756fe9d597995a2c70a63ef440836262182122cf8ecca84620a45266",
-      "lockedBy": "agent",
-      "lockedAt": "2026-11-27T03:50:35Z",
-      "commit": "5a742c9"
+      "sha256": "7903af8402399f5165b1b581c0a63377510b5c64e30ad097f367ae92540e8025",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-15T08:17:18Z",
+      "commit": "c067c31"
     },
     "tests/acceptance/m5/llm.test.ts": {
       "sha256": "70fbf1d3affb941e3d8c1cc2dfaecd37dfeacfe182472dbbcfecf841dfcb0c9d",
@@ -1857,10 +1857,10 @@
       "commit": "524058c"
     },
     "e2e/m5/screens.spec.ts": {
-      "sha256": "cf965a6f33a13a7d1f3c745d2a28a741fdc3572ec9ce23c64adafa559419b4f2",
-      "lockedBy": "agent",
-      "lockedAt": "2026-11-27T03:50:35Z",
-      "commit": "5a742c9"
+      "sha256": "94056644da97650207536133592dfae18bc64bad1cc7820bd9aa1c0c96d024b7",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-15T08:17:18Z",
+      "commit": "c067c31"
     },
     "tests/acceptance/_support/pipe.ts": {
       "sha256": "f4896b5c9cbc24f2c5f4def4855984cf9de235b0f2a12b4f925a3d20fa8011eb",
@@ -1929,10 +1929,10 @@
       "commit": "8dde6cd"
     },
     "tests/acceptance/m6/versions.test.ts": {
-      "sha256": "7ba711c20cd4dde03f3d6f0c218882776157b9694c258d30a03cfbd7b4e7dc0f",
-      "lockedBy": "agent",
-      "lockedAt": "2026-12-14T14:32:31Z",
-      "commit": "8dde6cd"
+      "sha256": "7ab43401398dd270d3d6b0e5d16a305205da0fdad596e5f655c589a848a1bb3b",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-15T08:17:18Z",
+      "commit": "c067c31"
     },
     "tests/acceptance/m7/account-delete.test.ts": {
       "sha256": "3c45a506c497586affa6e647ca6f2819c336a29fa4bea39bd42808a686339764",
@@ -2037,10 +2037,10 @@
       "commit": "8dde6cd"
     },
     "e2e/m6/export.spec.ts": {
-      "sha256": "f090f1d57639f84c8af452274d74bea44cab6bd5b47aa278305e142cbe727171",
-      "lockedBy": "agent",
-      "lockedAt": "2026-12-14T14:32:31Z",
-      "commit": "8dde6cd"
+      "sha256": "93f9c852f4a69809c1412cc8106d321df7dad8424a3b30d1be2c32036ae785a7",
+      "lockedBy": "human",
+      "lockedAt": "2026-12-15T08:17:18Z",
+      "commit": "c067c31"
     },
     "e2e/m6/helpers.ts": {
       "sha256": "964b5d1567c584a5f0d3f193a06fb63fa0eb58e0fec966e4251e2825ee9cd2ce",

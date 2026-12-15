@@ -354,7 +354,7 @@
 - 시도: 없음(골든 원천이 잠긴 07장 표라 데이터만 바꾸면 장과 어긋남)
 - 제안(사람): ① GS-31·TC-B-04 브랜드명을 실재 회사가 아닌 한영·이모지 혼용 이름으로 교체(예: "한빛Hanbit 노트👨‍👩‍👧", 판정 통과 확인) ② 또는 GS-31을 "고위험 거부 기대" 엣지로 재정의
 - 분류: 잠긴 07장 골든 표와 잠긴 08장 고위험 목록 충돌(locked-conflict)
-- 상태: open
+- 상태: resolved 2026-12-15 — 저장소 소유자가 대화에서 승인, 수정·human relock(AD-041)
 
 ## BLK-035 · M6 · env · 2026-12-04T06:00Z
 - 대상: M6-01e 수용 테스트 단일 `test(acc)` 커밋·자체 잠금(09장 9.5.6 규칙 4, AD-031 절차: WIP 파일을 한 커밋에서 지우고 다음 커밋에서 같은 내용으로 다시 추가 → `pnpm guard:self-lock tests/acceptance/m6 e2e/m6`)
@@ -445,7 +445,7 @@
 - 시도: 디버그 테스트(커밋 안 함)로 유형·허용 값·게이트 시간 확인. 제품 코드는 스펙대로라 바꾸지 않음
 - 제안(사람): ① AC-06-41을 프리셋 허용 값 순환(예: `[1, 2][i % 2]`) 또는 editChoices의 disabled=false 값으로 바꾸기 ② AC-01-41은 결정적으로 게이트를 떨어뜨리는 편집(예: AC-06-41의 넘침 픽스처, 푸터 워드마크 + 끊김 없는 라틴 40자 → G-04)으로 바꾸기 → relock
 - 단계: browser-chromium
-- 상태: open
+- 상태: resolved 2026-12-15 — 저장소 소유자가 대화에서 승인, 수정·human relock(AD-041)
 
 ## BLK-044 · M7 · locked-conflict · 2026-12-14T21:15Z
 - 대상: 07장 7.2.2 M14 평균 ≤ US$0.25(thresholds release.golden) ↔ 07장 TC-R-15·09장 9.6.2 `mixed`(eval:golden mock 기본)가 잡마다 repair_schema 1·diversity 1·repair_quality 1을 강제 + 06장 6.9.4 ② 원가식
@@ -463,7 +463,7 @@
 - 시도: 기본값·판정식 변경은 06장 상수라 하지 않음. 테스트 지원 파일(_support/pipe.ts)도 잠금
 - 제안(사람, 택1): ① golden.test beforeAll에서 feature_flags GEN_DAILY_BUDGET_USD를 ≥ 25로 설정(6.10.4 운영 플래그, 0~1000) ② 골든 잡을 purpose='eval'로 만들고 EVAL_* 예산으로 집계(06장 6.10.3과 일치) ③ RUNS를 하루 예산 안으로 나눔
 - 단계: acceptance-m5
-- 상태: open
+- 상태: resolved 2026-12-15 — 저장소 소유자가 대화에서 승인, 수정·human relock(AD-041)
 
 ## BLK-046 · M5 · locked-conflict · 2026-12-14T23:05Z
 - 대상: tests/acceptance/m5/abuse.test.ts AC-08-41b 2건(잠금, ASM-118) ↔ 06장 6.4.3 `POST /api/mockups/:id/select` "최초 선택 시 v1 생성"
@@ -472,7 +472,7 @@
 - 시도: GET에서 버전을 만드는 부작용은 6.4.3 select 규칙과 어긋나 하지 않음. 테스트 수정은 금지
 - 제안(사람, 택1): ① abuse.test beforeAll에서 `POST /api/mockups/:id/select` 1회 호출(relock) ② GET 응답 currentVersion을 선택 전에도 가상 v1 보기로 채우는 규칙을 06장에 추가
 - 단계: acceptance-m5
-- 상태: open
+- 상태: resolved 2026-12-15 — 저장소 소유자가 대화에서 승인, 수정·human relock(AD-041)
 
 ## BLK-047 · M5 · locked-conflict · 2026-12-15T08:10Z
 - 대상: e2e/m5/screens.spec.ts AC-01-58 ③(잠금, "업종 매칭 0 브리프면 photoSubstituted=true 카드 ≥ 1") ↔ 03장 4.9.4·standard.ts pickImage(media.mode = shape-graphic이면 사진 슬롯 자체가 색면, 대체 아님)
@@ -481,4 +481,4 @@
 - 시도: 대체 아님을 대체로 표시하는 것은 1.15.3 문구 의미와 어긋나 하지 않음
 - 제안(사람, 택1): ① 테스트 브리프를 사진 모드가 나오는 취향(진단 답 고정 다른 선택지)으로 ② media.mode가 사진일 때만 단언(없으면 0 단언) → relock
 - 단계: browser-chromium
-- 상태: open
+- 상태: resolved 2026-12-15 — 저장소 소유자가 대화에서 승인, 수정·human relock(AD-041)
