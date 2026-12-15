@@ -3,7 +3,7 @@
 ## 현재 상태
 - status: IN_PROGRESS  # BLK-042 사람 승인으로 해소(2026-12-10, helpers.ts 대기 6줄 반영·human relock)
 - phase: P4
-- lock: {owner: 2026-12-15T07:09Z, since: 2026-12-15T07:09Z}
+- lock: {owner: 2026-12-15T07:09Z, since: 2026-12-15T07:33Z}
 - limit.weekly_block_until_kst:   # 주간 한도 소진 시 초기화 시각(KST). 비어 있으면 게이트 없음(CLAUDE.md 0.6)
 - review_pass_hashes: {thresholds: 9756b595efb0a9e8795cfff39018c5587bf621fd88c46aa1f20d0df5c81d57c4, testPolicy: 3bb46516432f148f6dea25b8c019d2fc20a2c5a7331591b8aed94cc25dbba481}  # 계산법 AD-019
 - tags: {review-pass: 4519c49, spec-lock: acd413d, m0-done: 089cc76, m1-done: f1d5770, m2-done: ae60108, m3-done: 25e1b05, m4-done: 3f7f617}  # 원격 태그 푸시 불가 → 세션마다 로컬 복원(AD-022)
@@ -216,3 +216,4 @@
 - 2026-12-15 07:15 | M7-08a ingest tag: 5.6 태깅·ρ/κ·융합·κ 미달 null 저장·예산·처리자 검사(ASM-227), ref-data 5/6(12a=BLK-038)
 - 2026-12-15 07:30 | tag 단위 테스트 6건. eval-tools AC-07-03은 ingest.test와 동시 실행 시만 실패(단독 녹색, 부하 의심)
 - 2026-12-15 08:22 | HUMAN_TODO 맨 위 사람 결정 우선순위 표(M5~M8 차단 BLK), BLK-043 추가, 완료 체크박스 정리
+- 2026-12-15 16:33 | e2e/m5 flow ① 녹색(25.9s<30s, 후보 동시 평가 효과). live judge_vision에 첫 화면 PNG A·B 전송(4.10.5)

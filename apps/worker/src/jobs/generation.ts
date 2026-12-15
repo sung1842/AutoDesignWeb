@@ -82,6 +82,23 @@ function priceKey(provider: MockProvider, role: LlmRole, isFallback: boolean): s
   return role === "judge_vision" || role === "ref_tagger" ? "mock/mock-vision" : "mock/mock-page";
 }
 const isLive = (p: MockProvider): p is LiveProvider => (p as Partial<LiveProvider>).mode === "live";
+/** 4.10.5 비전 채점 입력: 1280 첫 화면(800px) PNG base64. */
+const FIRST_VIEW = { w: 1280, h: 800 } as const;
+async function firstViewPng(h: Harness, html: string): Promise<string> {
+  const sharp = (await import("sharp")).default;
+  const { png } = await h.screenshot(html, FIRST_VIEW.w);
+  const meta = await sharp(png).metadata();
+  const out = await sharp(png)
+    .extract({
+      left: 0,
+      top: 0,
+      width: FIRST_VIEW.w,
+      height: Math.min(FIRST_VIEW.h, meta.height ?? FIRST_VIEW.h),
+    })
+    .png()
+    .toBuffer();
+  return out.toString("base64");
+}
 /** 06장 6.13.2 RENDER_MAX_CONTEXTS(기본 3): 동시에 평가(렌더)할 후보 수. */
 const renderContexts = (): number => {
   const n = Number(process.env.RENDER_MAX_CONTEXTS ?? "");
@@ -1154,6 +1171,14 @@ async function runJob(
       if (pair.length < 2) continue;
       const [a, b] = [pair[0], pair[1]];
       if (!a || !b) continue;
+      // live: 첫 화면 스크린샷 A·B를 함께 보낸다(4.10.5, 1280×800). mock은 id만(요청 해시 불변)
+      const shots = isLive(x.provider)
+        ? new Map(
+            await Promise.all(
+              [a, b].map(async (c) => [c.id, await firstViewPng(x.d.harness, c.html)] as const),
+            ),
+          )
+        : null;
       for (const [p1, p2] of [
         [a, b],
         [b, a],
@@ -1163,7 +1188,16 @@ async function runJob(
           candidateIndex: p1.slot,
           candidateId: p1.id,
           callKind: "initial",
-          input: { candidates: [{ id: p1.id }, { id: p2.id }] },
+          input: shots
+            ? {
+                candidates: [{ id: p1.id }, { id: p2.id }],
+                purpose,
+                images: [p1, p2].map((c) => ({
+                  mediaType: "image/png",
+                  base64: shots.get(c.id) ?? "",
+                })),
+              }
+            : { candidates: [{ id: p1.id }, { id: p2.id }] },
         });
     }
 
