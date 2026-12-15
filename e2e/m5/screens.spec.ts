@@ -257,7 +257,17 @@ test("AC-01-58 ③ 업종 매칭 0 브리프: photoSubstituted=true인 카드에
   const { ctx, page, jobId } = await reopen(browser, "ac-01-58-3");
   try {
     const v = (await waitDone(page, jobId, CHECK_WAIT_S)).body as { mockups: Mockup[] };
-    expect(v.mockups.some((m) => m.photoSubstituted)).toBe(true);
+    // 사진 슬롯이 있는 변형(media.mode ≠ shape-graphic)이 하나라도 있을 때만 대체가 생긴다(4.9.4).
+    // shape-graphic 변형은 원래 색면이라 대체 표시가 없다(BLK-047 소유자 승인 수정, 2026-12-15)
+    const spec = (
+      await db.withService((tx) =>
+        q(tx, "select design_spec from generation_jobs where id = $1", [jobId]),
+      )
+    ).rows[0]?.design_spec as Record<string, { l2?: Record<string, string> }> | undefined;
+    const photoModes = Object.values(spec ?? {}).filter(
+      (x) => (x.l2?.["media.mode"] ?? "shape-graphic") !== "shape-graphic",
+    );
+    expect(v.mockups.some((m) => m.photoSubstituted)).toBe(photoModes.length > 0);
     await page.goto(`/g/${jobId}`);
     for (const m of v.mockups) {
       const badge = page

@@ -68,8 +68,15 @@ const quantile = (xs: number[], q: number): number => {
   return s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)] ?? Number.NaN;
 };
 
+/** 06장 6.10.4 운영 플래그 GEN_DAILY_BUDGET_USD(0~1000): 골든 96잡(잡당 C_base ≈ 0.23)이 한 KST 날짜에 들어가도록
+ * 이 테스트 DB에서만 올린다. 판정식·기본값(10)은 그대로(BLK-045 소유자 승인 수정, 2026-12-15). */
+const GOLDEN_DAILY_BUDGET_USD = 25;
 beforeAll(async () => {
   P = await openPipe("tastefit_m5golden");
+  await P.rows(
+    "insert into feature_flags (key, value) values ('GEN_DAILY_BUDGET_USD', $1) on conflict (key) do update set value = excluded.value, updated_at = now()",
+    [JSON.stringify(GOLDEN_DAILY_BUDGET_USD)],
+  );
 });
 afterAll(async () => {
   await P?.close();

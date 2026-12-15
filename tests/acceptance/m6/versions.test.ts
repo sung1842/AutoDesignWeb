@@ -269,7 +269,8 @@ describe("버전 게이트와 내보내기(AC-04-35·AC-06-41)", () => {
       const r = await save(id, {
         baseVersionId: last.id,
         trigger: "manual",
-        editState: { l2: { "depth.shadow_level": i % 3 } },
+        // 프리셋 허용 값만 순환(PS-T4 = 1·2, 0은 G-12 edit_out_of_range. BLK-043 소유자 승인 수정, 2026-12-15)
+        editState: { l2: { "depth.shadow_level": [1, 2][i % 2] } },
       });
       expect(r.status, JSON.stringify(r.body)).toBe(201);
       await worker.runVersionGateJob({ db: P.db }, String(r.body.versionId));

@@ -43,6 +43,9 @@ beforeAll(async () => {
     j.jobId,
   ]);
   mockupId = String(m[0]?.id ?? "");
+  // 06장 6.4.3: 편집 전 시안 선택(최초 선택 시 v1 생성). BLK-046 소유자 승인 수정(2026-12-15)
+  const sel = await P.call(owner, "POST", `/api/mockups/${mockupId}/select`);
+  expect(sel.status, JSON.stringify(sel.body)).toBeLessThan(300);
   const r = await P.rows(
     "select p.result_id from generation_jobs g join projects p on p.id = g.project_id where g.id = $1",
     [j.jobId],

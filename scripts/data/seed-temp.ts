@@ -2059,6 +2059,9 @@ function genGolden(ctx: Ctx): Out[] {
     let name = nameCell.replace(/^"|"$/g, "");
     if (nameCell.startsWith("name 30자"))
       name = fitLen("골목안쪽작은빵집과커피를함께하는한결같은동네가게오래머무는곳", 30);
+    // GS-31: 07장 표의 "토스Toss 페이"는 실재 고위험 브랜드(08장 8.9.2 hrb-042)라 브리프가 거부된다 →
+    // 같은 성질(한영·이모지 혼용)의 가상 이름으로 교체(BLK-034 소유자 승인, 2026-12-15, AD-041)
+    if (id === "GS-31") name = "한빛Hanbit 노트👨‍👩‍👧";
     const feat = r[7] ?? "";
     const brand: Obj = {
       name: [...name].slice(0, 30).join(""),

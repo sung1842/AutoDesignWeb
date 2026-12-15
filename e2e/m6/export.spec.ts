@@ -1,5 +1,5 @@
 // M6 E2E S10 내보내기(01장 1.9): AC-01-41(게이트 미통과 버전 다운로드 비활성)·AC-01-42(첫 성공 채택 1회)·AC-01-56 ①(200% 확대 1열 편집에서 HTML 내보내기).
-// v1(선택 스냅샷)은 생성 게이트를 통과한 버전이라 passed. 편집 저장본은 이 환경에서 G-08(BLK-008)로 failed가 된다.
+// v1(선택 스냅샷)은 생성 게이트를 통과한 버전이라 passed. 편집 저장본은 넘침 픽스처(푸터 워드마크 + 라틴 40자)로 G-04 failed.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { createDbPort, q } from "../../packages/db/src/index.js";
 import { DB, editableMockup } from "./helpers.js";
@@ -78,7 +78,10 @@ test("AC-01-41 게이트 미통과(편집 저장본 failed) 버전에서 [내려
   await page.goto(`/edit/${mockupId}`);
   await page.getByRole("tab", { name: "편집" }).click();
   await page.getByRole("tab", { name: "텍스트" }).click();
-  await page.locator('input[id$=".eyebrow"]').first().fill("바뀐 머리말");
+  // 넘침 픽스처(ASM-150, versions.test AC-06-41과 같음): 줄바꿈 없는 푸터 워드마크 + 끊김 없는 라틴 40자 → 375 넘침(G-04)로
+  // 게이트가 결정적으로 failed(BLK-043 소유자 승인 수정, 2026-12-15. G-08 실가동 뒤 머리말 수정본은 passed)
+  const wordmark = page.locator('[id="slot-slots.footer.wordmark"]');
+  await wordmark.fill(`${await wordmark.inputValue()}${"W".repeat(40)}`);
   await page.getByTestId("export").click();
   const modal = page.getByTestId("export-modal");
   await expect(modal.getByTestId("export-gate")).toBeVisible();
