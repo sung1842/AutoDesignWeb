@@ -473,3 +473,12 @@
 - 제안(사람, 택1): ① abuse.test beforeAll에서 `POST /api/mockups/:id/select` 1회 호출(relock) ② GET 응답 currentVersion을 선택 전에도 가상 v1 보기로 채우는 규칙을 06장에 추가
 - 단계: acceptance-m5
 - 상태: open
+
+## BLK-047 · M5 · locked-conflict · 2026-12-15T08:10Z
+- 대상: e2e/m5/screens.spec.ts AC-01-58 ③(잠금, "업종 매칭 0 브리프면 photoSubstituted=true 카드 ≥ 1") ↔ 03장 4.9.4·standard.ts pickImage(media.mode = shape-graphic이면 사진 슬롯 자체가 색면, 대체 아님)
+- 증상: e2e 사용자(진단 첫 선택지 고정)의 취향에서 3변형 모두 media.mode = shape-graphic → 이미지 전부 shape-graphic(substituted 표식 없음) → photoSubstituted 0. G-08 실가동 전에는 노출이 없어 드러나지 않음
+- 재현: pnpm -s exec vitest run tests/acceptance/m5/ui.test.ts -t "screens.spec.ts(ok)" (AC-01-58 ③ Expected true)
+- 시도: 대체 아님을 대체로 표시하는 것은 1.15.3 문구 의미와 어긋나 하지 않음
+- 제안(사람, 택1): ① 테스트 브리프를 사진 모드가 나오는 취향(진단 답 고정 다른 선택지)으로 ② media.mode가 사진일 때만 단언(없으면 0 단언) → relock
+- 단계: browser-chromium
+- 상태: open
