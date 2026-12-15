@@ -386,7 +386,8 @@ export const MISC_CSS = `/* C17 Divider · C18 Wordmark */
   text-decoration: none;
   white-space: nowrap;
 }
-.tf-wordmark--footer { font-size: var(--tf-type-h3); white-space: normal; }
+/* ASM-226: 한글은 음절 사이에서 줄바꿈(word-break normal), 끊김 없는 라틴 연속은 쪼개지 않아 넘침이 G-04로 드러난다(ASM-150 픽스처) */
+.tf-wordmark--footer { font-size: var(--tf-type-h3); white-space: normal; word-break: normal; overflow-wrap: normal; }
 .tf-wordmark--big-type { font-size: var(--tf-type-display); white-space: normal; }
 a.tf-wordmark {
   display: inline-flex;
