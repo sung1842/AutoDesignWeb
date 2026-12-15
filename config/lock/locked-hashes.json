@@ -1761,10 +1761,10 @@
       "commit": "f4dc6b6"
     },
     "tests/acceptance/m5/abuse.test.ts": {
-      "sha256": "3b576a287333649562d7929d7a4b0414611e92bebde5cc1ea8a5a0c3e39fa7cc",
+      "sha256": "a36da6806acb6bcaf66f50966252fcff94265d8056824eef045643726c6bfb0e",
       "lockedBy": "human",
-      "lockedAt": "2026-12-15T08:17:18Z",
-      "commit": "c067c31"
+      "lockedAt": "2026-12-15T08:18:39Z",
+      "commit": "b14ef8d"
     },
     "tests/acceptance/m5/access.test.ts": {
       "sha256": "b27538c7aeade2d1d178e79f8db48fa36d2c03a6f1d8d2afe3b8f59ed65a0388",
